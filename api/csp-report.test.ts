@@ -192,7 +192,7 @@ describe("handler", () => {
     expect(lines.every((line) => line.endsWith("count=1"))).toBe(true);
   });
 
-  it("agrupa por directiva y origen: los repetidos son una línea con su cuenta", async () => {
+  it("agrupa por directiva, origen y documento: los repetidos son una línea con su cuenta", async () => {
     const repeated = (directive: string, blocked: string, times: number) =>
       Array.from({ length: times }, () => ({
         type: "csp-violation",
@@ -205,7 +205,7 @@ describe("handler", () => {
     ]);
 
     expect(status).toBe(204);
-    // Dos pares (directiva, origen) → dos líneas, no cinco.
+    // Dos tríos distintos (aquí sin documento) → dos líneas, no cinco.
     expect(lines).toHaveLength(2);
     expect(lines[0]).toBe("[csp-report] directive=img-src blocked=https://x.example/a.png document=- disposition=- count=3");
     expect(lines[1]).toBe("[csp-report] directive=connect-src blocked=https://y.example/api document=- disposition=- count=2");
@@ -215,6 +215,68 @@ describe("handler", () => {
 
     expect(capped.lines).toHaveLength(1);
     expect(capped.lines[0]).toContain("count=20");
+  });
+
+  it("el mismo aviso en dos documentos distintos son dos grupos", async () => {
+    const violation = (document: string) => ({
+      type: "csp-violation",
+      body: { effectiveDirective: "img-src", blockedURL: "https://x.example/a.png", documentURL: document },
+    });
+
+    const { status, lines } = await run([
+      violation("https://aitor.alienflow.space/hub"),
+      violation("https://alienflow.space/precios"),
+    ]);
+
+    expect(status).toBe(204);
+    // Misma directiva y mismo origen bloqueado, pero dos documentos: dos avisos.
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example/a.png document=https://aitor.alienflow.space disposition=- count=1",
+    );
+    expect(lines[1]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example/a.png document=https://alienflow.space disposition=- count=1",
+    );
+  });
+
+  it("la ruta del documento no entra en la clave: dos rutas del mismo origen son un grupo", async () => {
+    const violation = (document: string) => ({
+      "csp-report": {
+        "effective-directive": "img-src",
+        "blocked-uri": "https://x.example/a.png",
+        "document-uri": document,
+      },
+    });
+
+    const { lines } = await run([
+      violation("https://aitor.alienflow.space/hub"),
+      violation("https://aitor.alienflow.space/hub/partida/7?token=secreto#frag"),
+    ]);
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example/a.png document=https://aitor.alienflow.space disposition=- count=2",
+    );
+    // La ruta y el token tampoco llegan al log, ni siquiera como parte de la clave.
+    expect(lines[0]).not.toContain("/hub");
+    expect(lines[0]).not.toContain("token=");
+  });
+
+  it("repetir el mismo trío no multiplica líneas: una con la cuenta", async () => {
+    const { lines } = await run(
+      Array.from({ length: 4 }, () => ({
+        type: "csp-violation",
+        body: {
+          effectiveDirective: "connect-src",
+          blockedURL: "https://pnyigikagdxqaogbiift.supabase.co/rest/v1",
+          documentURL: "https://aitor.alienflow.space/hub",
+        },
+      })),
+    );
+
+    expect(lines).toEqual([
+      "[csp-report] directive=connect-src blocked=https://pnyigikagdxqaogbiift.supabase.co/rest/v1 document=https://aitor.alienflow.space disposition=- count=4",
+    ]);
   });
 
   it("JSON roto responde 204 y no registra ni lanza", async () => {

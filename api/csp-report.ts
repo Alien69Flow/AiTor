@@ -7,8 +7,9 @@
  * en la consola del visitante. Este handler recibe los dos formatos que mandan
  * los navegadores —`csp-report` (legacy) y la lista de `reports+json` con
  * `{ type: "csp-violation", body }`— agrupa los informes de cada petición por
- * directiva y origen, y escribe una línea por grupo con su cuenta en los logs de
- * la función. No guarda nada: el histórico es la retención de Vercel.
+ * directiva, origen bloqueado y origen del documento, y escribe una línea por
+ * grupo con su cuenta en los logs de la función. No guarda nada: el histórico es
+ * la retención de Vercel.
  */
 import { checkRateLimit } from "./_shared/rate-limit.js";
 import type { ApiRequest, ApiResponse } from "./_shared/types.js";
@@ -129,24 +130,30 @@ export function parseReports(payload: unknown): CspReport[] {
 }
 
 /**
- * Los informes de una petición agrupados por directiva y origen, con su cuenta.
+ * Los informes de una petición agrupados por directiva, origen y documento.
  *
- * Veinte avisos del mismo par (directiva, origen) son un dato, no veinte líneas:
- * el navegador repite el mismo informe mientras el recurso siga en la página, y
- * eso llenaba el log con ruido idéntico. Se agrupa sobre los campos ya saneados,
- * así que dos valores que sólo difieren en caracteres de control caen juntos, que
- * es lo correcto: son el mismo aviso.
+ * Veinte avisos del mismo trío son un dato, no veinte líneas: el navegador
+ * repite el mismo informe mientras el recurso siga en la página, y eso llenaba
+ * el log con ruido idéntico. Se agrupa sobre los campos ya saneados, así que dos
+ * valores que sólo difieren en caracteres de control caen juntos, que es lo
+ * correcto: son el mismo aviso.
  *
- * `document` y `disposition` son los del primer informe del grupo: la cuenta es
- * del par (directiva, origen), y las páginas se reparten entre peticiones.
+ * El documento entra por su origen y nunca por la ruta: `/hub` y `/liga` no
+ * rompen lo mismo y son avisos distintos, pero `/hub` y `/hub/partida/7` no lo
+ * son, y la ruta es justo donde viaja un código de recuperación.
+ *
+ * `disposition` es la del primer informe del grupo: la cuenta es del trío, y el
+ * resto de campos no cambia entre repeticiones del mismo aviso.
  */
 export function groupReports(reports: CspReport[]): CspGroup[] {
   const groups = new Map<string, CspGroup>();
 
   for (const report of reports) {
     // Los campos saneados no llevan controles, así que el separador no puede
-    // aparecer dentro de un valor y pegar dos claves distintas.
-    const key = `${report.directive}\u0000${report.blocked}`;
+    // aparecer dentro de un valor y pegar dos claves distintas. Un aviso sin
+    // documento (`-`) cuenta aparte de uno que sí lo trae: la clave lleva los
+    // tres campos, no dos.
+    const key = `${report.directive}\u0000${report.blocked}\u0000${report.document}`;
     const group = groups.get(key);
     if (group) {
       group.count += 1;
