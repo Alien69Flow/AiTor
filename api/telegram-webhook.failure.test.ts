@@ -172,8 +172,16 @@ describe("el bot explica el fallo del chat", () => {
 
     expect(sent[0]).toContain("El mercado sube.");
   });
+});
 
-  it("sin el token de Telegram responde 401 y no gasta cuota", async () => {
+/**
+ * El gate del POST, en el orden en que el handler lo aplica: primero la firma,
+ * después el token del bot. Los nombres dicen qué falta de verdad: el 401 de
+ * una cabecera ausente no es «falta el token de Telegram», y sin token del bot
+ * el handler no contesta 401 sino 500, porque el gate de la firma ya pasó.
+ */
+describe("el gate del webhook (fail closed)", () => {
+  it("sin la cabecera del secreto responde 401 y no llama a Telegram", async () => {
     const calls: string[] = [];
     vi.stubGlobal(
       "fetch",
@@ -185,16 +193,14 @@ describe("el bot explica el fallo del chat", () => {
     const handler = await loadHandler();
     const { res, snap } = mockRes();
 
-    await handler(
-      { method: "POST", body: update, headers: { host: "localhost" } },
-      res,
-    );
+    await handler({ method: "POST", body: update, headers: { host: "localhost" } }, res);
 
     expect(snap().status).toBe(401);
+    expect(snap().sent).toBe("Unauthorized");
     expect(calls).toHaveLength(0);
   });
 
-  it("con un token distinto tampoco", async () => {
+  it("con un secreto distinto responde 401", async () => {
     const handler = await loadHandler();
     const { res, snap } = mockRes();
 
@@ -208,5 +214,18 @@ describe("el bot explica el fallo del chat", () => {
     );
 
     expect(snap().status).toBe(401);
+    expect(snap().sent).toBe("Unauthorized");
+  });
+
+  it("sin TELEGRAM_BOT_TOKEN, con el secreto correcto, responde 500 y no 401", async () => {
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    vi.resetModules();
+    const handler = await loadHandler();
+    const { res, snap } = mockRes();
+
+    await handler(req(), res);
+
+    expect(snap().status).toBe(500);
+    expect(snap().sent).toBe("Bot token not configured");
   });
 });
