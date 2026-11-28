@@ -36,6 +36,10 @@
           "key": "Content-Security-Policy",
           "value": "frame-ancestors 'self' https://alienflow.space https://www.alienflow.space; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
         },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' https://telegram.org https://unpkg.com https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://api.gdeltproject.org https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://*.vercel-insights.com https://va.vercel-scripts.com; frame-src 'self' https://oauth.telegram.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self' https://alienflow.space https://www.alienflow.space; upgrade-insecure-requests"
+        },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         {
