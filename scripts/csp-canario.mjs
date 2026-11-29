@@ -9,11 +9,16 @@
  * piezas del circuito: 204 del endpoint y su propia línea `[csp-report]` en el
  * log. La segunda pasada, la diaria, cuenta informes de navegador en 24 h.
  *
+ * Es un CLI, no una librería: no exporta nada y se ejecuta al cargarse. No hay
+ * ningún camino que salga 0 sin haber mirado el log, y por eso tampoco tiene
+ * `--help`: un `--help` que sale 0 es un verde que no ha comprobado nada.
+ *
  * Uso:
  *   node scripts/csp-canario.mjs --canario     # cada hora
  *   node scripts/csp-canario.mjs --cero-24h    # una vez al día
  *
- * Variables:
+ * Variables (todas opcionales menos el token; los valores por defecto viven
+ * aquí y no en los workflows, para que no haya dos copias que se separen):
  *   CSP_CANARIO_URL  base a sondear (por defecto https://aitor.alienflow.space)
  *   VERCEL_TOKEN     token de sólo lectura para `vercel logs`
  *   VERCEL_PROJECT   proyecto de Vercel (por defecto ai-tor)
@@ -34,10 +39,14 @@ const BASE = (process.env.CSP_CANARIO_URL || "https://aitor.alienflow.space").re
 const TOKEN = (process.env.VERCEL_TOKEN || "").trim();
 const PROYECTO = (process.env.VERCEL_PROJECT || "ai-tor").trim();
 const EQUIPO = (process.env.VERCEL_SCOPE || "alien-flow-space").trim();
-const CLI = (process.env.VERCEL_CLI || "vercel@64").trim();
+
+/** Versión fija del CLI: `npx` se lo trae al vuelo, sin árbol de dependencias. */
+const CLI = "vercel@64";
 
 /** Host de las marcas del canario: es lo que distingue su línea de un informe real. */
-export const HOST_CANARIO = "canario.invalid";
+const HOST_CANARIO = "canario.invalid";
+/** Prefijo que pone el colector en cada línea suya. */
+const MARCA_LINEA = "[csp-report]";
 
 const ok = (detail) => ({ status: "ok", detail });
 const fail = (detail) => ({ status: "fail", detail });
@@ -48,7 +57,7 @@ const skip = (detail) => ({ status: "skip", detail });
  * colector normaliza a `directive` / `blocked` / `document` / `disposition`.
  * La marca va en `blocked`, que es lo que acaba en la línea del log.
  */
-export function informeCanario(marca) {
+function informeCanario(marca) {
   return [
     {
       type: "csp-violation",
@@ -67,7 +76,7 @@ export function informeCanario(marca) {
  * es que no hay colector, y conviene decirlo con esas palabras porque es
  * exactamente el estado del circuito con el colector retirado.
  */
-export function veredictoSonda(status) {
+function veredictoSonda(status) {
   if (status === 204) return ok("204: el colector acepta el informe");
   if (status === 404) {
     return fail("404: no hay colector en /api/csp-report; el circuito de #168 no está desplegado");
@@ -83,7 +92,7 @@ export function veredictoSonda(status) {
  * en `text` o en el objeto entero según la versión y el tipo de entrada. Se
  * aceptan las tres formas y el texto plano, que el CLI también escribe.
  */
-export function lineasDeLog(salida) {
+function lineasDeLog(salida) {
   const lineas = [];
   for (const cruda of String(salida).split("\n")) {
     const texto = cruda.trim();
@@ -101,16 +110,16 @@ export function lineasDeLog(salida) {
 }
 
 /** La línea del canario: la que escribe el colector y la que lleva la marca de esta pasada. */
-export function buscarCanario(lineas, marca) {
-  return lineas.find((linea) => linea.includes("[csp-report]") && linea.includes(marca)) || null;
+function buscarCanario(lineas, marca) {
+  return lineas.find((linea) => linea.includes(MARCA_LINEA) && linea.includes(marca)) || null;
 }
 
 /**
  * Informes que no son del canario. Su línea horaria no puede contar: si contara,
  * «cero informes en 24 h» no saltaría nunca y la alerta sería decorativa.
  */
-export function contarInformes(lineas) {
-  return lineas.filter((linea) => linea.includes("[csp-report]") && !linea.includes(HOST_CANARIO)).length;
+function contarInformes(lineas) {
+  return lineas.filter((linea) => linea.includes(MARCA_LINEA) && !linea.includes(HOST_CANARIO)).length;
 }
 
 const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
@@ -119,6 +128,11 @@ const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
  * Los Runtime Logs del proyecto. El token va por entorno (`VERCEL_TOKEN`), que
  * es lo que lee el CLI: no se pasa por argumento para que no acabe en la lista
  * de procesos ni en un mensaje de error.
+ *
+ * El timeout es de 45 s y no de 3 min a propósito: una pasada del canario hace
+ * hasta seis consultas, y con 3 min cada una el peor caso (~19 min) se comía el
+ * `timeout-minutes: 10` del workflow, que se llevaba por delante el mensaje que
+ * este script existe para dar. Con 45 s, seis intentos caben en ~5 min.
  */
 async function leerLogs({ since, query }) {
   if (!TOKEN) return skip("falta VERCEL_TOKEN: sin token no se pueden leer los Runtime Logs");
@@ -139,7 +153,7 @@ async function leerLogs({ since, query }) {
         "--scope",
         EQUIPO,
       ],
-      { timeout: 180_000, maxBuffer: 16 * 1024 * 1024 },
+      { timeout: 45_000, maxBuffer: 16 * 1024 * 1024 },
     );
     return { status: "ok", lineas: lineasDeLog(stdout) };
   } catch (error) {
@@ -181,7 +195,7 @@ async function sonda() {
     if (linea) return ok(`204 y su línea en el log: ${linea.slice(0, 200)}`);
     if (intento < 6) await esperar(10_000);
   }
-  return fail(`204 pero ninguna línea [csp-report] con ${marca} en 15 minutos de log`);
+  return fail(`204 pero ninguna línea ${MARCA_LINEA} con ${marca} en 15 minutos de log`);
 }
 
 /**
@@ -200,17 +214,13 @@ async function cero() {
   if (informes === 0) {
     return fail("cero informes en 24 h: nadie reporta (¿la cabecera dejó de enviarse o el colector no escribe?)");
   }
-  return ok(`${informes} líneas [csp-report] de navegadores en 24 h`);
+  return ok(`${informes} líneas ${MARCA_LINEA} de navegadores en 24 h`);
 }
 
 const USO = "uso: node scripts/csp-canario.mjs --canario | --cero-24h";
 
 async function main() {
   const args = new Set(process.argv.slice(2));
-  if (args.has("--help") || args.has("-h")) {
-    console.log(USO);
-    return;
-  }
   if (args.has("--canario") === args.has("--cero-24h")) {
     console.error(`${USO}\n(el modo es obligatorio y sólo uno)`);
     process.exitCode = 2;
@@ -223,9 +233,7 @@ async function main() {
   process.exitCode = resultado.status === "ok" ? 0 : resultado.status === "fail" ? 1 : 2;
 }
 
-if (process.argv[1] && process.argv[1].endsWith("csp-canario.mjs")) {
-  main().catch((error) => {
-    console.error(`[csp-canario] SIN VERIFICAR · ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 2;
-  });
-}
+main().catch((error) => {
+  console.error(`[csp-canario] SIN VERIFICAR · ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 2;
+});
