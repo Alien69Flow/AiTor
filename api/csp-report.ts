@@ -26,7 +26,9 @@ const MAX_FIELD_CHARS = 512;
 export interface CspReport {
   directive: string;
   disposition: string;
+  /** Origen del bloqueado, su esquema o su palabra clave; nunca la URL entera. */
   blocked: string;
+  /** Origen del documento que informa; nunca la ruta. */
   document: string;
 }
 
@@ -59,7 +61,7 @@ function pick(source: Record<string, unknown>, ...names: string[]): string {
 }
 
 /**
- * El origen del documento: esquema, host y puerto, nada más.
+ * El origen de una URL: esquema, host y puerto, nada más.
  *
  * `document-uri` llega con la URL que el navegador tiene abierta, y el secreto
  * puede ir en cualquier parte: en la query (`?token=…`), en el fragmento
@@ -75,6 +77,28 @@ function pick(source: Record<string, unknown>, ...names: string[]): string {
 function originOnly(value: string): string {
   const match = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)/i.exec(value);
   return match ? match[1] : "";
+}
+
+/**
+ * Lo que se registra de `blocked-uri`: su origen, nunca la URL entera.
+ *
+ * El navegador manda la dirección completa del recurso que no cargó, y agrupar
+ * por ella convierte un solo origen en una línea por recurso: `…/a.js?v=1` y
+ * `…/a.js?v=2` son el mismo aviso, y lo que una directiva `*-src` decide es de
+ * dónde viene, no el fichero concreto.
+ *
+ * Los esquemas opacos (`data:`, `blob:`) no tienen autoridad y su contenido —una
+ * imagen entera en base64— no cabe en una línea: se queda el esquema. Y si el
+ * valor no es una URL, es una palabra clave de CSP (`inline`, `eval`, `self`,
+ * `about`) y ya es la respuesta.
+ */
+function blockedOrigin(value: string): string {
+  const origin = originOnly(value);
+  if (origin) return origin;
+
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value);
+  const name = scheme?.[1];
+  return name ? `${name.toLowerCase()}:` : value;
 }
 
 /**
@@ -101,7 +125,7 @@ function toReport(item: unknown): CspReport | null {
     "violated-directive",
     "violatedDirective",
   );
-  const blocked = pick(violation, "blocked-uri", "blockedURL");
+  const blocked = blockedOrigin(pick(violation, "blocked-uri", "blockedURL"));
 
   // Sin directiva ni origen bloqueado no hay nada que medir: un `document-uri`
   // solo no dice qué origen falta, así que no es un informe útil.
@@ -130,13 +154,14 @@ export function parseReports(payload: unknown): CspReport[] {
 }
 
 /**
- * Los informes de una petición agrupados por directiva, origen y documento.
+ * Los informes de una petición agrupados por directiva, origen bloqueado y
+ * origen del documento, con su cuenta.
  *
  * Veinte avisos del mismo trío son un dato, no veinte líneas: el navegador
  * repite el mismo informe mientras el recurso siga en la página, y eso llenaba
- * el log con ruido idéntico. Se agrupa sobre los campos ya saneados, así que dos
- * valores que sólo difieren en caracteres de control caen juntos, que es lo
- * correcto: son el mismo aviso.
+ * el log con ruido idéntico. Se agrupa sobre los campos ya saneados y reducidos
+ * a origen, así que dos valores que sólo difieren en caracteres de control caen
+ * juntos, que es lo correcto: son el mismo aviso.
  *
  * El documento entra por su origen y nunca por la ruta: `/hub` y `/liga` no
  * rompen lo mismo y son avisos distintos, pero `/hub` y `/hub/partida/7` no lo
