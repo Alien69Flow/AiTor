@@ -60,9 +60,15 @@ function mockRes() {
  * Telegram dice que sí a todo, y `getWebhookInfo` devuelve una URL vacía: así el
  * auto-registro sin secreto no llama a `setWebhook` y el estado que se observa
  * es `sin-secreto`, no `ya-registrado`.
+ *
+ * El parámetro está declarado a propósito: `vi.fn()` sin firma deja
+ * `mock.calls` como `[][]`, y `call[0]` sobre una tupla vacía es el error
+ * TS2493 («no tiene elemento en el índice 0»). Hoy `api/**` queda fuera de
+ * `tsc -b` (el único proyecto incluye `src`), pero el día que entre, la prueba
+ * no tiene por qué ser lo que rompa.
  */
 function stubTelegram() {
-  const mock = vi.fn(async () => ({
+  const mock = vi.fn(async (_input: unknown) => ({
     ok: true,
     status: 200,
     headers: { get: () => "application/json" },
