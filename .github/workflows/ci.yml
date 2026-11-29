@@ -44,7 +44,56 @@ jobs:
         run: npm run build
 
       - name: Unit tests
-        run: npm test
+        run: |
+          # La salida se guarda porque hay que poder leerla después, y `pipefail`
+          # para que el código de salida del pipeline sea el de vitest y no el de
+          # `tee`, que siempre sale 0. Se declara explícito para no depender del
+          # default del shell del runner.
+          set -o pipefail
+          log="${RUNNER_TEMP}/vitest.log"
+          status=0
+          npm test 2>&1 | tee "$log" || status=$?
+
+          # Que la suite pase no basta. Un `include` de vitest.config.ts puede
+          # dejar un fichero de `tests/` fuera de la ejecución, y entonces el run
+          # sale verde sin haberlo tocado: el test existe, se mantiene solo y no
+          # protege nada. Se compara el disco con la salida y cada
+          # `tests/**/*.test.ts` tiene que aparecer nombrado por vitest.
+          #
+          # Se busca la ruta relativa tal cual, que es como la imprime el reporter
+          # `default` (`✓ tests/api/foo.test.ts`).
+          #
+          # GitHub admite 10 anotaciones de error por paso; las que sobran se
+          # cuentan para que no desaparezcan en silencio.
+          total=0
+          faltan=0
+          anotadas=0
+          while IFS= read -r f; do
+            total=$((total + 1))
+            if grep -Fq -- "$f" "$log"; then
+              continue
+            fi
+            faltan=$((faltan + 1))
+            if [ "$anotadas" -lt 10 ]; then
+              echo "::error file=$f::existe en disco y vitest no lo nombra en su salida: no se ejecutó."
+              anotadas=$((anotadas + 1))
+            fi
+          done < <(find tests -type f -name '*.test.ts' | sort)
+
+          if [ "$total" -eq 0 ]; then
+            echo "::error::no hay ningún tests/**/*.test.ts en disco: la comprobación no puede pasar por vacía."
+            exit 1
+          fi
+
+          echo "vitest nombra $((total - faltan)) de $total ficheros de tests/."
+          if [ "$faltan" -gt 0 ]; then
+            if [ "$faltan" -gt 10 ]; then
+              echo "::error::y $((faltan - 10)) ficheros más sin anotación: GitHub limita a 10 por paso."
+            fi
+            exit 1
+          fi
+
+          exit "$status"
 
       - name: Lint
         run: npm run lint
