@@ -28,6 +28,10 @@ describe("los campos que acaban en el log no arrastran secretos", () => {
       bloqueado("https://p.supabase.co/storage/v1/object/sign/b/f.pdf?token=eyJhbGciOiJIUzI1NiJ9"),
     ).toBe("https://p.supabase.co");
     expect(bloqueado("https://ana:s3creto@cdn.example/x.js")).toBe("https://cdn.example");
+    // Sin host detrás de la `@` no hay origen que registrar: se queda vacío (y
+    // la línea lo pinta como `-`) en vez de arrastrar la credencial que iba
+    // delante, que es lo único que había en el valor.
+    expect(bloqueado("https://ana:s3creto@/x.js")).toBe("");
   });
 
   it("el documento también pierde userinfo, ruta y query", () => {
