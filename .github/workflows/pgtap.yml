@@ -79,15 +79,29 @@ jobs:
           # Copia filtrada de la parte útil: el resumen por fichero, los
           # diagnósticos `#` (donde el CLI pone los fallos) y el veredicto. Fuera
           # los avisos de psql (`NOTICE: extension "pgtap" already exists`) y lo
-          # que añade el CLI (pull de imágenes, spinners). No se imprime: el
-          # `tee` ya dejó la salida completa arriba, y esto es lo que leen el
-          # resumen y quien depure después.
+          # que añade el CLI (pull de imágenes, spinners). No se imprime dos
+          # veces: debajo se vuelca una sola vez, y de ahí leen el resumen y
+          # quien depure después.
           tap="${RUNNER_TEMP}/pgtap.tap"
           grep -E -e '^[[:space:]]*(TAP version|[0-9]+\.\.|ok |not ok |#|Bail out!)' \
                   -e '^[[:space:]]*[^[:space:]]*\.sql' \
                   -e '^(Result|Failed|Tests=|Files=|Dubious|Parse errors)' \
                   "$log" \
             | grep -v 'NOTICE:' > "$tap" || true
+
+          # El TAP filtrado también a stdout, antes del resumen. La descarga del
+          # log por API se trunca antes de llegar al final del job y el resumen
+          # vive en otra pestaña: esto deja las líneas de fallo (`# Failed test`,
+          # `not ok`) en el propio log del paso, que es lo primero que se abre.
+          # Sin `::group::` a propósito: plegado, el grupo esconde justo lo que
+          # se viene a ver.
+          if [ -s "$tap" ]; then
+            echo "--- TAP de supabase/tests ---"
+            cat "$tap"
+            echo "--- fin del TAP ---"
+          else
+            echo "--- sin líneas TAP reconocibles ---"
+          fi
 
           # Resumen en la página del run. El log descargable ya se truncó más de
           # una vez antes de llegar al final; el step summary no se trunca y se
