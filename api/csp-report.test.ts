@@ -6,7 +6,7 @@ describe("parseReports", () => {
     const [report] = parseReports({
       "csp-report": {
         "document-uri": "https://aitor.alienflow.space/",
-        "blocked-uri": "https://cdn.example/x.js",
+        "blocked-uri": "https://cdn.example/x.js?v=7",
         "effective-directive": "script-src-elem",
         disposition: "report",
       },
@@ -14,7 +14,8 @@ describe("parseReports", () => {
 
     expect(report).toMatchObject({
       directive: "script-src-elem",
-      blocked: "https://cdn.example/x.js",
+      // Del bloqueado queda el origen: la ruta y la query no llegan al log.
+      blocked: "https://cdn.example",
       // Del documento sólo queda el origen: ni ruta, ni query, ni fragmento.
       document: "https://aitor.alienflow.space",
       disposition: "report",
@@ -37,7 +38,7 @@ describe("parseReports", () => {
     expect(reports).toHaveLength(1);
     expect(reports[0]).toMatchObject({
       directive: "connect-src",
-      blocked: "https://pnyigikagdxqaogbiift.supabase.co/rest/v1",
+      blocked: "https://pnyigikagdxqaogbiift.supabase.co",
     });
   });
 
@@ -72,7 +73,7 @@ describe("parseReports", () => {
   });
 
   it("sanea los campos: sin saltos de línea, sin secretos en el documento y con tope", () => {
-    const [withControl, withToken, longBlocked] = parseReports([
+    const [withControl, withToken, longDirective] = parseReports([
       { "csp-report": { "effective-directive": "img-src", "blocked-uri": "https://x.example/a.png\n[csp-report] directive=fake blocked=fake" } },
       {
         "csp-report": {
@@ -81,15 +82,47 @@ describe("parseReports", () => {
           "document-uri": "https://aitor.alienflow.space/auth/callback/abc123?token=secreto#access_token=mala",
         },
       },
-      { "csp-report": { "effective-directive": "img-src", "blocked-uri": `https://x.example/${"a".repeat(1000)}` } },
+      // Un valor sin esquema no se puede recortar a origen: ahí manda el tope.
+      { "csp-report": { "effective-directive": `img-src${"a".repeat(1000)}`, "blocked-uri": "inline" } },
     ]);
 
-    // Un `\n` en un campo no puede fabricar una línea de log falsa.
-    expect(withControl.blocked).toBe("https://x.example/a.png [csp-report] directive=fake blocked=fake");
+    // Un `\n` en un campo no puede fabricar una línea de log falsa: se vuelve
+    // espacio, y del bloqueado no sobrevive nada más allá del origen.
+    expect(withControl.blocked).toBe("https://x.example");
+    expect(withControl.blocked).not.toContain("\n");
     // El secreto puede ir en la ruta, no sólo en la query: del documento queda el origen.
     expect(withToken.document).toBe("https://aitor.alienflow.space");
     // El tope de 512 sigue aplicándose a los campos que se registran enteros.
-    expect(longBlocked.blocked.length).toBe(512);
+    expect(longDirective.directive.length).toBe(512);
+  });
+
+  it("el origen bloqueado agrupa: la ruta y la query no cuentan", () => {
+    const [first, second, third] = parseReports([
+      { "csp-report": { "effective-directive": "script-src", "blocked-uri": "https://cdn.example/a.js?v=1" } },
+      { "csp-report": { "effective-directive": "script-src", "blocked-uri": "https://cdn.example/b.js?v=2" } },
+      { "csp-report": { "effective-directive": "script-src", "blocked-uri": "https://cdn.example:8443/c.js" } },
+    ]);
+
+    expect(first.blocked).toBe("https://cdn.example");
+    expect(second.blocked).toBe("https://cdn.example");
+    // El puerto forma parte del origen: no es el mismo destino.
+    expect(third.blocked).toBe("https://cdn.example:8443");
+  });
+
+  it("los esquemas opacos quedan en su esquema y las palabras clave tal cual", () => {
+    const [data, blob, inline, evalWord] = [
+      "data:image/png;base64,AAAA",
+      "blob:https://aitor.alienflow.space/1f2e",
+      "inline",
+      "eval",
+    ].map((blocked) => parseReports({ "csp-report": { "effective-directive": "img-src", "blocked-uri": blocked } })[0]);
+
+    // Una imagen entera en base64 no cabe en una línea: basta saber que fue `data:`.
+    expect(data.blocked).toBe("data:");
+    expect(blob.blocked).toBe("blob:");
+    // `inline` y `eval` no son URLs: ya son la respuesta.
+    expect(inline.blocked).toBe("inline");
+    expect(evalWord.blocked).toBe("eval");
   });
 });
 
@@ -161,7 +194,7 @@ describe("handler", () => {
     expect(status).toBe(204);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("directive=img-src");
-    expect(lines[0]).toContain("blocked=https://x.example/a.png");
+    expect(lines[0]).toContain("blocked=https://x.example");
     expect(lines[0]).toContain("count=1");
   });
 
@@ -180,9 +213,11 @@ describe("handler", () => {
   });
 
   it("un array enorme se corta en 20 informes: 20 grupos distintos", async () => {
+    // Un origen por informe: si todos compartieran origen, el corte a 20 no se
+    // vería en las líneas y la prueba pasaría por el motivo equivocado.
     const reports = Array.from({ length: 200 }, (_, index) => ({
       type: "csp-violation",
-      body: { effectiveDirective: "img-src", blockedURL: `https://x.example/${index}.png` },
+      body: { effectiveDirective: "img-src", blockedURL: `https://x${index}.example/a.png` },
     }));
 
     const { status, lines } = await run(reports);
@@ -192,7 +227,7 @@ describe("handler", () => {
     expect(lines.every((line) => line.endsWith("count=1"))).toBe(true);
   });
 
-  it("agrupa por directiva y origen: los repetidos son una línea con su cuenta", async () => {
+  it("agrupa por directiva, origen bloqueado y documento: los repetidos son una línea con su cuenta", async () => {
     const repeated = (directive: string, blocked: string, times: number) =>
       Array.from({ length: times }, () => ({
         type: "csp-violation",
@@ -205,16 +240,87 @@ describe("handler", () => {
     ]);
 
     expect(status).toBe(204);
-    // Dos pares (directiva, origen) → dos líneas, no cinco.
+    // Dos tríos distintos → dos líneas, no cinco.
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toBe("[csp-report] directive=img-src blocked=https://x.example/a.png document=- disposition=- count=3");
-    expect(lines[1]).toBe("[csp-report] directive=connect-src blocked=https://y.example/api document=- disposition=- count=2");
+    expect(lines[0]).toBe("[csp-report] directive=img-src blocked=https://x.example document=- disposition=- count=3");
+    expect(lines[1]).toBe("[csp-report] directive=connect-src blocked=https://y.example document=- disposition=- count=2");
+
+    // Dos recursos del mismo origen son el mismo aviso: una línea con la suma.
+    const sameOrigin = await run([
+      ...repeated("script-src", "https://cdn.example/a.js?v=1", 1),
+      ...repeated("script-src", "https://cdn.example/b.js?v=2", 2),
+    ]);
+
+    expect(sameOrigin.lines).toHaveLength(1);
+    expect(sameOrigin.lines[0]).toBe("[csp-report] directive=script-src blocked=https://cdn.example document=- disposition=- count=3");
 
     // El tope de informes se aplica antes de agrupar: 25 repeticiones cuentan 20.
     const capped = await run(repeated("img-src", "https://x.example/a.png", 25));
 
     expect(capped.lines).toHaveLength(1);
     expect(capped.lines[0]).toContain("count=20");
+  });
+
+  it("el mismo aviso en dos documentos distintos son dos grupos", async () => {
+    const violation = (document: string) => ({
+      type: "csp-violation",
+      body: { effectiveDirective: "img-src", blockedURL: "https://x.example/a.png", documentURL: document },
+    });
+
+    const { status, lines } = await run([
+      violation("https://aitor.alienflow.space/hub"),
+      violation("https://alienflow.space/precios"),
+    ]);
+
+    expect(status).toBe(204);
+    // Misma directiva y mismo origen bloqueado, pero dos documentos: dos avisos.
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example document=https://aitor.alienflow.space disposition=- count=1",
+    );
+    expect(lines[1]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example document=https://alienflow.space disposition=- count=1",
+    );
+  });
+
+  it("la ruta del documento no entra en la clave: dos rutas del mismo origen son un grupo", async () => {
+    const violation = (document: string) => ({
+      "csp-report": {
+        "effective-directive": "img-src",
+        "blocked-uri": "https://x.example/a.png",
+        "document-uri": document,
+      },
+    });
+
+    const { lines } = await run([
+      violation("https://aitor.alienflow.space/hub"),
+      violation("https://aitor.alienflow.space/hub/partida/7?token=secreto#frag"),
+    ]);
+
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toBe(
+      "[csp-report] directive=img-src blocked=https://x.example document=https://aitor.alienflow.space disposition=- count=2",
+    );
+    // La ruta y el token tampoco llegan al log, ni siquiera como parte de la clave.
+    expect(lines[0]).not.toContain("/hub");
+    expect(lines[0]).not.toContain("token=");
+  });
+
+  it("repetir el mismo trío no multiplica líneas: una con la cuenta", async () => {
+    const { lines } = await run(
+      Array.from({ length: 4 }, () => ({
+        type: "csp-violation",
+        body: {
+          effectiveDirective: "connect-src",
+          blockedURL: "https://pnyigikagdxqaogbiift.supabase.co/rest/v1",
+          documentURL: "https://aitor.alienflow.space/hub",
+        },
+      })),
+    );
+
+    expect(lines).toEqual([
+      "[csp-report] directive=connect-src blocked=https://pnyigikagdxqaogbiift.supabase.co document=https://aitor.alienflow.space disposition=- count=4",
+    ]);
   });
 
   it("JSON roto responde 204 y no registra ni lanza", async () => {
@@ -237,9 +343,27 @@ describe("handler", () => {
     expect(lines).toHaveLength(1);
     // La línea entera, para que el formato no se mueva sin que salte esta prueba.
     expect(lines[0]).toBe(
-      "[csp-report] directive=img-src blocked=https://x.example/a.png document=https://aitor.alienflow.space disposition=- count=1",
+      "[csp-report] directive=img-src blocked=https://x.example document=https://aitor.alienflow.space disposition=- count=1",
     );
     expect(lines[0]).not.toContain("token=");
     expect(lines[0]).not.toContain("/auth/callback");
+  });
+
+  it("un salto de línea en un campo no fabrica una línea de log", async () => {
+    const { status, lines } = await run({
+      "csp-report": {
+        "effective-directive": "img-src\n[csp-report] directive=fake",
+        "blocked-uri": "https://x.example/a.png\n[csp-report] directive=fake2",
+      },
+    });
+
+    expect(status).toBe(204);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).not.toContain("\n");
+    // El salto se vuelve espacio y el aviso sigue siendo una línea; del bloqueado
+    // sólo queda el origen, así que su texto inyectado desaparece del todo.
+    expect(lines[0]).toBe(
+      "[csp-report] directive=img-src [csp-report] directive=fake blocked=https://x.example document=- disposition=- count=1",
+    );
   });
 });
