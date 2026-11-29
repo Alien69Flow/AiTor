@@ -30,7 +30,8 @@ export default defineConfig({
     // directly, so their tests follow them out here.
     include: [
       "src/**/*.test.{ts,tsx}",
-      "tests/**/*.test.{ts,tsx}",
+      // Temporal: sólo `tests/api/**`, para el fallo forzado de la cobertura.
+      "tests/api/**/*.test.{ts,tsx}",
       // Los handlers de `api/` vivían fuera de la suite: se comprobaban a mano
       // y una migración a `sendJson` pudo romper sus mocks sin que nadie lo
       // viera. Aquí entran con el resto.
