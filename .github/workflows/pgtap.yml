@@ -179,40 +179,61 @@ jobs:
             # su descripción. La línea se localiza buscando esa descripción
             # literal en la suite, que es donde está escrita.
             #
+            # Se parte del log CRUDO y se cortan los `\r` de la barra de
+            # progreso del CLI: si el TAP llega pegado a un retorno de carro, el
+            # filtro por líneas no ve un solo `not ok` y el paso se queda mudo
+            # aunque haya fallos.
+            #
             # GitHub admite 10 anotaciones de error por paso; las que sobran se
             # cuentan para que no desaparezcan en silencio.
+            crudo="${RUNNER_TEMP}/pgtap-crudo.log"
+            tr '\r' '\n' < "$log" > "$crudo" || true
+
             anotadas=0
             sobran=0
             suite=""
             while IFS= read -r linea; do
-              case "$linea" in
-                *"not ok "*)
-                  desc=$(printf '%s\n' "$linea" | sed -E 's/^[[:space:]]*not ok[[:space:]]+[0-9]+[[:space:]]*-?[[:space:]]*//')
-                  [ -n "$desc" ] || desc="aserción sin descripción"
+              limpia=$(printf '%s\n' "$linea" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
+              case "$limpia" in
+                "not ok "*)
+                  resto=${limpia#not ok }
+                  desc=$(printf '%s\n' "$resto" | sed -E 's/^[0-9]+[[:space:]]*-?[[:space:]]*//')
+                  [ -n "$desc" ] || desc="aserción ${resto} sin descripción"
                   if [ "$anotadas" -ge 10 ]; then
                     sobran=$((sobran + 1))
                     continue
                   fi
-                  archivo="supabase/tests/${suite:-desconocida.sql}"
-                  ln=$(grep -nF -- "$desc" "$archivo" 2>/dev/null | head -n1 | cut -d: -f1)
-                  [ -n "$ln" ] || ln=1
                   # `%` y los saltos de línea romperían el comando de workflow.
                   limpio=$(printf '%s' "$desc" | tr -d '\r' | sed -e 's/%/%25/g')
-                  echo "::error file=${archivo},line=${ln},title=pgTAP ${suite:-?}::${limpio}"
+                  if [ -n "$suite" ] && [ -f "supabase/tests/$suite" ]; then
+                    ln=$(grep -nF -m1 -- "$desc" "supabase/tests/$suite" 2>/dev/null | cut -d: -f1)
+                    [ -n "$ln" ] || ln=1
+                    echo "::error file=supabase/tests/${suite},line=${ln},title=pgTAP ${suite}::${limpio}"
+                  else
+                    # Sin suite conocida no se inventa una ruta: la anotación va
+                    # al paso, que es donde se puede leer el mensaje.
+                    echo "::error title=pgTAP::${limpio}"
+                  fi
                   anotadas=$((anotadas + 1))
                   ;;
                 *.sql*)
                   # Cabecera de bloque de pg_prove: la ruta de la suite.
-                  suite=$(printf '%s\n' "$linea" | sed -E 's/^[[:space:]]*//; s/[[:space:]].*$//; s#^.*/##')
+                  suite=$(printf '%s\n' "$limpia" | sed -E 's/[[:space:]].*$//; s#^.*/##')
                   ;;
               esac
-            done < "$tap"
+            done < "$crudo"
 
             if [ "$sobran" -gt 0 ]; then
               echo "::error::${sobran} fallos más sin anotación: GitHub limita a 10 por paso. El log y el resumen los tienen todos."
             fi
             if [ "$anotadas" -eq 0 ]; then
-              echo "::error::pgTAP en rojo: el paso 'Run pgTAP suites' resume arriba las líneas 'not ok' y el total."
+              # Rojo sin una sola aserción no es un fallo de aserción: es una
+              # suite que no llegó a correr (parse error, base a medias). En vez
+              # de un aviso mudo, se anota la cola del log, que es donde está el
+              # motivo.
+              cola=$(grep -v 'NOTICE:' "$crudo" | tail -n 15 | sed -e 's/%/%25/g' | tr '\n' '|' | cut -c1-900)
+              lineas=$(wc -l < "$crudo")
+              echo "::error title=pgTAP sin 'not ok'::el paso salió con ${status} sin imprimir ninguna línea 'not ok' en ${lineas} líneas de log. Cola: ${cola}"
             fi
             exit 1
           fi
