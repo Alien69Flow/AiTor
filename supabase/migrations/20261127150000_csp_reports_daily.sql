@@ -22,7 +22,7 @@ create table if not exists public.csp_reports_daily (
   directiva       text        not null,
   blocked_origen  text        not null,
   document_origen text        not null,
-  count           bigint      not null default 0,
+  count           bigint      not null,
   first_seen      timestamptz not null,
   last_seen       timestamptz not null,
 
@@ -61,7 +61,7 @@ alter table public.csp_reports_daily enable row level security;
 revoke all on public.csp_reports_daily from anon, authenticated;
 grant select, insert, update on public.csp_reports_daily to service_role;
 
--- Sumar un lote de filas en un solo viaje.
+-- Sumar un lote de filas en un solo viaje y en una sola sentencia.
 --
 -- Sin esta funcion, el agregador tendria que leer la fila y reescribir el
 -- contador: dos pasadas a la vez se pisarian y el recuento perderia informes.
@@ -69,9 +69,17 @@ grant select, insert, update on public.csp_reports_daily to service_role;
 -- queda con el menor y `last_seen` con el mayor, que es lo que hace que una
 -- pasada atrasada no estropee la ventana ya guardada.
 --
--- Devuelve cuantas filas acepto, para que el agregador pueda compararlo con lo
--- que mando. Rechaza lotes de mas de 500: el agregador trocea, y un lote
--- gigante es un fallo de quien llama, no algo que haya que tragarse.
+-- El lote entra por `jsonb_to_recordset` y se agrupa por la clave antes del
+-- upsert. No es adorno: un INSERT ... ON CONFLICT no puede tocar la misma fila
+-- dos veces en la misma sentencia (`ON CONFLICT DO UPDATE command cannot affect
+-- row a second time`), asi que si el lote trae la clave repetida hay que
+-- colapsarla aqui; el `group by` lo hace y de paso el `count` sale ya sumado.
+-- Asi la funcion no depende de que quien llama venga con las claves unicas.
+--
+-- Devuelve cuantas filas toco (insertadas o actualizadas), para que el
+-- agregador pueda compararlo con lo que mando. Rechaza lotes de mas de 500: el
+-- agregador trocea, y un lote gigante es un fallo de quien llama, no algo que
+-- haya que tragarse.
 create or replace function public.record_csp_reports(p_filas jsonb)
 returns integer
 language plpgsql
@@ -79,8 +87,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_fila  jsonb;
-  v_total integer := 0;
+  v_total bigint;
 begin
   if p_filas is null or jsonb_typeof(p_filas) <> 'array' then
     raise exception 'record_csp_reports espera un array jsonb'
@@ -93,27 +100,33 @@ begin
       using errcode = '22023';
   end if;
 
-  for v_fila in select jsonb_array_elements(p_filas) loop
-    insert into public.csp_reports_daily as t
-      (dia, directiva, blocked_origen, document_origen, count, first_seen, last_seen)
-    values (
-      (v_fila ->> 'dia')::date,
-      v_fila ->> 'directiva',
-      v_fila ->> 'blocked_origen',
-      v_fila ->> 'document_origen',
-      greatest(1, coalesce((v_fila ->> 'count')::bigint, 1)),
-      coalesce((v_fila ->> 'first_seen')::timestamptz, now()),
-      coalesce((v_fila ->> 'last_seen')::timestamptz, now())
-    )
-    on conflict (dia, directiva, blocked_origen, document_origen) do update
-      set count      = t.count + excluded.count,
-          first_seen = least(t.first_seen, excluded.first_seen),
-          last_seen  = greatest(t.last_seen, excluded.last_seen);
+  insert into public.csp_reports_daily as t
+    (dia, directiva, blocked_origen, document_origen, count, first_seen, last_seen)
+  select
+    f.dia,
+    f.directiva,
+    f.blocked_origen,
+    f.document_origen,
+    sum(greatest(1, coalesce(f.count, 1)))::bigint,
+    min(coalesce(f.first_seen, now())),
+    max(coalesce(f.last_seen, now()))
+  from jsonb_to_recordset(p_filas) as f(
+    dia             date,
+    directiva       text,
+    blocked_origen  text,
+    document_origen text,
+    count           bigint,
+    first_seen      timestamptz,
+    last_seen       timestamptz
+  )
+  group by f.dia, f.directiva, f.blocked_origen, f.document_origen
+  on conflict (dia, directiva, blocked_origen, document_origen) do update
+    set count      = t.count + excluded.count,
+        first_seen = least(t.first_seen, excluded.first_seen),
+        last_seen  = greatest(t.last_seen, excluded.last_seen);
 
-    v_total := v_total + 1;
-  end loop;
-
-  return v_total;
+  get diagnostics v_total = row_count;
+  return v_total::integer;
 end;
 $$;
 
