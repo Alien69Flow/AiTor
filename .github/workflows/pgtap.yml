@@ -8,6 +8,12 @@ name: pgTAP
 # La secuencia `db start` + `test db` es la que documenta Supabase para GitHub
 # Actions: `db start` levanta Postgres, aplica migraciones y seed, y `test db`
 # corre pg_prove contra esa base.
+#
+# Un rojo publica cada `not ok` como anotación con su fichero y su línea, para
+# que la aserción que falló esté en la página del run y no sólo en el log; y la
+# suite cuyo `plan()` no cuadra con lo ejecutado se anota igual. Nada de eso
+# decide el veredicto: el rojo sigue saliendo del código de salida del CLI y de
+# la comparación de totales.
 
 on:
   push:
@@ -89,6 +95,104 @@ jobs:
                   "$log" \
             | grep -v 'NOTICE:' > "$tap" || true
 
+          # Desglose por suite a partir del TAP: la línea con la ruta, su `1..N`
+          # y sus `ok`/`not ok`. Se calcula aquí, fuera del resumen, porque lo
+          # usan los dos pasos: éste para la tabla y el del `plan()` para saber
+          # cuántas aserciones llegó a ejecutar cada suite.
+          emitidas_tsv="${RUNNER_TEMP}/pgtap-emitidas.tsv"
+          awk '
+            function volcar() {
+              if (fichero != "") printf "%s\t%d\t%d\t%d\n", fichero, plan, ok, mal
+            }
+            /\.sql/ && !/^[[:space:]]*(ok|not ok|#)/ {
+              volcar()
+              fichero = $0
+              sub(/[[:space:]].*$/, "", fichero)
+              sub(/.*\//, "", fichero)
+              plan = 0; ok = 0; mal = 0
+              next
+            }
+            /^[[:space:]]*[0-9]+\.\.[0-9]+/ {
+              plan = $0
+              sub(/.*\.\./, "", plan)
+              plan = plan + 0
+              next
+            }
+            /^[[:space:]]*ok /     { ok++;  next }
+            /^[[:space:]]*not ok / { mal++; next }
+            END { volcar() }
+          ' "$tap" > "$emitidas_tsv"
+
+          # Un `not ok` suelto en un log de doscientas líneas no dice en qué
+          # aserción falló. Cada uno se publica como anotación con su fichero y
+          # su línea, y así lo que hay que mirar aparece en la página del run.
+          #
+          # La línea sale de la descripción del test, que es un literal del
+          # propio fichero: si no aparece exactamente una vez no se pone línea
+          # —una anotación en la línea equivocada cuesta más que una sin ella—.
+          # Se saltan las directivas `TODO`/`SKIP`: un `not ok` con ellas no
+          # hace rojo el run y no es lo que hay que mirar.
+          fallos="${RUNNER_TEMP}/pgtap-fallos.tsv"
+          awk '
+            /\.sql/ && !/^[[:space:]]*(ok|not ok|#)/ {
+              fichero = $0
+              sub(/[[:space:]].*$/, "", fichero)
+              sub(/.*\//, "", fichero)
+              next
+            }
+            /^[[:space:]]*not ok / {
+              resto = $0
+              sub(/^[[:space:]]*not ok[[:space:]]+/, "", resto)
+              printf "%s\t%s\n", fichero, resto
+              next
+            }
+          ' "$tap" > "$fallos"
+
+          anotadas=0
+          pendientes=0
+          while IFS="$(printf '\t')" read -r suite resto; do
+            if [ -z "$suite" ]; then
+              continue
+            fi
+            case "$resto" in
+              *'# TODO'*|*'# SKIP'*) continue ;;
+            esac
+            pendientes=$((pendientes + 1))
+
+            numero=${resto%%[!0-9]*}
+            caso=""
+            case "$resto" in
+              *' - '*) caso=${resto#* - } ;;
+            esac
+
+            linea=""
+            if [ -n "$caso" ]; then
+              linea=$(grep -nF -- "'$caso'" "supabase/tests/$suite" | cut -d: -f1 || true)
+            fi
+
+            mensaje="not ok $numero"
+            if [ -n "$caso" ]; then
+              mensaje="$mensaje - $caso"
+            fi
+            # `%` abre una secuencia en los comandos de workflow, y sin escaparla
+            # la anotación se corta en seco.
+            mensaje=$(printf '%s' "$mensaje" | sed -e 's/%/%25/g')
+
+            # Diez anotaciones por paso como máximo, y la última la ocupa el
+            # `::error::` del final: lo que no cabe aquí queda en el resumen del
+            # paso y en el log, y el recuento lo dice.
+            if [ "$anotadas" -ge 9 ]; then
+              continue
+            fi
+
+            if [ -n "$linea" ] && [ "$(printf '%s' "$linea" | grep -c .)" -eq 1 ]; then
+              echo "::error file=supabase/tests/$suite,line=$linea::$mensaje"
+            else
+              echo "::error file=supabase/tests/$suite::$mensaje"
+            fi
+            anotadas=$((anotadas + 1))
+          done < "$fallos"
+
           # Resumen en la página del run. El log descargable ya se truncó más de
           # una vez antes de llegar al TAP; el step summary no se trunca y se lee
           # sin bajar nada. No decide nada: el veredicto es el `if` del final.
@@ -105,37 +209,11 @@ jobs:
               echo
               if [ -s "$tap" ]; then
                 suites_tsv="${RUNNER_TEMP}/pgtap-suites.tsv"
-                emitidas_tsv="${RUNNER_TEMP}/pgtap-emitidas.tsv"
                 : > "$suites_tsv"
                 for f in supabase/tests/*.sql; do
                   [ -e "$f" ] || continue
                   basename "$f" >> "$suites_tsv"
                 done
-
-                # Un bloque por fichero en el TAP de pg_prove: la línea con la
-                # ruta, luego `1..N` y después las `ok`/`not ok`.
-                awk '
-                  function volcar() {
-                    if (fichero != "") printf "%s\t%d\t%d\t%d\n", fichero, plan, ok, mal
-                  }
-                  /\.sql/ && !/^[[:space:]]*(ok|not ok|#)/ {
-                    volcar()
-                    fichero = $0
-                    sub(/[[:space:]].*$/, "", fichero)
-                    sub(/.*\//, "", fichero)
-                    plan = 0; ok = 0; mal = 0
-                    next
-                  }
-                  /^[[:space:]]*[0-9]+\.\.[0-9]+/ {
-                    plan = $0
-                    sub(/.*\.\./, "", plan)
-                    plan = plan + 0
-                    next
-                  }
-                  /^[[:space:]]*ok /     { ok++;  next }
-                  /^[[:space:]]*not ok / { mal++; next }
-                  END { volcar() }
-                ' "$tap" > "$emitidas_tsv"
 
                 echo "| suite | emitidas | ok | not ok | estado |"
                 echo "| --- | ---: | ---: | ---: | --- |"
@@ -170,7 +248,11 @@ jobs:
           fi
 
           if [ "$status" -ne 0 ]; then
-            echo "::error::pgTAP en rojo: el paso 'Run pgTAP suites' resume arriba las líneas 'not ok' y el total."
+            if [ "$pendientes" -gt "$anotadas" ]; then
+              echo "::error::pgTAP en rojo: $pendientes aserciones en 'not ok'; arriba van $anotadas con fichero y línea, el resto está en el resumen del paso y en el log."
+            else
+              echo "::error::pgTAP en rojo: el paso 'Run pgTAP suites' resume arriba las líneas 'not ok' y el total."
+            fi
             exit 1
           fi
 
@@ -183,8 +265,12 @@ jobs:
           #
           # Se compara el total con la suma de los `plan(N)` que declaran las
           # suites: si son distintos, alguna no corrió (parse error, fichero no
-          # recogido, base a medias) y esto se pone rojo.
+          # recogido, base a medias) y esto se pone rojo. Además, cada suite que
+          # no cuadra se anota en su fichero, en la línea de su `plan()`: el
+          # total dice que falta algo, la anotación dice qué.
           log="${RUNNER_TEMP}/pgtap.log"
+          tap="${RUNNER_TEMP}/pgtap.tap"
+          emitidas_tsv="${RUNNER_TEMP}/pgtap-emitidas.tsv"
 
           declaradas=0
           suites=0
@@ -197,6 +283,21 @@ jobs:
               exit 1
             fi
             declaradas=$((declaradas + n))
+
+            # Aserciones que esta suite llegó a ejecutar: las `ok` más las
+            # `not ok` de su bloque del TAP. Si no son las que declara, la
+            # suite se cortó a mitad.
+            ejecutadas_f=$(awk -F '\t' -v suite="$(basename "$f")" '$1 == suite { print $3 + $4; exit }' "$emitidas_tsv" 2>/dev/null || true)
+            if [ -z "$ejecutadas_f" ]; then
+              echo "::error file=$f::no aparece en el TAP: la suite no llegó a ejecutarse"
+            elif [ "$ejecutadas_f" -ne "$n" ]; then
+              linea_plan=$(grep -nE 'plan[[:space:]]*\(' "$f" | head -n1 | cut -d: -f1 || true)
+              if [ -n "$linea_plan" ]; then
+                echo "::error file=$f,line=$linea_plan::declara plan($n) y ejecutó $ejecutadas_f aserciones"
+              else
+                echo "::error file=$f::declara plan($n) y ejecutó $ejecutadas_f aserciones"
+              fi
+            fi
           done
 
           if [ "$suites" -eq 0 ]; then
@@ -212,6 +313,6 @@ jobs:
 
           echo "$suites suites declaran $declaradas aserciones; pg_prove ejecutó $ejecutadas."
           if [ "$declaradas" -ne "$ejecutadas" ]; then
-            echo "::error::$declaradas aserciones declaradas frente a $ejecutadas ejecutadas: alguna suite no llegó a correr entera."
+            echo "::error::$declaradas aserciones declaradas frente a $ejecutadas ejecutadas: alguna suite no llegó a correr entera (las anotaciones de arriba señalan cuáles)."
             exit 1
           fi
