@@ -30,9 +30,11 @@
  * datos o con qué escribir; también es rojo, porque un agregador que no puede
  * agregar no está bien).
  *
- * Ojo con las ventanas: cada línea se suma a lo que ya hay. Reagregar una
- * ventana ya agregada cuenta doble, así que quien llama debe usar ventanas que
- * no se solapen — o asumir que el número es una tendencia, no una contabilidad.
+ * Agregar dos veces el mismo periodo era la forma de inflar los números sin que
+ * nadie se enterara. Ahora la ventana —del primer al último instante que traen
+ * las líneas— viaja con las filas y el RPC la guarda: repetirla no escribe nada
+ * y una que se solape con otra ya agregada se rechaza. Por eso este script no
+ * necesita que quien lo programe acierte con las ventanas: si se solapan, falla.
  */
 
 import { readFile } from "node:fs/promises";
@@ -54,9 +56,6 @@ const CLI = "vercel@64";
 
 /** Tope de campo que aplica el colector (`MAX_FIELD_CHARS`): más largo no es un origen. */
 const MAX_CARACTERES = 512;
-
-/** El RPC rechaza lotes mayores; se trocea aquí para no enterarse por un error de Postgres. */
-const LOTE = 500;
 
 /**
  * La línea, anclada a la forma que escribe el colector: cinco campos en orden
@@ -197,37 +196,43 @@ function fechaDe(evento) {
 }
 
 /**
- * De líneas de log a entradas para `agregar`.
+ * De líneas de log a entradas para `agregar`, más la ventana que cubren.
  *
  * Una línea sin fecha se cuenta al momento de la pasada y se devuelve cuántas
  * eran: si el CLI cambiara y dejara de mandar `timestamp`, el agregado seguiría
  * saliendo, y quien lea el recuento del log sabe que ese día es aproximado.
+ *
+ * La ventana sale sólo de las líneas que traen fecha de verdad. Una que se
+ * inventara `ahora` ensancharía el rango hasta el presente y haría que dos
+ * pasadas cualesquiera se solaparan: es la ventana la que dice si esto ya se
+ * contó, así que no puede llevar datos de relleno.
  */
 export function informesDeLineas(lineas, ahora = new Date()) {
   const entradas = [];
   let sinFecha = 0;
+  let desde = null;
+  let hasta = null;
 
   for (const linea of lineas) {
     const informe = parseInforme(linea?.mensaje);
     if (!informe) continue;
 
-    let cuando = linea.cuando instanceof Date ? linea.cuando : null;
-    if (!cuando || Number.isNaN(cuando.getTime())) {
-      cuando = ahora;
+    const delLog =
+      linea.cuando instanceof Date && !Number.isNaN(linea.cuando.getTime())
+        ? linea.cuando
+        : null;
+
+    if (delLog) {
+      if (!desde || delLog < desde) desde = delLog;
+      if (!hasta || delLog > hasta) hasta = delLog;
+    } else {
       sinFecha += 1;
     }
 
-    entradas.push({ ...informe, cuando });
+    entradas.push({ ...informe, cuando: delLog ?? ahora });
   }
 
-  return { entradas, sinFecha };
-}
-
-/** Lotes del tamaño que acepta el RPC. */
-export function trocear(filas, tamano = LOTE) {
-  const lotes = [];
-  for (let i = 0; i < filas.length; i += tamano) lotes.push(filas.slice(i, i + tamano));
-  return lotes;
+  return { entradas, sinFecha, ventana: desde && hasta ? { desde, hasta } : null };
 }
 
 const USO =
@@ -284,33 +289,39 @@ async function leerVentana(ventana) {
   }
 }
 
-async function enviarFilas(filas) {
-  let enviadas = 0;
+/**
+ * Una sola llamada con la ventana y sus filas: o se guarda la ventana y se
+ * suman las filas, o no se guarda nada. Sin troceo, porque una ventana marcada
+ * por el primer lote dejaba los demás sin la guarda que justifica marcarla.
+ *
+ * Cero no es un error: es que esa ventana ya estaba agregada.
+ */
+async function enviarFilas(filas, ventana) {
+  const respuesta = await fetch(`${URL_SUPABASE}/rest/v1/rpc/record_csp_reports`, {
+    method: "POST",
+    headers: {
+      apikey: CLAVE_SUPABASE,
+      Authorization: `Bearer ${CLAVE_SUPABASE}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      p_filas: filas,
+      p_desde: ventana.desde.toISOString(),
+      p_hasta: ventana.hasta.toISOString(),
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
 
-  for (const lote of trocear(filas)) {
-    const respuesta = await fetch(`${URL_SUPABASE}/rest/v1/rpc/record_csp_reports`, {
-      method: "POST",
-      headers: {
-        apikey: CLAVE_SUPABASE,
-        Authorization: `Bearer ${CLAVE_SUPABASE}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ p_filas: lote }),
-      signal: AbortSignal.timeout(20_000),
-    });
-
-    if (!respuesta.ok) {
-      const detalle = (await respuesta.text()).slice(0, 300).replace(/\s+/g, " ");
-      throw new Error(`record_csp_reports respondió ${respuesta.status}: ${detalle}`);
-    }
-
-    // La RPC devuelve cuántas filas tocó: es el único número que dice lo que la
-    // base aceptó de verdad, así que se cuenta ese y no lo enviado.
-    const tocadas = await respuesta.json().catch(() => null);
-    enviadas += Number.isInteger(tocadas) ? tocadas : lote.length;
+  if (!respuesta.ok) {
+    const detalle = (await respuesta.text()).slice(0, 300).replace(/\s+/g, " ");
+    throw new Error(`record_csp_reports respondió ${respuesta.status}: ${detalle}`);
   }
 
-  return enviadas;
+  const tocadas = await respuesta.json().catch(() => null);
+  if (!Number.isInteger(tocadas)) {
+    throw new Error("record_csp_reports no devolvió un número de filas");
+  }
+  return tocadas;
 }
 
 function imprimirTabla(filas) {
@@ -359,7 +370,7 @@ async function main() {
     lineas = logs.lineas;
   }
 
-  const { entradas, sinFecha } = informesDeLineas(lineas);
+  const { entradas, sinFecha, ventana: cubierta } = informesDeLineas(lineas);
   const filas = agregar(entradas);
 
   console.log(`[csp-agregado] ${entradas.length} informes en ${lineas.length} líneas`);
@@ -372,7 +383,18 @@ async function main() {
     return;
   }
 
+  if (!cubierta) {
+    console.log(
+      "[csp-agregado] SIN VERIFICAR · ningún informe trae fecha, así que no hay ventana que identificar: sin ventana no se puede impedir contar dos veces el mismo periodo",
+    );
+    process.exitCode = 2;
+    return;
+  }
+
   imprimirTabla(filas);
+  console.log(
+    `[csp-agregado] ventana ${cubierta.desde.toISOString()} .. ${cubierta.hasta.toISOString()}`,
+  );
 
   if (seco) {
     console.log("[csp-agregado] OK · --dry-run: no se ha escrito en Supabase");
@@ -387,8 +409,14 @@ async function main() {
   }
 
   try {
-    const enviadas = await enviarFilas(filas);
-    console.log(`[csp-agregado] OK · ${enviadas} filas tocadas en csp_reports_daily`);
+    const tocadas = await enviarFilas(filas, cubierta);
+    if (tocadas === 0) {
+      console.log(
+        "[csp-agregado] OK · esa ventana ya estaba agregada: no se ha escrito nada (repetir una pasada no suma)",
+      );
+      return;
+    }
+    console.log(`[csp-agregado] OK · ${tocadas} filas tocadas en csp_reports_daily`);
   } catch (error) {
     const motivo = error instanceof Error ? error.message : String(error);
     console.log(`[csp-agregado] FALLO · ${motivo}`);
