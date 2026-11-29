@@ -84,8 +84,7 @@ const skip = (detail) => ({ status: "skip", detail });
 
 /**
  * Webhook: vive, identifica al bot, apunta a la URL buena y no arrastra
- * entregas. Sin firma funciona, pero es un aviso (Fase 8): cualquiera puede
- * gastar cuota del modelo.
+ * entregas. Sin firma es fallo, no aviso: el bot está mudo y Telegram anota el 401.
  */
 export function interpretWebhook(status, payload) {
   if (status !== 200 || !payload || payload.ok !== true) {
@@ -97,14 +96,24 @@ export function interpretWebhook(status, payload) {
   if (typeof webhook.pendingUpdates === "number" && webhook.pendingUpdates > 0) {
     problemas.push(`${webhook.pendingUpdates} entregas pendientes`);
   }
-  if (webhook.lastErrorMessage) problemas.push("último envío con error");
+  if (webhook.lastErrorMessage) {
+    const anotado = webhook.lastErrorMessage;
+    problemas.push(
+      /(^|\D)401(\D|$)/.test(anotado)
+        ? `Telegram recibió un 401: ${anotado}`
+        : "último envío con error",
+    );
+  }
   if (problemas.length > 0) return fail(problemas.join(" · "));
 
   const bot = payload.bot?.username ? `@${payload.bot.username}` : "bot sin identificar";
   const base = `${bot} · ${payload.registration || "sin registro"}`;
-  return payload.secretConfigured
-    ? ok(`${base} · firma activa`)
-    : warn(`${base} · sin firma (configura TELEGRAM_WEBHOOK_SECRET)`);
+  if (payload.secretConfigured !== true) {
+    return fail(
+      `${base} · sin firma: el bot está mudo (falta TELEGRAM_WEBHOOK_SECRET en Vercel)`,
+    );
+  }
+  return ok(`${base} · firma activa`);
 }
 
 /**

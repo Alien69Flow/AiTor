@@ -31,8 +31,32 @@ describe("webhook", () => {
     });
   });
 
-  it("sin firma funciona pero avisa: es la Fase 8", () => {
+  it("sin firma es fallo: el endpoint responde, pero el bot está mudo", () => {
     const result = interpretWebhook(200, { ...sano, secretConfigured: false });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");
+  });
+
+  it("un 401 anotado por Telegram es fallo, con el texto de Telegram", () => {
+    const result = interpretWebhook(200, {
+      ...sano,
+      webhook: {
+        ...sano.webhook,
+        lastErrorMessage: "Wrong response from the webhook: 401 Unauthorized",
+      },
+    });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("401");
+  });
+
+  it("un error que no es 401 sigue siendo fallo, con el detalle genérico", () => {
+    const result = interpretWebhook(200, {
+      ...sano,
+      webhook: { ...sano.webhook, lastErrorMessage: "Connection timed out" },
+    });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toBe("último envío con error");
+  });
     expect(result.status).toBe("warn");
     expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");
   });
