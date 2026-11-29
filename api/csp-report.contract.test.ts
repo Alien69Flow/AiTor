@@ -7,6 +7,9 @@ import handler from "./csp-report";
  * válido. `parseReports` no puede probar esto —el 204 y el formato de la línea
  * los pone el handler—, así que aquí entra el cuerpo crudo con su
  * `Content-Type`, como lo manda el navegador.
+ *
+ * El bloqueado se congela ya recortado a su origen: el colector agrupa por
+ * origen, y la ruta del recurso no entra ni en la clave ni en la línea.
  */
 
 function mockRes() {
@@ -69,7 +72,7 @@ describe("handler: contrato HTTP", () => {
 
     expect(status).toBe(204);
     expect(lines).toEqual([
-      "[csp-report] directive=script-src-elem blocked=https://cdn.example/x.js document=https://aitor.alienflow.space disposition=report count=1",
+      "[csp-report] directive=script-src-elem blocked=https://cdn.example document=https://aitor.alienflow.space disposition=report count=1",
     ]);
   });
 
@@ -100,8 +103,8 @@ describe("handler: contrato HTTP", () => {
 
     expect(status).toBe(204);
     expect(lines).toEqual([
-      "[csp-report] directive=connect-src blocked=https://api.coingecko.com/api document=https://aitor.alienflow.space disposition=report count=1",
-      "[csp-report] directive=font-src blocked=https://fonts.gstatic.com/s/x.woff2 document=https://aitor.alienflow.space disposition=report count=1",
+      "[csp-report] directive=connect-src blocked=https://api.coingecko.com document=https://aitor.alienflow.space disposition=report count=1",
+      "[csp-report] directive=font-src blocked=https://fonts.gstatic.com document=https://aitor.alienflow.space disposition=report count=1",
     ]);
   });
 
@@ -132,7 +135,7 @@ describe("handler: contrato HTTP", () => {
     expect(status).toBe(204);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toBe(
-      "[csp-report] directive=img-src blocked=https://x.example/a.png document=https://aitor.alienflow.space disposition=report count=1",
+      "[csp-report] directive=img-src blocked=https://x.example document=https://aitor.alienflow.space disposition=report count=1",
     );
     expect(lines[0]).not.toContain("deprecation");
   });
