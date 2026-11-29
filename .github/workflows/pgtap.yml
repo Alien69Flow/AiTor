@@ -29,10 +29,10 @@ jobs:
     # pull de imagen atascado bloquee el gate para siempre.
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # `@v1` apuntaba a una action con `using: node20`, runtime que GitHub
-      # retiró de los runners el 23-sep-2026: cada run avisaba de que la forzaba
+      # retiró de los runners el 23-sep-2026: cada run avisaba de que lo forzaba
       # a Node 24. `@v3` es composite (no declara runtime propio), resuelve el
       # CLI desde npm con caída al release de GitHub del mismo tag, y si el
       # runner no trae Node se instala Node 24 él mismo; si lo trae, exige
