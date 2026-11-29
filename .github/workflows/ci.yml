@@ -3,6 +3,13 @@ name: CI
 # Instala, compila y prueba. Sin secretos, así que nunca falla por claves que
 # falten. Tipos, build, tests y lint bloquean: un rojo de verdad tiene que verse
 # en la CI, no quedarse dentro de un job que termina en verde.
+#
+# El `name` del job no es decorativo: `main` exige el contexto
+# `typecheck · lint · build` (Settings → Branches), y GitHub casa ese contexto con
+# el `name` del job, no con su id. Con `name: build` el check existía pero no era
+# el que se pedía, así que ninguna PR podía cumplirlo: todas se quedaban en
+# «Blocked» con la CI entera en verde. El id sigue siendo `build` para no romper
+# los enlaces de re-ejecución; lo que cambia es el nombre que se publica.
 
 on:
   push:
@@ -18,7 +25,7 @@ concurrency:
 
 jobs:
   build:
-    name: build
+    name: typecheck · lint · build
     # Imagen fijada: `ubuntu-latest` ya resuelve a 26.04 en este repo, así que
     # esto no congela «lo de hoy», devuelve el job a 24.04 y lo deja ahí.
     runs-on: ubuntu-24.04
