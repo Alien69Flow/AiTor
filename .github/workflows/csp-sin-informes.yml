@@ -9,8 +9,8 @@ name: CSP sin informes
 # significa que no se está midiendo (cabecera que dejó de enviarse, colector
 # mudo o endpoint retirado).
 #
-# Las líneas del canario (`canario.invalid`) se descuentan: su informe horario
-# no es un informe de nadie y, si contara, este job nunca se pondría rojo.
+# Las líneas del canario (`canario.invalid`) se descuentan: su informe horario no
+# es un informe de nadie y, si contara, este job nunca se pondría rojo.
 #
 # Necesita el mismo `VERCEL_TOKEN` que `csp-canario.yml`. Si el plan de Vercel no
 # permite mirar 24 h atrás, el job sale «sin verificar», no con un cero falso.
@@ -23,26 +23,19 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: csp-sin-informes
-  cancel-in-progress: false
-
 jobs:
   cero:
     name: informes en 24 h
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
       - name: Contar informes de las últimas 24 h
         env:
-          CSP_CANARIO_URL: ${{ vars.CSP_CANARIO_URL || 'https://aitor.alienflow.space' }}
-          VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT || 'ai-tor' }}
-          VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE || 'alien-flow-space' }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node scripts/csp-canario.mjs --cero-24h
