@@ -7,14 +7,16 @@ import {
   parseInforme,
   recorteDe,
   resumenDeLog,
+  ventanaDe,
 } from "./csp-agregador.mjs";
 
 /**
  * El agregador traduce líneas de log a filas de `csp_reports_daily`. Si lee mal
  * una línea, la tabla miente sobre qué orígenes usa el sitio, y la decisión de
  * qué quitar de la política se toma con esos números. Aquí se fija la lectura,
- * el recorte a origen, la suma, la ventana que hace segura una segunda pasada y
- * el recorte de la consulta a Vercel, sin red y sin base de datos.
+ * el recorte a origen, la suma, la ventana que hace segura una segunda pasada, la
+ * ventana fija del cron y el recorte de la consulta a Vercel, sin red y sin base
+ * de datos.
  */
 
 const INFORME =
@@ -233,6 +235,45 @@ describe("ventana recortada", () => {
   it("sin resumen no inventa un recorte: eso lo decide quien llama", () => {
     expect(resumenDeLog(lineaEn(CUANDO))).toBeNull();
     expect(recorteDe(null)).toBeNull();
+  });
+});
+
+describe("ventana fija del cron", () => {
+  it("sin los dos extremos no hay ventana, y con uno solo se queja", () => {
+    expect(ventanaDe(null, null)).toBeNull();
+    expect(ventanaDe(undefined, undefined)).toBeNull();
+    expect(() => ventanaDe("2026-11-27T09:00:00Z", null)).toThrow(/van juntos/);
+    expect(() => ventanaDe(null, "2026-11-27T10:00:00Z")).toThrow(/van juntos/);
+  });
+
+  it("rechaza lo que no es una fecha y un rango al revés", () => {
+    expect(() => ventanaDe("ayer", "2026-11-27T10:00:00Z")).toThrow(/ISO 8601/);
+    expect(() => ventanaDe("2026-11-27T10:00:00Z", "9h")).toThrow(/ISO 8601/);
+    expect(() => ventanaDe("2026-11-27T10:00:00Z", "2026-11-27T09:00:00Z")).toThrow(/anterior/);
+    expect(() => ventanaDe("2026-11-27T10:00:00Z", "2026-11-27T10:00:00Z")).toThrow(/anterior/);
+  });
+
+  it("dos horas seguidas no comparten ni un instante", () => {
+    const hora = ventanaDe("2026-11-27T09:00:00.000Z", "2026-11-27T09:59:59.999Z");
+    const siguiente = ventanaDe("2026-11-27T10:00:00.000Z", "2026-11-27T10:59:59.999Z");
+
+    // Es lo que el `exclude` de `csp_reports_windows` exige: si se tocaran, la
+    // segunda pasada abortaría con 23P01.
+    expect(hora.hasta.getTime()).toBeLessThan(siguiente.desde.getTime());
+    expect(hora.hasta.toISOString()).toBe("2026-11-27T09:59:59.999Z");
+  });
+
+  it("con ventana fija, una línea sin fecha se cuenta al cierre y no cambia de día", () => {
+    const fija = ventanaDe("2026-11-27T09:00:00.000Z", "2026-11-27T09:59:59.999Z");
+    const { entradas, sinFecha } = informesDeLineas([sinFechaDe(INFORME)], fija.hasta);
+
+    expect(sinFecha).toBe(1);
+    expect(entradas[0].cuando).toEqual(fija.hasta);
+    expect(agregar(entradas)[0]).toMatchObject({
+      dia: "2026-11-27",
+      first_seen: "2026-11-27T09:59:59.999Z",
+      last_seen: "2026-11-27T09:59:59.999Z",
+    });
   });
 });
 

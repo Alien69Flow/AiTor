@@ -20,11 +20,12 @@
  * Uso:
  *   node scripts/csp-agregador.mjs --entrada volcado.jsonl   # o - para stdin
  *   node scripts/csp-agregador.mjs --ventana 24h             # pide los logs a Vercel
+ *   node scripts/csp-agregador.mjs --desde 2026-11-27T09:00:00Z --hasta 2026-11-27T09:59:59.999Z
  *   ... y --dry-run para imprimir el agregado sin escribir en Supabase
  *
  * Variables:
  *   SUPABASE_URL (o VITE_SUPABASE_URL) y SUPABASE_SERVICE_ROLE_KEY, para escribir
- *   VERCEL_TOKEN, VERCEL_PROJECT y VERCEL_SCOPE, para --ventana
+ *   VERCEL_TOKEN, VERCEL_PROJECT y VERCEL_SCOPE, para --ventana y --desde
  *
  * Códigos de salida: 0 hecho · 1 fallo · 2 sin verificar (falta el origen de los
  * datos o con qué escribir; también es rojo, porque un agregador que no puede
@@ -32,10 +33,15 @@
  *
  * Agregar dos veces el mismo periodo era la forma de inflar los números sin que
  * nadie se enterara. Ahora la ventana —del primer al último instante que traen
- * las líneas— viaja con las filas y el RPC la guarda: repetirla no escribe nada
- * y una que se solape con otra ya agregada se rechaza. Y si la consulta a
- * Vercel viene recortada —devuelve 100 registros por defecto—, tampoco escribe:
- * el total de un trozo es peor que ningún total.
+ * las líneas, o la que se pide con --desde/--hasta— viaja con las filas y el RPC
+ * la guarda: repetirla no escribe nada y una que se solape con otra ya agregada
+ * se rechaza. Y si la consulta a Vercel viene recortada —devuelve 100 registros
+ * por defecto—, tampoco escribe: el total de un trozo es peor que ningún total.
+ *
+ * Para el cron los dos extremos se pasan a mano: una ventana relativa acaba en
+ * el instante de arranque, así que dos pasadas seguidas se tocan y el RPC las
+ * rechazaría por solapadas. Con la hora cerrada, cada fila de
+ * `csp_reports_windows` es una hora exacta.
  */
 
 import { readFile } from "node:fs/promises";
@@ -291,7 +297,7 @@ export function informesDeLineas(lineas, ahora = new Date()) {
 }
 
 const USO =
-  "uso: node scripts/csp-agregador.mjs --entrada <fichero|-> | --ventana <1h|24h> [--dry-run]";
+  "uso: node scripts/csp-agregador.mjs --entrada <fichero|-> | --ventana <1h|24h> | --desde <ISO> --hasta <ISO> [--dry-run]";
 
 /**
  * El término de `--query` va entre comillas: `vercel logs` filtra con un
@@ -301,6 +307,29 @@ const USO =
  */
 const comoTermino = (texto) => `"${String(texto).replace(/"/g, "")}"`;
 
+/**
+ * La ventana que se pide a mano: `--desde` y `--hasta`, los dos o ninguno.
+ *
+ * Existe para el cron: una ventana relativa (`--ventana 1h`) acaba en el
+ * instante de arranque, así que dos pasadas seguidas se tocan y el RPC, que
+ * rechaza ventanas solapadas, devolvería `23P01`. Con los dos extremos puestos,
+ * la ventana que se guarda es la que se pidió —no la que salga de las fechas de
+ * las líneas— y dos horas consecutivas no comparten ni un instante.
+ */
+export function ventanaDe(desde, hasta) {
+  if (!desde && !hasta) return null;
+  if (!desde || !hasta) throw new Error("--desde y --hasta van juntos");
+
+  const de = new Date(desde);
+  const a = new Date(hasta);
+  if (Number.isNaN(de.getTime()) || Number.isNaN(a.getTime())) {
+    throw new Error("--desde y --hasta tienen que ser fechas ISO 8601");
+  }
+  if (de >= a) throw new Error("--desde tiene que ser anterior a --hasta");
+
+  return { desde: de, hasta: a };
+}
+
 async function leerEntrada(ruta) {
   if (ruta !== "-") return readFile(ruta, "utf8");
 
@@ -309,10 +338,16 @@ async function leerEntrada(ruta) {
   return Buffer.concat(trozos).toString("utf8");
 }
 
-async function leerVentana(ventana) {
+async function leerVentana(ventana, fija) {
   if (!TOKEN_VERCEL) {
     return { status: "skip", detail: "falta VERCEL_TOKEN: no se pueden leer los Runtime Logs" };
   }
+
+  // Con ventana fija se piden los dos extremos: sin `--until` la consulta
+  // acabaría «ahora» y volvería a solaparse con la hora siguiente.
+  const rango = fija
+    ? ["--since", fija.desde.toISOString(), "--until", fija.hasta.toISOString()]
+    : ["--since", ventana];
 
   try {
     const { stdout } = await ejecutar(
@@ -322,8 +357,7 @@ async function leerVentana(ventana) {
         CLI,
         "logs",
         "--json",
-        "--since",
-        ventana,
+        ...rango,
         "--limit",
         LIMITE_VENTANA,
         "--query",
@@ -419,10 +453,13 @@ async function main() {
 
   const entrada = valorDe("--entrada");
   const ventana = valorDe("--ventana");
+  const fija = ventanaDe(valorDe("--desde"), valorDe("--hasta"));
   const seco = process.argv.includes("--dry-run");
 
-  if (Boolean(entrada) === Boolean(ventana)) {
-    console.error(`${USO}\n(el origen es obligatorio y sólo uno: --entrada o --ventana)`);
+  if ([entrada, ventana, fija].filter(Boolean).length !== 1) {
+    console.error(
+      `${USO}\n(el origen es obligatorio y sólo uno: --entrada, --ventana, o --desde con --hasta)`,
+    );
     process.exitCode = 2;
     return;
   }
@@ -440,7 +477,7 @@ async function main() {
     }
     lineas = lineasDeLog(salida);
   } else {
-    const logs = await leerVentana(ventana);
+    const logs = await leerVentana(ventana, fija);
     if (logs.status !== "ok") {
       const rojo = logs.status === "fail";
       console.log(
@@ -454,12 +491,18 @@ async function main() {
     lineas = logs.lineas;
   }
 
-  const { entradas, sinFecha, ventana: cubierta } = informesDeLineas(lineas);
+  // Con ventana fija, una línea sin fecha se cuenta al cierre de la ventana: el
+  // rango de la consulta ya garantiza que es de esa hora, y así no cae en el día
+  // de hoy —que con una pasada de madrugada sería el día equivocado—.
+  const { entradas, sinFecha, ventana: delVolcado } = informesDeLineas(lineas, fija?.hasta);
+  const cubierta = fija ?? delVolcado;
   const filas = agregar(entradas);
 
   console.log(`[csp-agregado] ${entradas.length} informes en ${lineas.length} líneas`);
   if (sinFecha > 0) {
-    console.log(`[csp-agregado] ${sinFecha} informes sin fecha: se cuentan al día de hoy`);
+    console.log(
+      `[csp-agregado] ${sinFecha} informes sin fecha: se cuentan ${fija ? "al cierre de la ventana" : "al día de hoy"}`,
+    );
   }
 
   if (filas.length === 0) {
@@ -469,7 +512,7 @@ async function main() {
 
   if (!cubierta) {
     console.log(
-      "[csp-agregado] SIN VERIFICAR · ningún informe trae fecha, así que no hay ventana que identificar: sin ventana no se puede impedir contar dos veces el mismo periodo",
+      "[csp-agregado] SIN VERIFICAR · ningún informe trae fecha, así que no hay ventana que identificar: sin ventana no se puede impedir contar dos veces el mismo periodo. Usa --desde y --hasta si sabes qué rango has pedido",
     );
     process.exitCode = 2;
     return;

@@ -1,0 +1,71 @@
+name: CSP agregado
+
+# Seguimiento 1 de #168, el paso que faltaba: ejecutar el agregador solo.
+#
+# Cada hora agrega la hora anterior ya cerrada, con los dos extremos puestos
+# (`--desde`/`--hasta`) en vez de `--ventana 1h`: una ventana relativa acaba en
+# el instante de arranque, así que dos pasadas seguidas se tocan y el RPC —que
+# rechaza ventanas solapadas— devolvería 23P01. Con la hora cerrada, cada fila de
+# `csp_reports_windows` es una hora exacta, y una hora que falte se ve en la
+# tabla comparándola con el calendario.
+#
+# Secretos: `VERCEL_TOKEN` (leer los Runtime Logs), `SUPABASE_URL` y
+# `SUPABASE_SERVICE_ROLE_KEY` (escribir). Si falta cualquiera el job sale rojo:
+# sin token no hay logs que mirar (2) y sin clave no se escribe (2). Ninguno de
+# los dos casos acaba en verde.
+#
+# `schedule` sólo corre en la rama por defecto, así que esto no se ejecuta solo
+# hasta que esté en `main`; `workflow_dispatch` sirve para lanzarlo a mano.
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Una pasada a la vez: dos con la misma hora competirían por la misma ventana y
+# una acabaría en 23P01 sin que nada estuviera mal.
+concurrency:
+  group: csp-agregado
+  cancel-in-progress: false
+
+jobs:
+  agregar:
+    name: agregar la hora cerrada
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      # La hora que acaba de cerrar, al milisegundo: [09:00:00.000,
+      # 09:59:59.999]. Los dos extremos son cerrados en `csp_reports_windows`,
+      # así que ese `.999` es lo que impide que esta ventana y la siguiente
+      # compartan el instante del cambio de hora. El minuto 7 da siete minutos de
+      # margen a que Vercel ingiera lo que pasó justo antes del cierre.
+      - name: Calcular la hora cerrada
+        id: ventana
+        run: |
+          siguiente=$(date -u +%Y-%m-%dT%H:00:00Z)
+          desde=$(date -u -d "$siguiente - 1 hour" +%Y-%m-%dT%H:00:00Z)
+          hasta=$(date -u -d "$siguiente - 1 second" +%Y-%m-%dT%H:%M:%S).999Z
+          echo "desde=$desde" >> "$GITHUB_OUTPUT"
+          echo "hasta=$hasta" >> "$GITHUB_OUTPUT"
+          echo "ventana $desde .. $hasta"
+
+      # Sin `npm ci`: el agregador sólo usa módulos `node:` y `npx` se trae el
+      # CLI de Vercel. La agregación no depende de que el árbol de dependencias
+      # instale.
+      - name: Agregar
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DESDE: ${{ steps.ventana.outputs.desde }}
+          HASTA: ${{ steps.ventana.outputs.hasta }}
+        run: node scripts/csp-agregador.mjs --desde "$DESDE" --hasta "$HASTA"
