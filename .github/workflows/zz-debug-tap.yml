@@ -1,0 +1,47 @@
+name: zz debug tap
+
+# Temporal: sólo existe en `tmp/pgtap-anotaciones`. Reproduce el paso real y
+deja en anotaciones lo que la API no deja leer, porque el log descargable se
+trunca por delante. Se borra antes de tocar nada en serio.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    name: zz debug tap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.3.0
+
+      - name: Start local database
+        run: supabase db start
+
+      - name: Run pgTAP suites
+        run: |
+          set -o pipefail
+          log="${RUNNER_TEMP}/pgtap.log"
+          status=0
+          supabase test db supabase/tests 2>&1 | tee "$log" || status=$?
+
+          tap="${RUNNER_TEMP}/pgtap.tap"
+          grep -E -e '^[[:space:]]*(TAP version|[0-9]+\.\.|ok |not ok |#|Bail out!)' \
+                  -e '^[[:space:]]*[^[:space:]]*\.sql' \
+                  -e '^(Result|Failed|Tests=|Files=|Dubious|Parse errors)' \
+                  "$log" \
+            | grep -v 'NOTICE:' > "$tap" || true
+
+          cuentas="status=$status log=$(wc -l < "$log") tap=$(wc -l < "$tap") notok_log=$(grep -c 'not ok' "$log" || true) notok_tap=$(grep -c 'not ok' "$tap" || true)"
+          echo "$cuentas"
+          echo "::error::DEPURA $cuentas"
+
+          cola=$(grep -v 'NOTICE:' "$log" | tail -n 30 | sed -e 's/%/%25/g' | tr '\n' '|' | cut -c1-1200)
+          echo "::error::DEPURA cola: $cola"
