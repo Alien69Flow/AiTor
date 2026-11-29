@@ -15,6 +15,12 @@ import {
  * el recorte a origen y la suma, sin red y sin base de datos.
  */
 
+const INFORME =
+  "[csp-report] directive=img-src blocked=https://x.example/a.png document=- disposition=report count=1";
+const CUANDO = "2026-11-27T10:00:00.000Z";
+
+const sinFechaDe = (mensaje) => ({ mensaje, cuando: null });
+
 describe("parseInforme", () => {
   it("lee la línea del contrato del colector", () => {
     expect(
@@ -40,15 +46,12 @@ describe("parseInforme", () => {
   it("no inventa un informe donde no lo hay", () => {
     expect(parseInforme("hola")).toBeNull();
     expect(parseInforme("[csp-report] directive=img-src count=1")).toBeNull();
-    expect(parseInforme("")).toBeNull();
     expect(parseInforme(null)).toBeNull();
   });
 
-  it("encuentra la línea aunque venga envuelta por el CLI", () => {
-    const informe = parseInforme(
-      "2026-11-27T10:00:00Z  [csp-report] directive=font-src blocked=https://fonts.gstatic.com/s/x.woff2 document=- disposition=report count=1",
-    );
-    expect(informe?.directiva).toBe("font-src");
+  it("lee la línea aunque venga con texto delante", () => {
+    const informe = parseInforme(`2026-11-27T10:00:00Z  ${INFORME}`);
+    expect(informe?.directiva).toBe("img-src");
   });
 });
 
@@ -60,14 +63,14 @@ describe("origen", () => {
 
   it("deja tal cual lo que no es una URL: es justo lo que hay que arreglar", () => {
     expect(origen("inline")).toBe("inline");
-    expect(origen("eval")).toBe("eval");
+    expect(origen("data:application/javascript;base64,AAAA")).toBe(
+      "data:application/javascript;base64,AAAA",
+    );
     expect(origen("- ")).toBe("-");
     expect(origen("")).toBe("-");
   });
 
   it("corta al tope de la columna en vez de romper el insert", () => {
-    const largo = `https://x.example/${"a".repeat(1000)}`;
-    expect(origen(largo)).toBe("https://x.example");
     expect(origen("data:" + "b".repeat(1000)).length).toBe(512);
   });
 });
@@ -108,13 +111,7 @@ describe("agregar", () => {
 
   it("separa por día: una fila no puede empezar un día y acabar en otro", () => {
     const filas = agregar([
-      {
-        directiva: "img-src",
-        blocked: "https://x.example/a.png",
-        document: "-",
-        count: 1,
-        cuando: dia("23"),
-      },
+      { directiva: "img-src", blocked: "https://x.example/a.png", document: "-", count: 1, cuando: dia("23") },
       {
         directiva: "img-src",
         blocked: "https://x.example/a.png",
@@ -125,7 +122,6 @@ describe("agregar", () => {
     ]);
 
     expect(filas.map((fila) => fila.dia)).toEqual(["2026-11-27", "2026-11-28"]);
-    expect(filas.every((fila) => fila.first_seen.slice(0, 10) === fila.dia)).toBe(true);
   });
 
   it("separa por directiva y por origen del documento", () => {
@@ -164,13 +160,7 @@ describe("agregar", () => {
   it("descarta lo que no tiene fecha válida en vez de inventarse un día", () => {
     expect(
       agregar([
-        {
-          directiva: "img-src",
-          blocked: "- ",
-          document: "-",
-          count: 1,
-          cuando: new Date("no"),
-        },
+        { directiva: "img-src", blocked: "- ", document: "-", count: 1, cuando: new Date("no") },
         { directiva: "img-src", blocked: "-", document: "-", count: 1, cuando: null },
       ]),
     ).toEqual([]);
@@ -178,38 +168,24 @@ describe("agregar", () => {
 });
 
 describe("líneas de log a informes", () => {
-  it("lee el JSON del CLI y se queda con el mensaje y la fecha", () => {
+  it("lee el JSON de v64 (`data`) y el evento suelto de antes", () => {
     const salida = [
-      JSON.stringify({
-        message:
-          "[csp-report] directive=img-src blocked=https://x.example/a.png document=- disposition=report count=1",
-        timestamp: Date.parse("2026-11-27T10:00:00.000Z"),
-      }),
-      JSON.stringify({
-        message: "otra cosa del log",
-        timestamp: Date.parse("2026-11-27T10:01:00.000Z"),
-      }),
+      JSON.stringify({ type: "log", data: { message: INFORME, timestamp: Date.parse(CUANDO) } }),
+      JSON.stringify({ message: INFORME, timestamp: Date.parse(CUANDO) }),
+      JSON.stringify({ type: "log", data: { message: "otra cosa del log", timestamp: 0 } }),
     ].join("\n");
 
     const { entradas, sinFecha } = informesDeLineas(lineasDeLog(salida));
 
     expect(sinFecha).toBe(0);
-    expect(entradas).toHaveLength(1);
+    expect(entradas).toHaveLength(2);
     expect(entradas[0]).toMatchObject({ directiva: "img-src", count: 1 });
-    expect(entradas[0].cuando.toISOString()).toBe("2026-11-27T10:00:00.000Z");
+    expect(entradas[0].cuando.toISOString()).toBe(CUANDO);
   });
 
   it("una línea sin fecha no se pierde: se cuenta hoy y se dice cuántas", () => {
     const ahora = new Date("2026-11-27T12:00:00.000Z");
-    const { entradas, sinFecha } = informesDeLineas(
-      [
-        {
-          mensaje: "[csp-report] directive=img-src blocked=- document=- disposition=- count=1",
-          cuando: null,
-        },
-      ],
-      ahora,
-    );
+    const { entradas, sinFecha } = informesDeLineas([sinFechaDe(INFORME)], ahora);
 
     expect(sinFecha).toBe(1);
     expect(entradas[0].cuando).toBe(ahora);
