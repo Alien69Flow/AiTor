@@ -48,7 +48,9 @@ const CLAVE_SUPABASE = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const TOKEN_VERCEL = (process.env.VERCEL_TOKEN || "").trim();
 const PROYECTO = (process.env.VERCEL_PROJECT || "ai-tor").trim();
 const EQUIPO = (process.env.VERCEL_SCOPE || "alien-flow-space").trim();
-const CLI = (process.env.VERCEL_CLI || "vercel@64").trim();
+
+/** Versión fija del CLI: `npx` se lo trae al vuelo, sin árbol de dependencias. */
+const CLI = "vercel@64";
 
 /** Tope de campo que aplica el colector (`MAX_FIELD_CHARS`): más largo no es un origen. */
 const MAX_CARACTERES = 512;
@@ -60,22 +62,18 @@ const LOTE = 500;
  * La línea, anclada a la forma que escribe el colector: cinco campos en orden
  * fijo y el recuento al final. `blocked` y `document` admiten espacios (el
  * colector sólo quita controles), así que el patrón no puede exigir `\S`.
+ *
+ * Sin `^` ni `$`: el mensaje puede venir dentro de un JSON del CLI, con comillas
+ * y un `timestamp` detrás del `count`, y anclar el final dejaba la línea sin
+ * leer — que es peor que tolerar texto alrededor, porque el recuento salía cero
+ * y el script decía que no había nada que escribir.
  */
 const PATRON_INFORME =
-  /^\[csp-report\]\s+directive=(.*?)\s+blocked=(.*?)\s+document=(.*?)\s+disposition=(.*?)\s+count=(\d+)\s*$/;
+  /\[csp-report\]\s+directive=(.*?)\s+blocked=(.*?)\s+document=(.*?)\s+disposition=(.*?)\s+count=(\d+)/;
 
-/**
- * Una línea del log a informe, o null si no es un informe.
- *
- * Se busca el prefijo en vez de exigirlo al principio porque el mensaje puede
- * venir envuelto por el CLI; de ahí en adelante manda el patrón.
- */
+/** Una línea del log a informe, o null si no es un informe. */
 export function parseInforme(linea) {
-  const texto = String(linea ?? "").trim();
-  const inicio = texto.indexOf("[csp-report]");
-  if (inicio === -1) return null;
-
-  const encontrado = PATRON_INFORME.exec(texto.slice(inicio));
+  const encontrado = PATRON_INFORME.exec(String(linea ?? "").trim());
   if (!encontrado) return null;
 
   const [, directiva, blocked, document, disposition, count] = encontrado;
@@ -157,9 +155,10 @@ export function agregar(entradas) {
 }
 
 /**
- * `vercel logs --json` imprime JSON por línea, y el mensaje cae en `message`,
- * en `text` o en el objeto entero según la versión. La fecha, si viene, es
- * `timestamp` en milisegundos.
+ * `vercel logs --json` imprime JSON por línea. En v64 cada registro es
+ * `{"type":"log","data":{…}}` y el evento va dentro de `data`; antes el evento
+ * venía suelto. Se miran las dos formas, y si no hay `message` ni `text` se usa
+ * el evento entero serializado, que sigue llevando el texto a buscar.
  */
 export function lineasDeLog(salida) {
   const lineas = [];
@@ -169,14 +168,15 @@ export function lineasDeLog(salida) {
     if (!texto) continue;
 
     try {
-      const entrada = JSON.parse(texto);
+      const registro = JSON.parse(texto);
+      const evento = registro?.data && typeof registro.data === "object" ? registro.data : registro;
       const mensaje =
-        typeof entrada?.message === "string"
-          ? entrada.message
-          : typeof entrada?.text === "string"
-            ? entrada.text
-            : JSON.stringify(entrada);
-      lineas.push({ mensaje, cuando: fechaDe(entrada) });
+        typeof evento?.message === "string"
+          ? evento.message
+          : typeof evento?.text === "string"
+            ? evento.text
+            : JSON.stringify(evento);
+      lineas.push({ mensaje, cuando: fechaDe(evento) });
     } catch {
       lineas.push({ mensaje: texto, cuando: null });
     }
@@ -185,8 +185,8 @@ export function lineasDeLog(salida) {
   return lineas;
 }
 
-function fechaDe(entrada) {
-  for (const valor of [entrada?.timestamp, entrada?.date, entrada?.createdAt]) {
+function fechaDe(evento) {
+  for (const valor of [evento?.timestamp, evento?.date, evento?.createdAt]) {
     if (typeof valor === "number" && Number.isFinite(valor)) return new Date(valor);
     if (typeof valor === "string") {
       const fecha = new Date(valor);
@@ -233,6 +233,14 @@ export function trocear(filas, tamano = LOTE) {
 const USO =
   "uso: node scripts/csp-agregador.mjs --entrada <fichero|-> | --ventana <1h|24h> [--dry-run]";
 
+/**
+ * El término de `--query` va entre comillas: `vercel logs` filtra con un
+ * subconjunto de KQL, donde el guion puede leerse como negación y `csp-report`
+ * se convertiría en `csp` menos `report`. Entrecomillado es una frase, y es la
+ * forma documentada de pasar un valor con caracteres reservados.
+ */
+const comoTermino = (texto) => `"${String(texto).replace(/"/g, "")}"`;
+
 async function leerEntrada(ruta) {
   if (ruta !== "-") return readFile(ruta, "utf8");
 
@@ -257,7 +265,7 @@ async function leerVentana(ventana) {
         "--since",
         ventana,
         "--query",
-        "csp-report",
+        comoTermino("csp-report"),
         "--project",
         PROYECTO,
         "--scope",
@@ -296,10 +304,10 @@ async function enviarFilas(filas) {
       throw new Error(`record_csp_reports respondió ${respuesta.status}: ${detalle}`);
     }
 
-    // La RPC devuelve cuántas filas aceptó; se ignora el número y se cuenta lo
-    // que se mandó, que es lo que se puede volver a mandar sin perderse.
-    await respuesta.json().catch(() => null);
-    enviadas += lote.length;
+    // La RPC devuelve cuántas filas tocó: es el único número que dice lo que la
+    // base aceptó de verdad, así que se cuenta ese y no lo enviado.
+    const tocadas = await respuesta.json().catch(() => null);
+    enviadas += Number.isInteger(tocadas) ? tocadas : lote.length;
   }
 
   return enviadas;
@@ -327,11 +335,6 @@ async function main() {
     const indice = process.argv.indexOf(nombre);
     return indice === -1 ? null : (process.argv[indice + 1] ?? null);
   };
-
-  if (process.argv.includes("--help") || process.argv.includes("-h")) {
-    console.log(USO);
-    return;
-  }
 
   const entrada = valorDe("--entrada");
   const ventana = valorDe("--ventana");
@@ -385,7 +388,7 @@ async function main() {
 
   try {
     const enviadas = await enviarFilas(filas);
-    console.log(`[csp-agregado] OK · ${enviadas} filas escritas en csp_reports_daily`);
+    console.log(`[csp-agregado] OK · ${enviadas} filas tocadas en csp_reports_daily`);
   } catch (error) {
     const motivo = error instanceof Error ? error.message : String(error);
     console.log(`[csp-agregado] FALLO · ${motivo}`);
@@ -393,6 +396,9 @@ async function main() {
   }
 }
 
+// El test importa las funciones puras de este fichero, así que `main()` no puede
+// correr al cargarlo; de ahí el guard, igual que en `verify-production.mjs`. El
+// workflow lo invoca por su ruta exacta, que es el único caso que entra.
 if (process.argv[1] && process.argv[1].endsWith("csp-agregador.mjs")) {
   main().catch((error) => {
     console.error(
