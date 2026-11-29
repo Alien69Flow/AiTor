@@ -18,7 +18,16 @@ concurrency:
 
 jobs:
   build:
-    name: build
+    # El nombre no es decorativo: `main` exige el contexto
+    # `typecheck · lint · build` (Settings → Branches, enforcement non_admins), y
+    # GitHub casa ese contexto con el `name` del job, no con su id. Mientras aquí
+    # puso `build`, el check existía pero no era el que se pedía: ninguna PR podía
+    # cumplirlo y todas se quedaban en «Blocked» con la CI entera en verde.
+    #
+    # El id (`build`) no cambia: no se rompen enlaces ni re-ejecuciones. Si algún
+    # día se quiere otro nombre, hay que cambiar la protección **y** esta línea en
+    # el mismo movimiento, o vuelve el bloqueo.
+    name: typecheck · lint · build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
