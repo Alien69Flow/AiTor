@@ -125,6 +125,19 @@ function contarInformes(lineas) {
 const esperar = (ms) => new Promise((listo) => setTimeout(listo, ms));
 
 /**
+ * El término de `--query` va entre comillas, y no es cosmético: el buscador de
+ * Vercel habla un lenguaje donde el guion puede leerse como negación, así que
+ * `csp-report` se interpretaría como `csp` menos `report`, y la marca de cada
+ * pasada lleva un guion en medio. Entrecomillado es una frase: se busca la
+ * cadena tal cual y no hay operador que interpretar.
+ *
+ * El filtro local (`buscarCanario`, `contarInformes`) sigue siendo el que
+ * decide; esto sólo evita que la consulta devuelva vacío y el job se ponga rojo
+ * por un motivo que no es del colector.
+ */
+const comoTermino = (texto) => `"${String(texto).replace(/"/g, "")}"`;
+
+/**
  * Los Runtime Logs del proyecto. El token va por entorno (`VERCEL_TOKEN`), que
  * es lo que lee el CLI: no se pasa por argumento para que no acabe en la lista
  * de procesos ni en un mensaje de error.
@@ -147,7 +160,7 @@ async function leerLogs({ since, query }) {
         "--since",
         since,
         "--query",
-        query,
+        comoTermino(query),
         "--project",
         PROYECTO,
         "--scope",
