@@ -57,9 +57,6 @@ describe("webhook", () => {
     expect(result.status).toBe("fail");
     expect(result.detail).toBe("último envío con error");
   });
-    expect(result.status).toBe("warn");
-    expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");
-  });
 
   it("una URL distinta o entregas pendientes son fallo", () => {
     expect(
