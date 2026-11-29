@@ -20,11 +20,12 @@ permissions:
 jobs:
   sonda:
     name: sonda semanal
-    runs-on: ubuntu-latest
+    # Mismo criterio que en `ci.yml`: la imagen se fija, no se deja al alias.
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
