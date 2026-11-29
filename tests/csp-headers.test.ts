@@ -19,16 +19,17 @@ import { describe, expect, it } from "vitest";
  *  2. Que el cableado de informes esté entero o no esté. `report-uri`,
  *     `report-to` y `Reporting-Endpoints` aparecen juntos y apuntan al mismo
  *     colector; media instalación es peor que ninguna, porque el log se queda
- *     vacío y no se nota.
+ *     vacío y no se nota. Una cabecera de informe **sin** destino no enciende
+ *     este bloque: es la forma del borrador repartido de #193.
  *  3. Que una directiva presente en las dos políticas tenga los mismos orígenes.
  *  4. Que un solo bloque de cabeceras declare CSP, y para la misma fuente.
  *
- * Hoy `main` tiene la política de bloqueo y ningún modo informe (llega con
- * #168). Por eso la mitad de informes no exige que la cabecera exista —no puede—
- * pero sí exige que, si existe algo del cableado, esté todo. Esa mitad se
- * ejercita al final con los valores reales de #168, para que no quede sin probar
- * mientras la cabecera no está desplegada, y en cuanto entre se aplica sola al
- * fichero de verdad.
+ * Hoy `main` tiene la política de bloqueo y ningún modo informe. La mitad de
+ * informe se ejercita al final con la política repartida de #193 —directivas
+ * separadas, `script-src` sin `'unsafe-inline'` ni `'unsafe-eval'`— y con su
+ * variante cableada, para que no quede sin probar mientras la cabecera no está
+ * desplegada. La expectativa es la política nueva; lo que no se hace es devolver
+ * el comodín a `script-src` para que el test siga pasando.
  */
 
 const CABECERA_BLOQUEO = "Content-Security-Policy";
@@ -42,10 +43,20 @@ const CABECERA_ENDPOINTS = "Reporting-Endpoints";
 const DIRECTIVAS_BLOQUEO = ["frame-ancestors", "object-src", "base-uri", "upgrade-insecure-requests"];
 
 /**
- * Las del modo informe, con lo que mide #168. Se espera que crezcan —cada cosa
- * que se mida es una directiva más—, y el test obliga a que crezcan a la vista.
+ * Las del modo informe, ya repartidas (#193). Antes eran dos —`default-src` y
+ * `script-src`, con todo lo demás cayendo en el `default-src`— y por eso un
+ * origen que faltaba se registraba como `default-src` sin decir qué era. Ahora
+ * cada tipo de recurso tiene su directiva, y esta lista es la que hay que
+ * actualizar cuando el reparto cambie: el test lo obliga.
  */
-const DIRECTIVAS_INFORME = ["default-src", "script-src"];
+const DIRECTIVAS_INFORME = [
+  "default-src",
+  "script-src",
+  "style-src",
+  "frame-src",
+  "worker-src",
+  "connect-src",
+];
 
 /**
  * Las del cableado. No son «directivas de la política» que se congelen por
@@ -182,26 +193,35 @@ function problemasDe(politicas: Politicas): string[] {
     ...vacias(bloqueo, "bloqueo"),
   );
 
-  // O no hay circuito de informes, o está entero. La condición mira las tres
-  // piezas y también la de bloqueo: un `report-uri` ahí solo es media
-  // instalación, y es justo la que deja el log vacío sin avisar.
+  // La política de informe se congela siempre que la cabecera exista: una
+  // Report-Only sin destino (la forma repartida de #193) también tiene que
+  // declarar exactamente estas directivas, o el reparto se deshace sin que se
+  // vea. Antes esta mitad colgaba del cableado, así que sin él pasaba por vacío.
+  const informe = politicas.informe === null ? null : directivasDe(politicas.informe);
+
+  if (informe) {
+    problemas.push(
+      ...faltantes(informe, DIRECTIVAS_INFORME, "informe"),
+      ...sobrantes(informe, [...DIRECTIVAS_INFORME, ...DIRECTIVAS_DE_CABLEADO], "informe"),
+      ...repetidas(politicas.informe ?? "", "informe"),
+      ...vacias(informe, "informe"),
+    );
+  }
+
+  // El cableado es todo o nada, y lo enciende cualquiera de sus piezas. Que
+  // exista la cabecera de informe no basta: sin destino no hay nada que medir,
+  // y exigirle endpoints a un borrador sería pedirle lo que aún no decide.
+  const cableadoEnInforme = informe !== null && ("report-uri" in informe || "report-to" in informe);
   const informaAlguna =
-    Boolean(politicas.informe || politicas.endpoints) ||
+    Boolean(politicas.endpoints) ||
+    cableadoEnInforme ||
     "report-uri" in bloqueo ||
     "report-to" in bloqueo;
   if (!informaAlguna) return problemas;
 
-  if (!politicas.informe) problemas.push(`hay cableado de informes pero falta ${CABECERA_INFORME}`);
+  if (!informe) problemas.push(`hay cableado de informes pero falta ${CABECERA_INFORME}`);
   if (!politicas.endpoints) problemas.push(`hay cableado de informes pero falta ${CABECERA_ENDPOINTS}`);
-  if (!politicas.informe || !politicas.endpoints) return problemas;
-
-  const informe = directivasDe(politicas.informe);
-  problemas.push(
-    ...faltantes(informe, DIRECTIVAS_INFORME, "informe"),
-    ...sobrantes(informe, [...DIRECTIVAS_INFORME, ...DIRECTIVAS_DE_CABLEADO], "informe"),
-    ...repetidas(politicas.informe, "informe"),
-    ...vacias(informe, "informe"),
-  );
+  if (!informe || !politicas.endpoints) return problemas;
 
   const grupos = gruposDeEndpoints(politicas.endpoints);
   if (grupos[GRUPO] !== COLECTOR) {
@@ -262,44 +282,84 @@ describe("CSP de vercel.json", () => {
 });
 
 /**
- * Las cabeceras que trae #168, copiadas de su `vercel.json`. La mitad de
- * informes del test no puede mirar el fichero real mientras la cabecera no esté
- * en `main`, así que se prueba aquí: con estos valores el circuito está entero y
- * no debe salir ningún problema, y con un cambio de cada tipo debe salir uno.
+ * La política repartida de #193, copiada de su `vercel.json`: las mismas
+ * directivas y los mismos orígenes, sin `'unsafe-inline'` ni `'unsafe-eval'` en
+ * `script-src` y sin `report-uri`/`report-to` (en esa rama no hay destino).
  */
 const BLOQUEO_DE_MAIN =
   "frame-ancestors 'self' https://alienflow.space https://www.alienflow.space; object-src 'none'; base-uri 'self'; upgrade-insecure-requests";
 
-const INFORME_DE_168 = [
-  "default-src 'self' 'unsafe-inline' data: blob: https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://unpkg.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://api.gdeltproject.org https://*.vercel-insights.com https://va.vercel-scripts.com https://fonts.googleapis.com https://fonts.gstatic.com https://fonts.cdnfonts.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com",
-  `report-uri ${COLECTOR}`,
-  `report-to ${GRUPO}`,
+const INFORME_REPARTIDO = [
+  "default-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://unpkg.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://api.gdeltproject.org https://*.vercel-insights.com https://va.vercel-scripts.com https://fonts.googleapis.com https://fonts.gstatic.com https://fonts.cdnfonts.com",
+  "script-src 'self' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com",
+  "frame-src 'self' https://www.youtube.com https://eyes.nasa.gov https://sentry.artificialisabel.com https://valhovey.github.io https://acceptable.a-ads.com",
+  "worker-src 'self' blob:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://api.gdeltproject.org https://*.vercel-insights.com https://va.vercel-scripts.com",
 ].join("; ");
+
+/** La misma política con el circuito de informes montado encima. */
+const INFORME_CABLEADO = `${INFORME_REPARTIDO}; report-uri ${COLECTOR}; report-to ${GRUPO}`;
 
 const ENDPOINTS_DE_168 = `${GRUPO}="${COLECTOR}"`;
 
+const soloInforme = (informe: string | null): Politicas => ({
+  bloqueo: BLOQUEO_DE_MAIN,
+  informe,
+  endpoints: null,
+  fuentesConCsp: ["/(.*)"],
+});
+
 const conInforme = (cambios: Partial<Politicas> = {}): Politicas => ({
   bloqueo: BLOQUEO_DE_MAIN,
-  informe: INFORME_DE_168,
+  informe: INFORME_CABLEADO,
   endpoints: ENDPOINTS_DE_168,
   fuentesConCsp: ["/(.*)"],
   ...cambios,
 });
 
-describe("el circuito de informes de #168", () => {
+describe("la política repartida de #193", () => {
+  it("congela las directivas, sin cableado y sin problemas", () => {
+    expect(problemasDe(soloInforme(INFORME_REPARTIDO))).toEqual([]);
+    expect(Object.keys(directivasDe(INFORME_REPARTIDO)).sort()).toEqual(
+      [...DIRECTIVAS_INFORME].sort(),
+    );
+  });
+
+  it("script-src ya no lleva los comodines de script", () => {
+    // El reparto existe para que `inline` y `eval` se registren: con
+    // `'unsafe-inline'` dentro, esas violaciones no llegan a producirse.
+    const scriptSrc = directivasDe(INFORME_REPARTIDO)["script-src"];
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(scriptSrc).not.toContain("'unsafe-eval'");
+  });
+
+  it("una directiva que desaparece del reparto se ve", () => {
+    const sinWorker = problemasDe(
+      soloInforme(INFORME_REPARTIDO.replace("; worker-src 'self' blob:", "")),
+    );
+    expect(sinWorker.some((problema) => problema.includes("no declara worker-src"))).toBe(true);
+  });
+
+  it("una directiva nueva sin congelar tampoco pasa", () => {
+    const conImg = problemasDe(soloInforme(`${INFORME_REPARTIDO}; img-src 'self'`));
+    expect(conImg.some((problema) => problema.includes("declara img-src"))).toBe(true);
+  });
+});
+
+describe("el circuito de informes, cuando existe", () => {
   it("entero: bloqueo, informe, report-uri, report-to y Reporting-Endpoints", () => {
     expect(problemasDe(conInforme())).toEqual([]);
   });
 
   it("report-uri y report-to apuntando a otro sitio son un problema", () => {
     const otroUri = problemasDe(
-      conInforme({ informe: INFORME_DE_168.replace(`report-uri ${COLECTOR}`, "report-uri /api/otro") }),
+      conInforme({ informe: INFORME_CABLEADO.replace(`report-uri ${COLECTOR}`, "report-uri /api/otro") }),
     );
     expect(otroUri.some((problema) => problema.includes("report-uri=/api/otro"))).toBe(true);
 
     const otroGrupo = problemasDe(
-      conInforme({ informe: INFORME_DE_168.replace(`report-to ${GRUPO}`, "report-to otro") }),
+      conInforme({ informe: INFORME_CABLEADO.replace(`report-to ${GRUPO}`, "report-to otro") }),
     );
     expect(otroGrupo.some((problema) => problema.includes("report-to=otro"))).toBe(true);
   });
@@ -317,6 +377,11 @@ describe("el circuito de informes de #168", () => {
     expect(problemas.some((problema) => problema.includes(CABECERA_ENDPOINTS))).toBe(true);
   });
 
+  it("y el cableado sin la cabecera de informe, también", () => {
+    const problemas = problemasDe(conInforme({ informe: null }));
+    expect(problemas.some((problema) => problema.includes(CABECERA_INFORME))).toBe(true);
+  });
+
   it("una directiva compartida con orígenes distintos es divergencia", () => {
     const problemas = problemasDe(
       conInforme({
@@ -332,8 +397,8 @@ describe("el circuito de informes de #168", () => {
     const problemas = problemasDe(
       conInforme({
         bloqueo: `${BLOQUEO_DE_MAIN}; script-src https://unpkg.com 'self'`,
-        informe: INFORME_DE_168.replace(
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com",
+        informe: INFORME_CABLEADO.replace(
+          "script-src 'self' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com",
           "script-src 'self' https://unpkg.com",
         ),
       }),
