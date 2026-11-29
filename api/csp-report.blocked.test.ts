@@ -45,15 +45,19 @@ describe("los campos que acaban en el log no arrastran secretos", () => {
     expect(bloqueado("eval")).toBe("eval");
   });
 
-  it("un `data:` se queda en el marcador, sin el payload", () => {
-    // Con el código anterior se registraban hasta 512 caracteres de base64.
-    const salida = bloqueado("data:image/png;base64,iVBORw0KGgo" + "A".repeat(300));
+  it("un `data:` se registra tal cual, con el tope de campo", () => {
+    // El payload no es un secreto, pero tampoco puede llenar la línea: el tope
+    // de `pick` lo corta a 512 caracteres.
+    const corto = "data:image/png;base64,iVBORw0KGgo";
 
-    expect(salida).toBe("data:");
+    expect(bloqueado(corto)).toBe(corto);
+    expect(bloqueado("data:image/png;base64," + "A".repeat(1000))).toHaveLength(512);
   });
 
-  it("un `blob:` se queda en el marcador, sin el origen que lo creó", () => {
-    expect(bloqueado("blob:https://aitor.alienflow.space/9f0c1e02")).toBe("blob:");
+  it("un `blob:` se registra tal cual, con el origen que lo creó", () => {
+    const valor = "blob:https://aitor.alienflow.space/9f0c1e02-1a2b";
+
+    expect(bloqueado(valor)).toBe(valor);
   });
 
   it("lo que no es URL ni marcador se registra tal cual", () => {
