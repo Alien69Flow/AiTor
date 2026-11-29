@@ -8,9 +8,7 @@
 -- dos instantes se vio.
 --
 -- Una fila por (dia, directiva, blocked_origen, document_origen). El agregador
--- suma `count` y ensancha `first_seen`/`last_seen` en cada pasada, asi que
--- reagregar una ventana ya agregada cuenta doble: la ventana es cosa de quien
--- llama, no de la tabla.
+-- suma `count` y ensancha `first_seen`/`last_seen` en cada pasada.
 --
 -- `blocked_origen` y `document_origen` son origenes, no URLs: el colector ya
 -- recorta el documento, y el agregador recorta el bloqueado antes de llegar
@@ -61,7 +59,40 @@ alter table public.csp_reports_daily enable row level security;
 revoke all on public.csp_reports_daily from anon, authenticated;
 grant select, insert, update on public.csp_reports_daily to service_role;
 
--- Sumar un lote de filas en un solo viaje y en una sola sentencia.
+-- La ventana que ya se agrego. Es lo que hace segura una segunda pasada: el
+-- mismo rango no se vuelve a aplicar, y uno que se solape con otro ya agregado
+-- se rechaza en vez de sumar dos veces las mismas lineas del log.
+--
+-- Se guarda el rango y no una huella del contenido porque lo que hay que
+-- detectar es el solape: dos volcados distintos de la misma hora no se parecen
+-- en nada, y una pasada con el indice de logs retrasado pisa la anterior sin
+-- que el contenido coincida. El `exclude` lo resuelve la base en el mismo
+-- insert, sin consultas previas ni coordinacion entre pasadas.
+--
+-- El rango es cerrado por los dos extremos: si una linea cae justo en el
+-- instante donde acaba una ventana y empieza la siguiente, esta en las dos, y
+-- eso es exactamente lo que hay que rechazar.
+create table if not exists public.csp_reports_windows (
+  desde       timestamptz not null,
+  hasta       timestamptz not null,
+  filas       integer     not null,
+  agregada_en timestamptz not null default now(),
+
+  constraint csp_reports_windows_rango check (hasta >= desde),
+  constraint csp_reports_windows_no_solapa
+    exclude using gist (tstzrange(desde, hasta, '[]') with &&)
+);
+
+alter table public.csp_reports_windows enable row level security;
+revoke all on public.csp_reports_windows from anon, authenticated;
+grant select, insert on public.csp_reports_windows to service_role;
+
+-- Si alguien aplico la version sin ventana de una revision anterior de esta
+-- rama, sigue ahi y sumaria sin ninguna guarda: se va.
+drop function if exists public.record_csp_reports(jsonb);
+
+-- Sumar un lote de filas en un solo viaje, en una sola sentencia, y solo una
+-- vez por ventana.
 --
 -- Sin esta funcion, el agregador tendria que leer la fila y reescribir el
 -- contador: dos pasadas a la vez se pisarian y el recuento perderia informes.
@@ -76,11 +107,15 @@ grant select, insert, update on public.csp_reports_daily to service_role;
 -- colapsarla aqui; el `group by` lo hace y de paso el `count` sale ya sumado.
 -- Asi la funcion no depende de que quien llama venga con las claves unicas.
 --
--- Devuelve cuantas filas toco (insertadas o actualizadas), para que el
--- agregador pueda compararlo con lo que mando. Rechaza lotes de mas de 500: el
--- agregador trocea, y un lote gigante es un fallo de quien llama, no algo que
--- haya que tragarse.
-create or replace function public.record_csp_reports(p_filas jsonb)
+-- Y `p_desde`/`p_hasta` son la guarda contra el doble conteo: la misma ventana
+-- devuelve 0 sin escribir, y una que se solape con otra ya agregada aborta con
+-- 23P01. Reintentar una pasada es seguro; reagregar un periodo distinto que
+-- pise lo ya contado, no.
+create or replace function public.record_csp_reports(
+  p_filas jsonb,
+  p_desde timestamptz,
+  p_hasta timestamptz
+)
 returns integer
 language plpgsql
 security definer
@@ -94,11 +129,40 @@ begin
       using errcode = '22023';
   end if;
 
-  if jsonb_array_length(p_filas) > 500 then
-    raise exception 'record_csp_reports: % filas en un lote (maximo 500)',
+  if jsonb_array_length(p_filas) > 20000 then
+    raise exception 'record_csp_reports: % filas (maximo 20000): usa una ventana mas estrecha',
       jsonb_array_length(p_filas)
       using errcode = '22023';
   end if;
+
+  if p_desde is null or p_hasta is null or p_hasta < p_desde then
+    raise exception 'record_csp_reports: ventana invalida (% .. %)',
+      coalesce(p_desde::text, 'null'), coalesce(p_hasta::text, 'null')
+      using errcode = '22023';
+  end if;
+
+  -- La misma ventana, otra vez: no hay nada que sumar. Reintentar una pasada
+  -- no puede inflar los contadores, y por eso esto va antes del insert.
+  if exists (
+    select 1
+    from public.csp_reports_windows w
+    where w.desde = p_desde
+      and w.hasta = p_hasta
+  ) then
+    return 0;
+  end if;
+
+  -- Una ventana distinta que pise una ya agregada sumaria dos veces las mismas
+  -- lineas. El `exclude` lo impide en el mismo insert; aqui se explica.
+  begin
+    insert into public.csp_reports_windows (desde, hasta, filas)
+    values (p_desde, p_hasta, jsonb_array_length(p_filas));
+  exception when exclusion_violation then
+    raise exception
+      'record_csp_reports: la ventana % .. % se solapa con una ya agregada; no se ha escrito nada',
+      p_desde, p_hasta
+      using errcode = '23P01';
+  end;
 
   insert into public.csp_reports_daily as t
     (dia, directiva, blocked_origen, document_origen, count, first_seen, last_seen)
@@ -132,7 +196,7 @@ $$;
 
 -- Por defecto toda funcion es ejecutable por `public`: sin este revoke, la
 -- clave anon podria inflar los contadores del log con filas inventadas.
-revoke all on function public.record_csp_reports(jsonb)
+revoke all on function public.record_csp_reports(jsonb, timestamptz, timestamptz)
   from public, anon, authenticated;
-grant execute on function public.record_csp_reports(jsonb)
+grant execute on function public.record_csp_reports(jsonb, timestamptz, timestamptz)
   to service_role;
