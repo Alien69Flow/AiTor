@@ -170,7 +170,50 @@ jobs:
           fi
 
           if [ "$status" -ne 0 ]; then
-            echo "::error::pgTAP en rojo: el paso 'Run pgTAP suites' resume arriba las líneas 'not ok' y el total."
+            # Una anotación por cada `not ok`, con fichero y línea, para que el
+            # fallo se lea en la página del run y por la API (check run
+            # annotations) sin depender del step summary ni del log, que se
+            # trunca antes de llegar al TAP.
+            #
+            # pgTAP no imprime la línea del SQL: imprime el número de aserción y
+            # su descripción. La línea se localiza buscando esa descripción
+            # literal en la suite, que es donde está escrita.
+            #
+            # GitHub admite 10 anotaciones de error por paso; las que sobran se
+            # cuentan para que no desaparezcan en silencio.
+            anotadas=0
+            sobran=0
+            suite=""
+            while IFS= read -r linea; do
+              case "$linea" in
+                *"not ok "*)
+                  desc=$(printf '%s\n' "$linea" | sed -E 's/^[[:space:]]*not ok[[:space:]]+[0-9]+[[:space:]]*-?[[:space:]]*//')
+                  [ -n "$desc" ] || desc="aserción sin descripción"
+                  if [ "$anotadas" -ge 10 ]; then
+                    sobran=$((sobran + 1))
+                    continue
+                  fi
+                  archivo="supabase/tests/${suite:-desconocida.sql}"
+                  ln=$(grep -nF -- "$desc" "$archivo" 2>/dev/null | head -n1 | cut -d: -f1)
+                  [ -n "$ln" ] || ln=1
+                  # `%` y los saltos de línea romperían el comando de workflow.
+                  limpio=$(printf '%s' "$desc" | tr -d '\r' | sed -e 's/%/%25/g')
+                  echo "::error file=${archivo},line=${ln},title=pgTAP ${suite:-?}::${limpio}"
+                  anotadas=$((anotadas + 1))
+                  ;;
+                *.sql*)
+                  # Cabecera de bloque de pg_prove: la ruta de la suite.
+                  suite=$(printf '%s\n' "$linea" | sed -E 's/^[[:space:]]*//; s/[[:space:]].*$//; s#^.*/##')
+                  ;;
+              esac
+            done < "$tap"
+
+            if [ "$sobran" -gt 0 ]; then
+              echo "::error::${sobran} fallos más sin anotación: GitHub limita a 10 por paso. El log y el resumen los tienen todos."
+            fi
+            if [ "$anotadas" -eq 0 ]; then
+              echo "::error::pgTAP en rojo: el paso 'Run pgTAP suites' resume arriba las líneas 'not ok' y el total."
+            fi
             exit 1
           fi
 
