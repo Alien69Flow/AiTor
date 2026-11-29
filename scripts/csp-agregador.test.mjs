@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { agregar, informesDeLineas, lineasDeLog, origen, parseInforme } from "./csp-agregador.mjs";
+import {
+  agregar,
+  informesDeLineas,
+  lineasDeLog,
+  origen,
+  parseInforme,
+  recorteDe,
+  resumenDeLog,
+} from "./csp-agregador.mjs";
 
 /**
  * El agregador traduce líneas de log a filas de `csp_reports_daily`. Si lee mal
  * una línea, la tabla miente sobre qué orígenes usa el sitio, y la decisión de
  * qué quitar de la política se toma con esos números. Aquí se fija la lectura,
- * el recorte a origen, la suma y la ventana que hace segura una segunda pasada,
- * sin red y sin base de datos.
+ * el recorte a origen, la suma, la ventana que hace segura una segunda pasada y
+ * el recorte de la consulta a Vercel, sin red y sin base de datos.
  */
 
 const INFORME =
@@ -17,6 +25,8 @@ const sinFechaDe = (mensaje) => ({ mensaje, cuando: null });
 const lineaEn = (iso) =>
   JSON.stringify({ type: "log", data: { message: INFORME, timestamp: Date.parse(iso) } });
 const volcado = (...isos) => isos.map(lineaEn).join("\n");
+const resumen = (extra = {}) =>
+  JSON.stringify({ type: "summary", recordsReturned: 100, timeRange: {}, ...extra });
 
 describe("parseInforme", () => {
   it("lee la línea del contrato del colector", () => {
@@ -195,6 +205,34 @@ describe("líneas de log a informes", () => {
     expect(lineas).toHaveLength(1);
     expect(lineas[0].cuando).toBeNull();
     expect(informesDeLineas(lineas).entradas).toEqual([]);
+  });
+});
+
+describe("ventana recortada", () => {
+  it("lee el resumen de la consulta aunque venga detrás de cientos de líneas", () => {
+    const salida = [lineaEn(CUANDO), lineaEn(CUANDO), resumen({ pagination: { hasMore: false } })].join(
+      "\n",
+    );
+
+    expect(resumenDeLog(salida)?.type).toBe("summary");
+    expect(recorteDe(resumenDeLog(salida))).toBeNull();
+  });
+
+  it("avisa cuando la consulta trae menos registros de los que hay", () => {
+    expect(
+      recorteDe({ type: "summary", recordsReturned: 10000, pagination: { hasMore: true } }),
+    ).toMatch(/10000 registros y hay más/);
+  });
+
+  it("avisa cuando el plan no conserva tramos de la ventana", () => {
+    expect(
+      recorteDe({ type: "summary", excludedIntervals: [{ from: "…", to: "…" }] }),
+    ).toMatch(/excluye 1 tramo/);
+  });
+
+  it("sin resumen no inventa un recorte: eso lo decide quien llama", () => {
+    expect(resumenDeLog(lineaEn(CUANDO))).toBeNull();
+    expect(recorteDe(null)).toBeNull();
   });
 });
 
