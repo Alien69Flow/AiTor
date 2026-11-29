@@ -33,8 +33,9 @@
  * Agregar dos veces el mismo periodo era la forma de inflar los números sin que
  * nadie se enterara. Ahora la ventana —del primer al último instante que traen
  * las líneas— viaja con las filas y el RPC la guarda: repetirla no escribe nada
- * y una que se solape con otra ya agregada se rechaza. Por eso este script no
- * necesita que quien lo programe acierte con las ventanas: si se solapan, falla.
+ * y una que se solape con otra ya agregada se rechaza. Y si la consulta a
+ * Vercel viene recortada —devuelve 100 registros por defecto—, tampoco escribe:
+ * el total de un trozo es peor que ningún total.
  */
 
 import { readFile } from "node:fs/promises";
@@ -53,6 +54,13 @@ const EQUIPO = (process.env.VERCEL_SCOPE || "alien-flow-space").trim();
 
 /** Versión fija del CLI: `npx` se lo trae al vuelo, sin árbol de dependencias. */
 const CLI = "vercel@64";
+
+/**
+ * Registros por consulta. Sin esto el CLI devuelve 100, que para una ventana de
+ * 24 h es el primer tramo del día y no el día; se pide el máximo y, aun así, se
+ * comprueba que no haya quedado nada fuera.
+ */
+const LIMITE_VENTANA = "10000";
 
 /** Tope de campo que aplica el colector (`MAX_FIELD_CHARS`): más largo no es un origen. */
 const MAX_CARACTERES = 512;
@@ -196,6 +204,53 @@ function fechaDe(evento) {
 }
 
 /**
+ * El resumen que el CLI escribe al final de la salida: `recordsReturned`,
+ * `timeRange`, `pagination` y `excludedIntervals`. Es lo único que dice si lo
+ * que llegó es la ventana entera o su primer tramo, así que sin él no se
+ * escribe: una ventana de 24 h devuelve 100 registros por defecto y el total
+ * saldría corto sin avisar.
+ */
+export function resumenDeLog(salida) {
+  let resumen = null;
+
+  for (const cruda of String(salida).split("\n")) {
+    const texto = cruda.trim();
+    if (!texto) continue;
+
+    try {
+      const registro = JSON.parse(texto);
+      if (registro?.type === "summary") resumen = registro;
+    } catch {
+      // Una línea que no es JSON es un registro en texto plano, no un resumen.
+    }
+  }
+
+  return resumen;
+}
+
+/**
+ * Qué decir de un resumen, o null si la consulta trae todo lo pedido.
+ *
+ * `pagination.hasMore` es el recorte por tope de registros; `excludedIntervals`
+ * son los tramos que el plan no conserva. En los dos casos lo agregado sería el
+ * total de un trozo y no el del periodo, que es justo lo que no puede pasar.
+ */
+export function recorteDe(resumen) {
+  if (!resumen) return null;
+
+  if (resumen.pagination?.hasMore === true) {
+    return `la consulta se quedó en ${resumen.recordsReturned ?? "?"} registros y hay más`;
+  }
+
+  const excluidos = Array.isArray(resumen.excludedIntervals) ? resumen.excludedIntervals : [];
+  if (excluidos.length > 0) {
+    return `la consulta excluye ${excluidos.length} tramo(s) que el plan no conserva`;
+  }
+
+  return null;
+}
+
+/**
  * De líneas de log a entradas para `agregar`, más la ventana que cubren.
  *
  * Una línea sin fecha se cuenta al momento de la pasada y se devuelve cuántas
@@ -269,6 +324,8 @@ async function leerVentana(ventana) {
         "--json",
         "--since",
         ventana,
+        "--limit",
+        LIMITE_VENTANA,
         "--query",
         comoTermino("csp-report"),
         "--project",
@@ -278,6 +335,19 @@ async function leerVentana(ventana) {
       ],
       { timeout: 180_000, maxBuffer: 16 * 1024 * 1024 },
     );
+
+    const resumen = resumenDeLog(stdout);
+    if (!resumen) {
+      return {
+        status: "skip",
+        detail:
+          "el CLI no devolvió el resumen de la consulta: no se puede saber si la ventana vino completa",
+      };
+    }
+
+    const recorte = recorteDe(resumen);
+    if (recorte) return { status: "fail", detail: recorte };
+
     return { status: "ok", lineas: lineasDeLog(stdout) };
   } catch (error) {
     const detalle = String(error?.stderr || error?.message || error)
@@ -359,12 +429,26 @@ async function main() {
 
   let lineas;
   if (entrada) {
-    lineas = lineasDeLog(await leerEntrada(entrada));
+    const salida = await leerEntrada(entrada);
+    const recorte = recorteDe(resumenDeLog(salida));
+    if (recorte) {
+      console.log(
+        `[csp-agregado] FALLO · el volcado viene recortado (${recorte}): el total sería el de un trozo, no el del periodo`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    lineas = lineasDeLog(salida);
   } else {
     const logs = await leerVentana(ventana);
     if (logs.status !== "ok") {
-      console.log(`[csp-agregado] SIN VERIFICAR · ${logs.detail}`);
-      process.exitCode = 2;
+      const rojo = logs.status === "fail";
+      console.log(
+        rojo
+          ? `[csp-agregado] FALLO · ${logs.detail}: el total sería el de un trozo, no el del periodo. Usa una ventana más corta o un volcado completo con --entrada`
+          : `[csp-agregado] SIN VERIFICAR · ${logs.detail}`,
+      );
+      process.exitCode = rojo ? 1 : 2;
       return;
     }
     lineas = logs.lineas;
