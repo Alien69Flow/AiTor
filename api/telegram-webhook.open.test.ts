@@ -125,6 +125,14 @@ async function loadHandlerWithSecret(secret: string): Promise<Handler> {
   return module.default as unknown as Handler;
 }
 
+/** Secreto válido y firma válida, pero sin token: el caso del 500. */
+async function loadHandlerWithoutToken(secret: string): Promise<Handler> {
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  process.env.TELEGRAM_WEBHOOK_SECRET = secret;
+  const module = await import("./telegram-webhook");
+  return module.default as unknown as Handler;
+}
+
 const IP = "203.0.113.10";
 
 /**
@@ -213,5 +221,47 @@ describe("con TELEGRAM_WEBHOOK_SECRET la firma es la puerta", () => {
     const none = mockRes();
     await handler(post(), none.res);
     expect(none.snap().status).toBe(401);
+  });
+});
+
+/**
+ * El 500 es una decisión, no un accidente: con firma válida y sin token, el
+ * handler no puede contestar a nadie, y devolver 200 ahí es el peor de los
+ * casos —Telegram da la entrega por buena, deja de reintentar y el bot queda
+ * mudo sin que `getWebhookInfo` lo diga—. Por eso responde 500: Telegram lo
+ * anota en `last_error_message` y la caída se ve desde fuera.
+ */
+describe("sin TELEGRAM_BOT_TOKEN el webhook no finge que ha respondido", () => {
+  it("un POST firmado responde 500, no 200, y lo deja en el log", async () => {
+    const secret = "secreto-de-prueba-123";
+    const fetchMock = stubTelegram();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.resetModules();
+    const handler = await loadHandlerWithoutToken(secret);
+    const { res, snap } = mockRes();
+
+    await handler(post({ "x-telegram-bot-api-secret-token": secret }), res);
+
+    expect(snap().status).toBe(500);
+    expect(snap().sent).toBe("Bot token not configured");
+    // El cuerpo no pasa de aquí: ni Telegram ni el modelo ni Supabase.
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const logged = log.mock.calls.map((call) => call.join(" ")).join(" ");
+    expect(logged).toContain("TELEGRAM_BOT_TOKEN is not configured");
+  });
+
+  it("el 500 llega después de la puerta: sin firma sigue siendo 401", async () => {
+    const secret = "secreto-de-prueba-123";
+    stubTelegram();
+    vi.resetModules();
+    const handler = await loadHandlerWithoutToken(secret);
+    const { res, snap } = mockRes();
+
+    await handler(post({ "x-telegram-bot-api-secret-token": "otra-cosa" }), res);
+
+    // El orden importa: un 500 antes de mirar la firma diría a cualquiera con
+    // la URL que falta el token, y gastaría la comprobación en balde.
+    expect(snap().status).toBe(401);
   });
 });
