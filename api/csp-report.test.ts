@@ -74,7 +74,10 @@ describe("parseReports", () => {
   });
 
   it("corta en el tope de informes por petición", () => {
-    const entries = Array.from({ length: 50 }, () => ({ type: "csp-violation", body: { effectiveDirective: "img-src" } }));
+    const entries = Array.from({ length: 50 }, () => ({
+      type: "csp-violation",
+      body: { effectiveDirective: "img-src" },
+    }));
 
     expect(parseReports(entries)).toHaveLength(20);
   });
@@ -96,7 +99,12 @@ describe("parseReports", () => {
         },
       },
       { "csp-report": { "effective-directive": "i".repeat(1000), "blocked-uri": "https://x.example/a.png" } },
-      { "csp-report": { "effective-directive": "img-src", "blocked-uri": `https://x.example/${"a".repeat(1000)}?token=secreto` } },
+      {
+        "csp-report": {
+          "effective-directive": "img-src",
+          "blocked-uri": `https://x.example/${"a".repeat(1000)}?token=secreto`,
+        },
+      },
     ]);
 
     // Un `\n` en un campo que se registra entero no puede fabricar una línea de log falsa.
@@ -187,6 +195,17 @@ function legacyBody(pad: number): string {
   });
 }
 
+/**
+ * Bytes de relleno que hacen que `legacyBody` mida exactamente `bytes`.
+ *
+ * Cada carácter de `pad` es un byte más, pero la clave `"pad"` y sus comillas
+ * suman un overhead fijo: se mide en vez de darlo por sabido.
+ */
+function legacyBodyOfSize(bytes: number): string {
+  const overhead = legacyBody(1).length - legacyBody(0).length - 1;
+  return legacyBody(bytes - legacyBody(0).length - overhead);
+}
+
 /** Ejecuta el handler y devuelve el código y las líneas de log que escribió. */
 async function run(body: unknown, method = "POST") {
   const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -239,16 +258,17 @@ describe("handler", () => {
     expect(plano.lines[0]).toContain("via=plano");
   });
 
-  it("por debajo de 8 KiB entra y justo en el tope también", async () => {
-    const { lines } = await run(legacyBody(8_000 - legacyBody(0).length));
+  it("justo en el tope de 8 KiB entra: el tope es inclusivo", async () => {
+    const body = legacyBodyOfSize(8 * 1024);
 
-    expect(new TextEncoder().encode(legacyBody(8_000 - legacyBody(0).length)).length).toBeLessThanOrEqual(8 * 1024);
-    expect(lines).toHaveLength(1);
+    expect(new TextEncoder().encode(body)).toHaveLength(8 * 1024);
+    expect((await run(body)).lines).toHaveLength(1);
   });
 
-  it("por encima de 8 KiB no registra nada, ni como texto ni como bytes", async () => {
-    const big = legacyBody(9_000);
+  it("un byte por encima de 8 KiB no registra nada, ni como texto ni como bytes", async () => {
+    const big = legacyBodyOfSize(8 * 1024 + 1);
 
+    expect(new TextEncoder().encode(big)).toHaveLength(8 * 1024 + 1);
     expect((await run(big)).lines).toHaveLength(0);
     expect((await run(new TextEncoder().encode(big))).lines).toHaveLength(0);
   });
