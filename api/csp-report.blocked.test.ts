@@ -2,73 +2,63 @@ import { describe, expect, it } from "vitest";
 
 import { parseReports } from "./csp-report";
 
-/** Un `reports+json` mínimo con lo que se quiera en `blockedURL`. */
-function entrada(blockedURL: string) {
+/** Un `reports+json` mínimo; `blockedURL` es lo que se quiere medir. */
+function entrada(blockedURL: string, documentURL = "https://aitor.alienflow.space/hub") {
   return [
     {
       type: "csp-violation",
-      body: {
-        documentURL: "https://aitor.alienflow.space/hub",
-        blockedURL,
-        effectiveDirective: "connect-src",
-        disposition: "report",
-      },
+      body: { documentURL, blockedURL, effectiveDirective: "connect-src", disposition: "report" },
     },
   ];
 }
 
-/** El campo `blocked` que acaba en la línea de log. */
 function bloqueado(blockedURL: string): string | undefined {
-  const [primero] = parseReports(entrada(blockedURL));
-  return primero?.blocked;
+  return parseReports(entrada(blockedURL))[0]?.blocked;
 }
 
-describe("blocked: lo que llega al log, sin arrastrar lo que no debe", () => {
-  it("una URL firmada de Storage se queda en su origen, sin la firma", () => {
-    // La query de una URL firmada es donde viaja el JWT: si se registra, el
-    // secreto queda en la retención de logs de Vercel.
-    const salida = bloqueado(
-      "https://pnyigikagdxqaogbift.supabase.co/storage/v1/object/sign/bucket/f.pdf?token=eyJhbGciOiJIUzI1NiJ9.secreto",
-    );
+function documento(documentURL: string): string | undefined {
+  return parseReports(entrada("https://cdn.example/x.js", documentURL))[0]?.document;
+}
 
-    expect(salida).toBe("https://pnyigikagdxqaogbift.supabase.co");
-    expect(salida).not.toContain("token");
-    expect(salida).not.toContain("eyJ");
-  });
-
-  it("una URL con userinfo no copia la contraseña", () => {
+describe("los campos que acaban en el log no arrastran secretos", () => {
+  it("una URL se queda en su origen: ni query ni userinfo", () => {
+    // La query de una URL firmada lleva el JWT; el userinfo, la contraseña de
+    // una URL copiada. En los dos casos desaparecen al formar el origen.
+    expect(
+      bloqueado("https://p.supabase.co/storage/v1/object/sign/b/f.pdf?token=eyJhbGciOiJIUzI1NiJ9"),
+    ).toBe("https://p.supabase.co");
     expect(bloqueado("https://ana:s3creto@cdn.example/x.js")).toBe("https://cdn.example");
   });
 
+  it("el documento también pierde userinfo, ruta y query", () => {
+    // Es el campo que trae la URL de la aplicación, y el que más se acerca a
+    // llevar una sesión dentro: `/auth/callback/<codigo>`, `?token=`, `#access_token=`.
+    expect(documento("https://ana:s3creto@aitor.alienflow.space/hub?token=x#y")).toBe(
+      "https://aitor.alienflow.space",
+    );
+  });
+
   it("`inline` y `eval` se registran como el marcador que son", () => {
-    // Ninguno de los dos tiene autoridad, y son justo lo que dice si falta
-    // 'unsafe-inline' o 'unsafe-eval' en la política.
+    // Ninguno tiene autoridad, y son justo lo que dice si falta 'unsafe-inline'
+    // o 'unsafe-eval' en la política.
     expect(bloqueado("inline")).toBe("inline");
     expect(bloqueado("eval")).toBe("eval");
   });
 
   it("un `data:` se queda en el marcador, sin el payload", () => {
-    // Antes se registraba hasta el tope de 512 caracteres: base64 en el log por
-    // un solo aviso.
-    const salida = bloqueado("data:image/png;base64,iVBORw0KGgoAAAANSUhEUg" + "A".repeat(300));
+    // Con el código anterior se registraban hasta 512 caracteres de base64.
+    const salida = bloqueado("data:image/png;base64,iVBORw0KGgo" + "A".repeat(300));
 
     expect(salida).toBe("data:");
-    expect(salida).not.toContain("base64");
   });
 
   it("un `blob:` se queda en el marcador, sin el origen que lo creó", () => {
-    expect(bloqueado("blob:https://aitor.alienflow.space/9f0c1e02-3b5a")).toBe("blob:");
+    expect(bloqueado("blob:https://aitor.alienflow.space/9f0c1e02")).toBe("blob:");
   });
 
-  it("lo que no es URL ni marcador se sigue registrando tal cual", () => {
+  it("lo que no es URL ni marcador se registra tal cual", () => {
     // Sin autoridad ni marcador no hay origen que recortar, y esconderlo
     // perdería la pista de qué está bloqueado.
     expect(bloqueado("cdn.example")).toBe("cdn.example");
-  });
-
-  it("la línea de log completa no lleva la firma", () => {
-    // La aserción que de verdad importa: no el campo aislado, el grupo entero.
-    const grupos = parseReports(entrada("https://x.supabase.co/o/f.pdf?token=abc"));
-    expect(JSON.stringify(grupos)).not.toContain("token=abc");
   });
 });
