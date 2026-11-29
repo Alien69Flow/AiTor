@@ -80,7 +80,8 @@ describe("handler: cuerpo que Vercel no ha parseado", () => {
     expect(status).toBe(204);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("directive=connect-src");
-    expect(lines[0]).toContain("blocked=https://pnyigikagdxqaogbiift.supabase.co/rest/v1");
+    // El bloqueado llega con `/rest/v1` y se registra sin la ruta: su origen.
+    expect(lines[0]).toContain("blocked=https://pnyigikagdxqaogbiift.supabase.co ");
     // Sólo el origen del documento, aunque el informe traiga `/hub`.
     expect(lines[0]).toContain("document=https://aitor.alienflow.space ");
   });
@@ -107,7 +108,7 @@ describe("handler: cuerpo que Vercel no ha parseado", () => {
     const { lines } = await run(req);
 
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain("blocked=https://pnyigikagdxqaogbiift.supabase.co/rest/v1");
+    expect(lines[0]).toContain("blocked=https://pnyigikagdxqaogbiift.supabase.co ");
     expect(lines[0]).not.toContain("otro.example");
   });
 
