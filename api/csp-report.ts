@@ -62,6 +62,30 @@ function pick(source: Record<string, unknown>, ...names: string[]): string {
 }
 
 /**
+ * Esquema y autoridad de una URL absoluta: lo que hay antes de la ruta.
+ *
+ * Se parsea con una expresión regular y no con `new URL`: no lanza con basura y
+ * no depende del runtime. Que `data:` o `blob:https://…` no encajen es la misma
+ * respuesta que da «esto no es una URL con autoridad», así que la pregunta «¿es
+ * una URL?» y el parseo salen de la misma pasada.
+ */
+const URL_HEAD = /^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*)/i;
+
+/**
+ * `esquema://host[:puerto]` de una coincidencia de `URL_HEAD`, o "" sin host.
+ *
+ * El userinfo es lo que va antes de la última `@` de la autoridad: el host no
+ * puede contener una `@`, así que quedarse con lo que va después descarta
+ * usuario y contraseña de una vez, sin parsear el primero. Sin host detrás de
+ * la `@` (`https://ana:s3creto@/`) no hay origen que registrar.
+ */
+function originOf(match: RegExpExecArray): string {
+  const authority = match[2];
+  const host = authority.slice(authority.lastIndexOf("@") + 1);
+  return host ? `${match[1]}${host}` : "";
+}
+
+/**
  * El origen del documento: esquema, host y puerto, nada más.
  *
  * `document-uri` llega con la URL que el navegador tiene abierta, y el secreto
@@ -69,27 +93,14 @@ function pick(source: Record<string, unknown>, ...names: string[]): string {
  * (`#access_token=…`), en la propia ruta (`/auth/callback/<codigo>`, como en
  * los enlaces de recuperación) o en el **userinfo** (`https://ana:s3creto@host/`,
  * que es como algunas herramientas dejan credenciales en una URL copiada).
- * Quedarse con el origen no deja nada que recortar ni que adivinar, y por eso el
- * userinfo se descarta antes de formarlo: el origen es esquema, host y puerto,
- * no quién llamó.
+ * Quedarse con el origen no deja nada que recortar ni que adivinar.
  *
- * Se parsea con una expresión regular y no con `new URL`: no lanza con basura y
- * no depende del runtime. Si el valor no es una URL absoluta con autoridad no hay
- * origen que registrar y se devuelve vacío, porque media URL con un token dentro
- * es peor que un `-`.
+ * Si el valor no es una URL absoluta con autoridad no hay origen que registrar
+ * y se devuelve vacío, porque media URL con un token dentro es peor que un `-`.
  */
 function originOnly(value: string): string {
-  const match = /^([a-z][a-z0-9+.-]*:\/\/)([^/?#]*)/i.exec(value);
-  if (!match) return "";
-
-  const scheme = match[1];
-  const authority = match[2];
-  // El userinfo es lo que va antes de la última `@` de la autoridad: el host no
-  // puede contener una `@`, así que quedarse con lo que va después descarta
-  // usuario y contraseña de una vez, sin parsear el primero. Si no queda host
-  // (`https://ana:s3creto@/`) no hay origen que registrar.
-  const host = authority.slice(authority.lastIndexOf("@") + 1);
-  return host ? `${scheme}${host}` : "";
+  const match = URL_HEAD.exec(value);
+  return match ? originOf(match) : "";
 }
 
 /**
@@ -100,13 +111,13 @@ function originOnly(value: string): string {
  * decisión y la query es donde viaja la firma de una URL de Storage
  * (`…/object/sign/bucket/f.pdf?token=<jwt>`).
  *
- * Aplicar `originOnly` a todo rompería `inline` y `eval`: ninguno de los dos
- * tiene autoridad, así que saldrían como `-`, y son justo lo que dice si falta
- * `'unsafe-inline'` o `'unsafe-eval'` en la política. Por eso lo que no es una
- * URL se registra tal cual.
+ * Si no es una URL se registra tal cual: `inline`, `eval`, `data:` y `blob:` no
+ * tienen autoridad, así que recortarlos los dejaría en `-`, y son justo lo que
+ * dice si falta `'unsafe-inline'`, `'unsafe-eval'` o `data:` en la política.
  */
 function blockedOrigin(value: string): string {
-  return /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? originOnly(value) : value;
+  const match = URL_HEAD.exec(value);
+  return match ? originOf(match) : value;
 }
 
 /**
@@ -121,11 +132,12 @@ function toReport(item: unknown): CspReport | null {
   if (!item || typeof item !== "object") return null;
 
   const entry = item as Record<string, unknown>;
+  const legacy = entry["csp-report"];
   // `body` sólo vale si la entrada dice ser una violación CSP: `deprecation` e
   // `intervention` llegan por el mismo `report-to` y no son esto.
-  const via: CspVia =
-    entry.type === "csp-violation" ? "reporting" : entry["csp-report"] ? "legacy" : "plano";
-  const inner = entry.type === "csp-violation" ? entry.body : (entry["csp-report"] ?? entry);
+  const isReporting = entry.type === "csp-violation";
+  const via: CspVia = isReporting ? "reporting" : legacy ? "legacy" : "plano";
+  const inner = isReporting ? entry.body : (legacy ?? entry);
   if (!inner || typeof inner !== "object") return null;
 
   const violation = inner as Record<string, unknown>;
