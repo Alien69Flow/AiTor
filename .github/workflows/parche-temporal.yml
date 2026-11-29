@@ -1,9 +1,8 @@
 name: parche temporal
 
-# Temporal: se borra en el commit siguiente. Existe porque `scripts/verify-production.mjs`
-# y su prueba son ficheros existentes y reescribirlos enteros desde la API
-# perdería la indentación. Aquí se aplica una sustitución con aserciones: si una
-# no coincide exactamente una vez, no se commitea el cambio y queda un informe.
+# Temporal, segundo pase: el primer regex cerró en el `});` de la llamada a
+# `interpretWebhook` en vez del `it`, así que quedaron tres líneas sueltas del
+# caso viejo. Aquí se borran; si no hay exactamente una coincidencia, no commitea.
 
 on:
   push:
@@ -24,85 +23,46 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Aplicar el parche
+      - name: Quitar el resto del caso viejo
         id: aplicar
         continue-on-error: true
         run: |
           cat > /tmp/parche.mjs <<'NODE'
           import { readFileSync, writeFileSync } from "node:fs";
 
-          const CAMBIOS = [
-            {
-              path: "scripts/verify-production.mjs",
-              nombre: "docblock de interpretWebhook",
-              patron: String.raw`Sin firma funciona, pero es un aviso \(Fase 8\):[\s\S]{0,90}?modelo\.`,
-              texto: "Sin firma es fallo, no aviso: el bot está mudo y Telegram anota el 401.",
-            },
-            {
-              path: "scripts/verify-production.mjs",
-              nombre: "el 401 anotado por Telegram",
-              patron: String.raw`if \(webhook\.lastErrorMessage\) problemas\.push\("último envío con error"\);`,
-              texto: 'if (webhook.lastErrorMessage) {\n    const anotado = webhook.lastErrorMessage;\n    problemas.push(\n      /(^|\\D)401(\\D|$)/.test(anotado)\n        ? `Telegram recibió un 401: ${anotado}`\n        : "último envío con error",\n    );\n  }',
-            },
-            {
-              path: "scripts/verify-production.mjs",
-              nombre: "sin secreto deja de ser aviso",
-              patron: String.raw`return payload\.secretConfigured[\s\S]{0,400}?;\n`,
-              texto: 'if (payload.secretConfigured !== true) {\n    return fail(\n      `${base} · sin firma: el bot está mudo (falta TELEGRAM_WEBHOOK_SECRET en Vercel)`,\n    );\n  }\n  return ok(`${base} · firma activa`);\n',
-            },
-            {
-              path: "scripts/verify-production.test.mjs",
-              nombre: "el caso que afirmaba el aviso",
-              patron: String.raw`it\("sin firma funciona pero avisa: es la Fase 8", \(\) => \{[\s\S]{0,400}?\}\);`,
-              texto: 'it("sin firma es fallo: el endpoint responde, pero el bot está mudo", () => {\n    const result = interpretWebhook(200, { ...sano, secretConfigured: false });\n    expect(result.status).toBe("fail");\n    expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");\n  });\n\n  it("un 401 anotado por Telegram es fallo, con el texto de Telegram", () => {\n    const result = interpretWebhook(200, {\n      ...sano,\n      webhook: {\n        ...sano.webhook,\n        lastErrorMessage: "Wrong response from the webhook: 401 Unauthorized",\n      },\n    });\n    expect(result.status).toBe("fail");\n    expect(result.detail).toContain("401");\n  });\n\n  it("un error que no es 401 sigue siendo fallo, con el detalle genérico", () => {\n    const result = interpretWebhook(200, {\n      ...sano,\n      webhook: { ...sano.webhook, lastErrorMessage: "Connection timed out" },\n    });\n    expect(result.status).toBe("fail");\n    expect(result.detail).toBe("último envío con error");\n  });',
-            },
-          ];
+          const path = "scripts/verify-production.test.mjs";
+          const patron = String.raw`    expect\(result\.status\)\.toBe\("warn"\);\n    expect\(result\.detail\)\.toContain\("TELEGRAM_WEBHOOK_SECRET"\);\n  \}\);\n`;
 
-          const porPath = new Map();
-          const fallos = [];
+          const actual = readFileSync(path, "utf8");
+          const re = new RegExp(patron, "g");
+          const veces = [...actual.matchAll(re)].length;
 
-          for (const cambio of CAMBIOS) {
-            const actual = porPath.get(cambio.path) ?? readFileSync(cambio.path, "utf8");
-            const re = new RegExp(cambio.patron, "g");
-            const veces = [...actual.matchAll(re)].length;
-            if (veces !== 1) {
-              fallos.push(`- \`${cambio.path}\` · ${cambio.nombre}: ${veces} coincidencias, se esperaba 1`);
-              porPath.set(cambio.path, actual);
-              continue;
-            }
-            porPath.set(cambio.path, actual.replace(re, () => cambio.texto));
-          }
-
-          if (fallos.length > 0) {
+          if (veces !== 1) {
             writeFileSync(
               "parche-error.md",
-              ["# El parche no se aplicó", "", "Ningún fichero se ha modificado.", "", ...fallos, ""].join("\n"),
+              `# El segundo parche no se aplicó\n\n\`${path}\`: ${veces} coincidencias, se esperaba 1.\n`,
             );
-            console.error(fallos.join("\n"));
+            console.error(`${veces} coincidencias`);
             process.exit(1);
           }
 
-          for (const [path, texto] of porPath) writeFileSync(path, texto);
-          console.log(`parche aplicado en ${porPath.size} ficheros`);
+          writeFileSync(path, actual.replace(re, () => ""));
+          console.log("tres líneas sueltas eliminadas");
           NODE
           node /tmp/parche.mjs
 
-      - name: Commit del parche
+      - name: Commit
         if: steps.aplicar.outcome == 'success'
         run: |
           git config user.name "Aitor CI"
           git config user.email "ci@alienflow.space"
-          git add scripts/verify-production.mjs scripts/verify-production.test.mjs
+          git add scripts/verify-production.test.mjs
           git commit -F - <<'MSG'
-          feat(verify): un webhook mudo por configuración es un fallo
+          fix(ci): quita el resto del caso viejo en la prueba de verify:prod
 
-          Sin TELEGRAM_WEBHOOK_SECRET el endpoint contesta 401 a cada entrega, así que
-          `secretConfigured: false` deja de ser un aviso (verde para la fase) y pasa a
-          ser fallo: es lo que dejó al bot mudo horas sin que la sonda lo dijera.
-
-          Y un 401 anotado por Telegram en `lastErrorMessage` deja de contarse como el
-          genérico «último envío con error»: el detalle dice que Telegram recibió un
-          401, que es el síntoma exacto.
+          El parche anterior sustituyó sólo hasta el `});` de la llamada a
+          `interpretWebhook`, así que dejó tres líneas del caso antiguo fuera de su
+          `it` y el fichero no compilaba. Se eliminan tal cual.
           MSG
           git push origin HEAD:feat/verify-prod-mudo
 
@@ -112,6 +72,6 @@ jobs:
           git config user.name "Aitor CI"
           git config user.email "ci@alienflow.space"
           git add parche-error.md
-          git commit -m "chore(ci): el parche no encontró lo que esperaba"
+          git commit -m "chore(ci): el segundo parche no encontró lo que esperaba"
           git push origin HEAD:feat/verify-prod-mudo
           exit 1
