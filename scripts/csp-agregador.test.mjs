@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  agregar,
-  informesDeLineas,
-  lineasDeLog,
-  origen,
-  parseInforme,
-  trocear,
-} from "./csp-agregador.mjs";
+import { agregar, informesDeLineas, lineasDeLog, origen, parseInforme } from "./csp-agregador.mjs";
 
 /**
  * El agregador traduce líneas de log a filas de `csp_reports_daily`. Si lee mal
  * una línea, la tabla miente sobre qué orígenes usa el sitio, y la decisión de
  * qué quitar de la política se toma con esos números. Aquí se fija la lectura,
- * el recorte a origen y la suma, sin red y sin base de datos.
+ * el recorte a origen, la suma y la ventana que hace segura una segunda pasada,
+ * sin red y sin base de datos.
  */
 
 const INFORME =
@@ -20,6 +14,9 @@ const INFORME =
 const CUANDO = "2026-11-27T10:00:00.000Z";
 
 const sinFechaDe = (mensaje) => ({ mensaje, cuando: null });
+const lineaEn = (iso) =>
+  JSON.stringify({ type: "log", data: { message: INFORME, timestamp: Date.parse(iso) } });
+const volcado = (...isos) => isos.map(lineaEn).join("\n");
 
 describe("parseInforme", () => {
   it("lee la línea del contrato del colector", () => {
@@ -170,25 +167,27 @@ describe("agregar", () => {
 describe("líneas de log a informes", () => {
   it("lee el JSON de v64 (`data`) y el evento suelto de antes", () => {
     const salida = [
-      JSON.stringify({ type: "log", data: { message: INFORME, timestamp: Date.parse(CUANDO) } }),
+      lineaEn(CUANDO),
       JSON.stringify({ message: INFORME, timestamp: Date.parse(CUANDO) }),
       JSON.stringify({ type: "log", data: { message: "otra cosa del log", timestamp: 0 } }),
     ].join("\n");
 
-    const { entradas, sinFecha } = informesDeLineas(lineasDeLog(salida));
+    const { entradas, sinFecha, ventana } = informesDeLineas(lineasDeLog(salida));
 
     expect(sinFecha).toBe(0);
     expect(entradas).toHaveLength(2);
     expect(entradas[0]).toMatchObject({ directiva: "img-src", count: 1 });
     expect(entradas[0].cuando.toISOString()).toBe(CUANDO);
+    expect(ventana.hasta.toISOString()).toBe(CUANDO);
   });
 
   it("una línea sin fecha no se pierde: se cuenta hoy y se dice cuántas", () => {
     const ahora = new Date("2026-11-27T12:00:00.000Z");
-    const { entradas, sinFecha } = informesDeLineas([sinFechaDe(INFORME)], ahora);
+    const { entradas, sinFecha, ventana } = informesDeLineas([sinFechaDe(INFORME)], ahora);
 
     expect(sinFecha).toBe(1);
     expect(entradas[0].cuando).toBe(ahora);
+    expect(ventana).toBeNull();
   });
 
   it("el texto plano del CLI no rompe nada", () => {
@@ -199,9 +198,37 @@ describe("líneas de log a informes", () => {
   });
 });
 
-describe("trocear", () => {
-  it("parte en lotes del tamaño que acepta el RPC", () => {
-    expect(trocear(new Array(501).fill(0)).map((lote) => lote.length)).toEqual([500, 1]);
-    expect(trocear([])).toEqual([]);
+describe("reejecutar la misma ventana", () => {
+  it("dos pasadas del mismo volcado dan la misma ventana y las mismas filas", () => {
+    const iso = ["2026-11-27T08:00:00.000Z", "2026-11-27T09:00:00.000Z"];
+
+    const primera = informesDeLineas(lineasDeLog(volcado(...iso)));
+    const segunda = informesDeLineas(lineasDeLog(volcado(...iso)));
+
+    // Es la misma ventana: el RPC la reconoce y no vuelve a sumar nada.
+    expect(segunda.ventana).toEqual(primera.ventana);
+    expect(primera.ventana).toEqual({ desde: new Date(iso[0]), hasta: new Date(iso[1]) });
+    expect(agregar(segunda.entradas)).toEqual(agregar(primera.entradas));
+  });
+
+  it("una ventana desplazada no es igual aunque comparta el borde", () => {
+    const primera = informesDeLineas(
+      lineasDeLog(volcado("2026-11-27T08:00:00.000Z", "2026-11-27T09:00:00.000Z")),
+    );
+    const desplazada = informesDeLineas(
+      lineasDeLog(volcado("2026-11-27T09:00:00.000Z", "2026-11-27T10:00:00.000Z")),
+    );
+
+    // Se tocan en el borde: es una ventana distinta que pisa la anterior, y es
+    // el RPC quien la rechaza. Aquí se fija que no se confunden.
+    expect(desplazada.ventana.desde.getTime()).toBe(primera.ventana.hasta.getTime());
+    expect(desplazada.ventana).not.toEqual(primera.ventana);
+  });
+
+  it("sin ninguna fecha no hay ventana que identificar", () => {
+    const { entradas, ventana } = informesDeLineas([sinFechaDe(INFORME), sinFechaDe(INFORME)]);
+
+    expect(entradas).toHaveLength(2);
+    expect(ventana).toBeNull();
   });
 });
