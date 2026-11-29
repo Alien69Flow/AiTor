@@ -1,0 +1,102 @@
+name: Webhook mudo
+
+# Un bot mudo no falla en ningún sitio: el webhook es fail-closed, así que sin
+# TELEGRAM_WEBHOOK_SECRET contesta 401 a cada entrega de Telegram y Telegram
+# deja de reintentar. Desde fuera sólo se ve que el bot no responde, y eso puede
+# pasar horas. Esto lo convierte en un issue abierto en la primera pasada.
+#
+# No reutiliza `npm run verify:prod`: esa sonda marca `secretConfigured: false`
+# como aviso (verde para la fase) y arrastra Redis y las demás fases. Aquí la
+# pregunta es una sola y tiene que doler: ¿el webhook rechaza a Telegram?
+#
+# Ojo: `schedule` sólo se ejecuta en la rama por defecto, y `workflow_dispatch`
+# tampoco aparece en la lista hasta que el fichero está en ella.
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: webhook-mudo
+  cancel-in-progress: false
+
+jobs:
+  mudo:
+    name: ¿el webhook rechaza a Telegram?
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Sin `npm ci`: la sonda sólo importa módulos `node:`, igual que la
+      # guardia semanal. El código de salida se guarda en vez de tumbar el step,
+      # porque primero hay que abrir o cerrar el issue.
+      - name: Sonda
+        id: sonda
+        run: |
+          set +e
+          node scripts/webhook-mudo.mjs --json > mudo.json 2>&1
+          salida=$?
+          cat mudo.json
+          echo "salida=$salida" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      # Un issue por caída, no uno por pasada: si ya hay uno abierto no se
+      # comenta nada (24 comentarios al día no avisan a nadie) y el rojo del
+      # workflow sigue ahí mientras dure.
+      - name: Abrir el issue
+        if: steps.sonda.outputs.salida == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh issue list --state open --search 'webhook-mudo in:title' --json number --jq 'length')" != "0" ]; then
+            echo "ya hay un issue abierto: no se duplica"
+            exit 0
+          fi
+          {
+            echo "La sonda horaria ha visto al webhook rechazando entregas de Telegram."
+            echo
+            echo '```json'
+            cat mudo.json
+            echo '```'
+            echo
+            echo "Ejecución: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo
+            echo "**Qué mirar**"
+            echo
+            echo "1. Si el informe dice \`secretConfigured: false\`, falta \`TELEGRAM_WEBHOOK_SECRET\` en Vercel Production: \`openssl rand -hex 32\`, pegarla, redesplegar y pedir \`GET /api/telegram-webhook\` para que se re-registre con el secreto."
+            echo "2. Si sólo aparece el 401 de \`lastErrorMessage\`, la puerta está haciendo su trabajo: revisa el despliegue y la variable antes de tocar \`api/telegram-webhook.ts\`."
+            echo
+            echo "Este issue se cierra solo cuando la sonda vuelve a ver el webhook sano."
+          } > cuerpo.md
+          gh issue create --title "[webhook-mudo] el webhook rechaza a Telegram (401)" --body-file cuerpo.md
+
+      - name: Cerrar el issue
+        if: steps.sonda.outputs.salida == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh issue list --state open --search 'webhook-mudo in:title' --json number --jq '.[].number' |
+            while read -r numero; do
+              gh issue comment "$numero" --body "La sonda horaria vuelve a ver el webhook sano ($(date -u +%Y-%m-%dT%H:%M:%SZ)). Se cierra."
+              gh issue close "$numero"
+            done
+
+      # Rojo en Actions además del issue: quien no tenga el issue en el radar ve
+      # el histórico del workflow igual, y el cierre se nota.
+      - name: Poner el workflow en rojo
+        if: steps.sonda.outputs.salida == '1'
+        run: |
+          echo "El webhook rechaza entregas de Telegram: mira el issue abierto."
+          exit 1
