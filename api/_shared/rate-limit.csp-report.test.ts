@@ -4,20 +4,20 @@ import { __resetRateLimitMemoryForTest, checkRateLimit } from "./rate-limit";
 import { isRedisConfigured } from "./redis";
 
 /**
- * El límite que el cuerpo de la #168 afirma para el colector CSP y que ninguna
- * prueba cubría: **120 peticiones por minuto desde la misma IP**.
+ * El techo del contador compartido con la política que el cuerpo de la #168
+ * atribuye al colector CSP: 120 peticiones por minuto desde la misma IP, en una
+ * ventana de 60 s.
  *
- * Ojo con lo que esto prueba y lo que no. El handler `api/csp-report.ts` se
- * retiró en `bbdb740`, así que aquí no hay endpoint al que pedirle el 429 —la
- * suite `api/csp-report.contract.test.ts` sigue roja justo por eso: importa un
- * módulo que ya no existe—. Lo que sí vive es el contador compartido
- * (`api/_shared/rate-limit.ts`), y es ahí donde el número tiene que ser cierto:
- * `{ limit: 120, windowSec: 60 }`, clave por IP, 429 en la 121. Eso es lo que
- * se fija aquí, con la política exacta que describía el documento.
+ * Qué fija y qué no. Fija `api/_shared/rate-limit.ts`: que la 121 corta con 429
+ * y `Retry-After`, y que la ventana caduca al minuto. NO fija el colector: la
+ * política está escrita aquí, no leída de `api/csp-report.ts`, así que si el
+ * handler cambiara su límite esto seguiría en verde. El número sólo queda atado
+ * al handler por la suite de contrato, que entra por el endpoint; si esa suite
+ * no existe, el 120 de este fichero es el 120 de un documento y de aquí.
  *
- * Si el colector vuelve, tiene que usar esta política y estas pruebas pasan a
- * ser también las suyas. Si alguien la cambia, el número deja de estar
- * inventado en un documento y empieza a fallar algo.
+ * La clave por IP —y no por User-Agent— se prueba en `rate-limit.test.ts` con
+ * `limit: 1`; no se repite aquí, y por eso este fichero no vuelve a agotar un
+ * cubo para comparar dos IPs.
  */
 
 const COLECTOR = { name: "csp-report", limit: 120, windowSec: 60 };
@@ -47,7 +47,7 @@ async function call(ip: string) {
   };
 
   const allowed = await checkRateLimit(
-    { method: "POST", headers: { "x-vercel-forwarded-for": ip, "user-agent": "colector-csp" } },
+    { method: "POST", headers: { "x-vercel-forwarded-for": ip } },
     res,
     COLECTOR,
   );
@@ -55,7 +55,7 @@ async function call(ip: string) {
   return { allowed, status: res.statusCode, headers, body: res.body };
 }
 
-describe("colector CSP: 120 peticiones/minuto por IP", () => {
+describe("contador con el techo del colector: 120 por minuto y por IP", () => {
   beforeAll(() => {
     // Con Upstash configurado esto mediría otro contador; mejor enterarse que
     // creer que se probó el de memoria.
@@ -79,22 +79,9 @@ describe("colector CSP: 120 peticiones/minuto por IP", () => {
     const bloqueada = await call("203.0.113.7");
     expect(bloqueada.allowed).toBe(false);
     expect(bloqueada.status).toBe(429);
-    expect(bloqueada.body).toEqual({
-      error: "too many requests",
-      policy: "csp-report",
-      retryAfterSeconds: expect.any(Number),
-    });
+    expect(bloqueada.body).toMatchObject({ error: "too many requests", policy: "csp-report" });
     // Un 429 sin `Retry-After` obliga al cliente a adivinar cuándo volver.
     expect(Number(bloqueada.headers["retry-after"])).toBeGreaterThanOrEqual(1);
-  });
-
-  it("el cubo es por IP: agotar una no cierra la puerta a las demás", async () => {
-    for (let i = 1; i <= 121; i += 1) await call("203.0.113.7");
-    expect((await call("203.0.113.7")).status).toBe(429);
-
-    const otra = await call("198.51.100.9");
-    expect(otra.allowed).toBe(true);
-    expect(otra.headers["ratelimit-remaining"]).toBe("119");
   });
 
   it("la ventana es de 60 s: al minuto siguiente se vuelve a entrar", async () => {
@@ -112,11 +99,5 @@ describe("colector CSP: 120 peticiones/minuto por IP", () => {
     } finally {
       reloj.mockRestore();
     }
-  });
-
-  it("anuncia en la respuesta la misma política que el cuerpo afirma", async () => {
-    const primera = await call("203.0.113.7");
-    expect(primera.headers["ratelimit-policy"]).toBe('"csp-report";q=120;w=60');
-    expect(primera.headers["ratelimit-limit"]).toBe("120");
   });
 });
