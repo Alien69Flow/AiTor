@@ -6,13 +6,13 @@ name: Canario CSP
 # sintético cada hora y exige las dos piezas: 204 del endpoint y la línea
 # `[csp-report]` con la marca de esa pasada en los Runtime Logs.
 #
-# Necesita el secreto `VERCEL_TOKEN` (sólo lectura de logs) y, si los nombres
-# del proyecto cambian, las variables `VERCEL_PROJECT` / `VERCEL_SCOPE` y
-# `CSP_CANARIO_URL`. Sin token el job sale rojo como «sin verificar»: un
-# canario que no puede mirar no está verde.
+# Necesita el secreto `VERCEL_TOKEN` (sólo lectura de logs). La URL, el proyecto
+# y el equipo tienen su valor por defecto en `scripts/csp-canario.mjs`, no aquí:
+# una sola fuente, para que el YAML y el script no se separen.
 #
-# Hoy el colector está retirado (`bbdb740`), así que lo esperado es rojo con el
-# 404 explicado. Ese rojo es el estado real del circuito, no un fallo del job.
+# Sin token el job sale rojo como «sin verificar»: un canario que no puede mirar
+# no está verde. Hoy el colector está retirado (`bbdb740`), así que lo esperado
+# es rojo con el 404 explicado; ese rojo es el estado real del circuito.
 
 on:
   schedule:
@@ -22,19 +22,15 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: csp-canario
-  cancel-in-progress: false
-
 jobs:
   canario:
     name: informe sintético
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -43,8 +39,5 @@ jobs:
       # instale.
       - name: Enviar el informe y leer su línea
         env:
-          CSP_CANARIO_URL: ${{ vars.CSP_CANARIO_URL || 'https://aitor.alienflow.space' }}
-          VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT || 'ai-tor' }}
-          VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE || 'alien-flow-space' }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node scripts/csp-canario.mjs --canario
