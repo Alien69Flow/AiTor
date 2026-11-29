@@ -46,6 +46,12 @@ function mockRes() {
       sent = String(payload);
       return res;
     },
+    // Sin esto, cualquier respuesta que fije cabeceras (por ejemplo la cuota
+    // por IP, que usa `RateLimit-*`) revienta con TypeError en la primera
+    // petición y la suite falla aunque el handler esté bien.
+    setHeader() {
+      return res;
+    },
   };
   return { res, snap: () => ({ status, sent, body }) };
 }
