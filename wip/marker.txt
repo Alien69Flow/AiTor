@@ -1,0 +1,2 @@
+Temporal. Solo existe para disparar el workflow `wip-cablear.yml` (su filtro
+`paths` es `wip/**`). Se borra en el mismo commit que el resto del andamiaje.
