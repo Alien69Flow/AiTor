@@ -1,200 +1,200 @@
+[22m[39m⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/pages/Legal.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 364[2mms[22m[39m
+ [32m✓[39m src/lib/cosmic-objects.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/space-weather-alert.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/api/knowledge.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/market-signal-board.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+[90mstderr[2m | api/telegram-knowledge.test.ts[2m > [22m[2mconocimiento en el turno[2m > [22m[2muna pregunta de la DAO lleva el bloque de contexto
+[22m[39m[telegram] rechazado: falta x-telegram-bot-api-secret-token o no coincide con el secreto derivado del token. Re-registra: node scripts/telegram-webhook.mjs --set
 
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta crea el aviso[2m > [22mguarda la alerta bajo el token del hilo y contesta con el umbral
-[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+[90mstderr[2m | api/telegram-knowledge.test.ts[2m > [22m[2mconocimiento en el turno[2m > [22m[2muna pregunta de mercados no lleva contexto inventado
+[22m[39m[telegram] rechazado: falta x-telegram-bot-api-secret-token o no coincide con el secreto derivado del token. Re-registra: node scripts/telegram-webhook.mjs --set
 
-[32m- Expected[39m
-[31m+ Received[39m
+ [31m❯[39m api/telegram-knowledge.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 26[2mms[22m[39m
+[31m     [31m×[31m una pregunta de la DAO lleva el bloque de contexto[39m[32m 21[2mms[22m[39m
+[31m     [31m×[31m una pregunta de mercados no lleva contexto inventado[39m[32m 3[2mms[22m[39m
+ [32m✓[39m src/lib/gamma-irradiators.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/anomaly-registry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m scripts/deploy-all.test.mjs [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/head-soccer.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/uno.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/live-camera-places.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/flappy.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/globe-base-patch.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/miniapps.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstderr[2m | api/update-dedupe.test.ts[2m > [22m[2mclaimUpdate[2m > [22m[2msin Redis se procesa igual, para no dejar al usuario sin respuesta
+[22m[39m[telegram] sin Redis ni reserva en Supabase: se procesa igual
 
-[32m- 200[39m
-[31m+ 401[39m
+[90mstderr[2m | api/update-dedupe.test.ts[2m > [22m[2mclaimUpdate[2m > [22m[2msi Redis falla también se procesa
+[22m[39m[telegram] no se pudo deduplicar el update: Redis HTTP 503
 
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m174:20[22m[39m
-    [90m172|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
-    [90m173|[39m
-    [90m174|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
-    [90m   |[39m                    [31m^[39m
-    [90m175|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
-    [90m176|[39m     [34mexpect[39m(sent[33m.[39mchat_id)[33m.[39m[34mtoBe[39m([33mCHAT[39m)[33m;[39m
+ [32m✓[39m api/update-dedupe.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/globe-tiles-patch.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/cosmic-scale.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/TidesCard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m src/lib/marker-clusters.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/hooks/connectors/useVanAllenBelts.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/agent-prompt.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/arsenal.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/party.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/solar-position.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/signals-panel-patch.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/web3/pricing.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/lazy-retry.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/live-revived.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/aurora-storm.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m api/_shared/supabase-key.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/atmosphere-shells.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/live-signals.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/lib/raster-quota.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/roulette.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/mobile-ui-patch.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m src/lib/globe-detail.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/api/bitnodes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m api/telegram-knowledge.coverage.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/live-status.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/hooks/connectors/useIonosphere.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/auth-provider-setup.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/api/firecrawl.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/aircraft-silhouette.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m supabase/functions/_shared/guard.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/lib/arcade-best.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/live-traffic.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m supabase/functions/_shared/paid-until.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/components/chat/ReasoningBlock.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/live-quotes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/components/dashboard/LiveTicker.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m src/lib/surface-weather.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 8 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
 
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta crea el aviso[2m > [22mentiende las otras formas del comando y el < de bajada
-[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
+[41m[1m FAIL [22m[49m api/telegram-knowledge.test.ts[2m > [22mconocimiento en el turno[2m > [22muna pregunta de la DAO lleva el bloque de contexto
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'context')[39m
+[36m [2m❯[22m api/telegram-knowledge.test.ts:[2m93:35[22m[39m
+    [90m 91|[39m     [35mawait[39m [34mrun[39m([32m"¿cómo funciona la gobernanza de la DAO?"[39m)[33m;[39m
+    [90m 92|[39m
+    [90m 93|[39m     [35mconst[39m context [33m=[39m chatBodies[[34m0[39m][33m.[39mcontext [35mas[39m string[][33m;[39m
+    [90m   |[39m                                   [31m^[39m
+    [90m 94|[39m     [34mexpect[39m([33mArray[39m[33m.[39m[34misArray[39m(context))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m 95|[39m     [34mexpect[39m(context)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
 
-[32m- Expected[39m
-[31m+ Received[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯[22m[39m
 
-[32m- 2[39m
-[31m+ 0[39m
+[41m[1m FAIL [22m[49m api/telegram-knowledge.test.ts[2m > [22mconocimiento en el turno[2m > [22muna pregunta de mercados no lleva contexto inventado
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'context')[39m
+[36m [2m❯[22m api/telegram-knowledge.test.ts:[2m103:26[22m[39m
+    [90m101|[39m     [35mawait[39m [34mrun[39m([32m"¿cuánto cuesta el bitcoin hoy?"[39m)[33m;[39m
+    [90m102|[39m
+    [90m103|[39m     [34mexpect[39m(chatBodies[[34m0[39m][33m.[39mcontext)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m104|[39m   })[33m;[39m
+    [90m105|[39m })[33m;[39m
 
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m209:20[22m[39m
-    [90m207|[39m
-    [90m208|[39m     [35mconst[39m stored [33m=[39m [34mstoredAlerts[39m(redis)[33m;[39m
-    [90m209|[39m     [34mexpect[39m(stored)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
-    [90m   |[39m                    [31m^[39m
-    [90m210|[39m     expect(stored[0]).toMatchObject({ symbol: "ETH", direction: "below…
-    [90m211|[39m     expect(stored[1]).toMatchObject({ symbol: "SOL", direction: "below…
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯[22m[39m
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯[22m[39m
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22mllama al chat con la JWT, no con la clave publicable
+[31m[1mAssertionError[22m: expected undefined to be 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlI…' // Object.is equality[39m
 
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22msin comparador contesta el formato y no guarda nada
-[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+[32m- Expected:[39m
+"Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.firma-de-prueba-suficientemente-larga"
 
-[32m- Expected[39m
-[31m+ Received[39m
+[31m+ Received:[39m
+undefined
 
-[32m- 200[39m
-[31m+ 401[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m204:50[22m[39m
+    [90m202|[39m     [35mawait[39m [34mrun[39m()[33m;[39m
+    [90m203|[39m
+    [90m204|[39m     [34mexpect[39m(captured[33m.[39mchat[33m?.[39mheaders[33m.[39m[33mAuthorization[39m)[33m.[39m[34mtoBe[39m([32m`Bearer [39m[36m${[39m[33mJWT[39m[36m}[39m[32m`[39m)[33m;[39m
+    [90m   |[39m                                                  [31m^[39m
+    [90m205|[39m     [34mexpect[39m(captured[33m.[39mchat[33m?.[39mheaders[33m.[39mapikey)[33m.[39m[34mtoBe[39m([33mJWT[39m)[33m;[39m
+    [90m206|[39m     // La service key ya no la usa la memoria: no debe viajar a ningún…
 
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m223:20[22m[39m
-    [90m221|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC 95000"[39m)[33m;[39m
-    [90m222|[39m
-    [90m223|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
-    [90m   |[39m                    [31m^[39m
-    [90m224|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
-    [90m225|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Formato:"[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯[22m[39m
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯[22m[39m
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22mmanda un hilo opaco de 128 bits, sin el chat_id
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'surface')[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m215:19[22m[39m
+    [90m213|[39m
+    [90m214|[39m     const thread = captured.chat?.body.thread as { surface: string; ex…
+    [90m215|[39m     [34mexpect[39m(thread[33m.[39msurface)[33m.[39m[34mtoBe[39m([32m"telegram"[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m216|[39m     [34mexpect[39m(thread[33m.[39mexternalId)[33m.[39m[34mtoMatch[39m([36m/^tg_[0-9a-f]{32}$/[39m)[33m;[39m
+    [90m217|[39m     // El chat_id 7 no aparece como valor suelto en lo que se envía al…
 
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22mun símbolo sin precio no crea una alerta que nunca dispararía
-[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'text')[39m
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m239:38[22m[39m
-    [90m237|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta DOGE > 1"[39m)[33m;[39m
-    [90m238|[39m
-    [90m239|[39m     [34mexpect[39m([34msentMessages[39m(fetchMock)[[34m0[39m][33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Formato:"[39m)[33m;[39m
-    [90m   |[39m                                      [31m^[39m
-    [90m240|[39m     [34mexpect[39m(redis[33m.[39mhash[33m.[39msize)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
-    [90m241|[39m   })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯[22m[39m
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯[22m[39m
-
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22mun precio que no es un número positivo tampoco
-[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 2[39m
-[31m+ 0[39m
-
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m252:18[22m[39m
-    [90m250|[39m
-    [90m251|[39m     [35mconst[39m sent [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
-    [90m252|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
-    [90m   |[39m                  [31m^[39m
-    [90m253|[39m     expect(sent.every((message) => message.text.includes("Formato:")))…
-    [90m254|[39m     [34mexpect[39m(redis[33m.[39mhash[33m.[39msize)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯[22m[39m
-
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta respeta el tope[2m > [22mcon 9 avisos, el décimo entra y se guarda
-[31m[1mAssertionError[22m: expected [ { chatId: 4242, …(4) }, …(8) ] to have a length of 10 but got 9[39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 10[39m
-[31m+ 9[39m
-
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m267:33[22m[39m
-    [90m265|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 200000"[39m)[33m;[39m
-    [90m266|[39m
-    [90m267|[39m     [34mexpect[39m([34mstoredAlerts[39m(redis))[33m.[39m[34mtoHaveLength[39m([34m10[39m)[33m;[39m
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22mlee el hilo de Redis bajo el token opaco, no de PostgREST
+[31m[1mTypeError[22m: .toMatch() expects to receive a string, but got undefined[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m225:33[22m[39m
+    [90m223|[39m     [35mawait[39m [34mrun[39m()[33m;[39m
+    [90m224|[39m
+    [90m225|[39m     expect(fake.state.reads[0]).toMatch(/^aitor:thread:tg_[0-9a-f]{32}…
     [90m   |[39m                                 [31m^[39m
+    [90m226|[39m     [34mexpect[39m(captured[33m.[39munexpected)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m227|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22mguarda el turno en Redis y lo devuelve como memoria en el siguiente
+[31m[1mTypeError[22m: .toMatch() expects to receive a string, but got undefined[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m234:19[22m[39m
+    [90m232|[39m
+    [90m233|[39m     [35mconst[39m clave [33m=[39m fake[33m.[39mstate[33m.[39mwrites[[34m0[39m][33m?.[39mkey[33m;[39m
+    [90m234|[39m     [34mexpect[39m(clave)[33m.[39m[34mtoMatch[39m([36m/^aitor:thread:tg_[0-9a-f]{32}$/[39m)[33m;[39m
+    [90m   |[39m                   [31m^[39m
+    [90m235|[39m     [35mconst[39m guardado [33m=[39m fake[33m.[39mstate[33m.[39mhashes[33m.[39m[35mget[39m(clave[33m![39m)[33m![39m[33m;[39m
+    [90m236|[39m     [34mexpect[39m(guardado[33m.[39mtitle)[33m.[39m[34mtoBe[39m([32m"me llamo Ana"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22msin Redis la memoria está apagada y el chat sigue
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'length')[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m267:56[22m[39m
+    [90m265|[39m     [34mexpect[39m(fake[33m.[39mstate[33m.[39mreads)[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+    [90m266|[39m     [34mexpect[39m(fake[33m.[39mstate[33m.[39mwrites)[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+    [90m267|[39m     [34mexpect[39m((captured[33m.[39mchat[33m?.[39mbody[33m.[39mmessages [35mas[39m unknown[])[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                                        [31m^[39m
     [90m268|[39m   })[33m;[39m
     [90m269|[39m
 
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯[22m[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯[22m[39m
 
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta respeta el tope[2m > [22mcon 10 avisos no crea el undécimo y lo dice
-[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+[41m[1m FAIL [22m[49m api/telegram-thread.test.ts[2m > [22mhilo de Telegram[2m > [22msi Redis falla, el chat sigue funcionando sin historial
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'length')[39m
+[36m [2m❯[22m api/telegram-thread.test.ts:[2m275:56[22m[39m
+    [90m273|[39m     [35mawait[39m [34mrun[39m()[33m;[39m
+    [90m274|[39m
+    [90m275|[39m     [34mexpect[39m((captured[33m.[39mchat[33m?.[39mbody[33m.[39mmessages [35mas[39m unknown[])[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                                        [31m^[39m
+    [90m276|[39m   })[33m;[39m
+    [90m277|[39m })[33m;[39m
 
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 200[39m
-[31m+ 401[39m
-
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m279:20[22m[39m
-    [90m277|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 200000"[39m)[33m;[39m
-    [90m278|[39m
-    [90m279|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
-    [90m   |[39m                    [31m^[39m
-    [90m280|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
-    [90m281|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Ya tienes 10 avisos"[39m)[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯[22m[39m
-
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta sin almacén[2m > [22msin Redis lo dice en vez de fingir que la creó
-[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
-
-[32m- Expected[39m
-[31m+ Received[39m
-
-[32m- 200[39m
-[31m+ 401[39m
-
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m296:20[22m[39m
-    [90m294|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
-    [90m295|[39m
-    [90m296|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
-    [90m   |[39m                    [31m^[39m
-    [90m297|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
-    [90m298|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"falta Redis"[39m)[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯[22m[39m
-
-[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta sin almacén[2m > [22msi Redis falla al escribir, tampoco afirma que la creó
-[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'text')[39m
-[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m310:38[22m[39m
-    [90m308|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
-    [90m309|[39m
-    [90m310|[39m     expect(sentMessages(fetchMock)[0].text).toContain("No puedo guarda…
-    [90m   |[39m                                      [31m^[39m
-    [90m311|[39m   })[33m;[39m
-    [90m312|[39m })[33m;[39m
-
-[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯[22m[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯[22m[39m
 
 
-[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m133 passed[39m[22m[90m (136)[39m
-[2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m1279 passed[39m[22m[90m (1296)[39m
-[2m   Start at [22m 19:14:37
-[2m   Duration [22m 36.80s[2m (transform 3.40s, setup 1.46s, import 8.70s, tests 6.75s, environment 74.41s)[22m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m134 passed[39m[22m[90m (136)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m1288 passed[39m[22m[90m (1296)[39m
+[2m   Start at [22m 19:17:14
+[2m   Duration [22m 45.35s[2m (transform 3.91s, setup 1.85s, import 10.75s, tests 8.61s, environment 90.59s)[22m
 
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de la DAO lleva el bloque de contexto,line=91,column=35::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:91:35%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de la DAO lleva el bloque de contexto,line=93,column=35::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:93:35%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de mercados no lleva contexto inventado,line=101,column=26::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:101:26%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de mercados no lleva contexto inventado,line=103,column=26::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:103:26%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > llama al chat con la JWT%2C no con la clave publicable,line=202,column=50::AssertionError: expected undefined to be 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlI…' // Object.is equality%0A%0A- Expected:%0A"Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.firma-de-prueba-suficientemente-larga"%0A%0A+ Received:%0Aundefined%0A%0A ❯ api/telegram-thread.test.ts:202:50%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > llama al chat con la JWT%2C no con la clave publicable,line=204,column=50::AssertionError: expected undefined to be 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlI…' // Object.is equality%0A%0A- Expected:%0A"Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.firma-de-prueba-suficientemente-larga"%0A%0A+ Received:%0Aundefined%0A%0A ❯ api/telegram-thread.test.ts:204:50%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > manda un hilo opaco de 128 bits%2C sin el chat_id,line=213,column=19::TypeError: Cannot read properties of undefined (reading 'surface')%0A ❯ api/telegram-thread.test.ts:213:19%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > manda un hilo opaco de 128 bits%2C sin el chat_id,line=215,column=19::TypeError: Cannot read properties of undefined (reading 'surface')%0A ❯ api/telegram-thread.test.ts:215:19%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > lee el hilo de Redis bajo el token opaco%2C no de PostgREST,line=223,column=33::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:223:33%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > lee el hilo de Redis bajo el token opaco%2C no de PostgREST,line=225,column=33::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:225:33%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > guarda el turno en Redis y lo devuelve como memoria en el siguiente,line=232,column=19::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:232:19%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > guarda el turno en Redis y lo devuelve como memoria en el siguiente,line=234,column=19::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:234:19%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > sin Redis la memoria está apagada y el chat sigue,line=265,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:265:56%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > sin Redis la memoria está apagada y el chat sigue,line=267,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:267:56%0A%0A
 
-::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > si Redis falla%2C el chat sigue funcionando sin historial,line=273,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:273:56%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta crea el aviso > guarda la alerta bajo el token del hilo y contesta con el umbral,line=174,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:174:20%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta crea el aviso > entiende las otras formas del comando y el < de bajada,line=209,column=20::AssertionError: expected [] to have a length of 2 but got +0%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 0%0A%0A ❯ tests/api/telegram-alerts.test.ts:209:20%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > sin comparador contesta el formato y no guarda nada,line=223,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:223:20%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > un símbolo sin precio no crea una alerta que nunca dispararía,line=239,column=38::TypeError: Cannot read properties of undefined (reading 'text')%0A ❯ tests/api/telegram-alerts.test.ts:239:38%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > un precio que no es un número positivo tampoco,line=252,column=18::AssertionError: expected [] to have a length of 2 but got +0%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 0%0A%0A ❯ tests/api/telegram-alerts.test.ts:252:18%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta respeta el tope > con 9 avisos%2C el décimo entra y se guarda,line=267,column=33::AssertionError: expected [ { chatId: 4242, …(4) }, …(8) ] to have a length of 10 but got 9%0A%0A- Expected%0A+ Received%0A%0A- 10%0A+ 9%0A%0A ❯ tests/api/telegram-alerts.test.ts:267:33%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta respeta el tope > con 10 avisos no crea el undécimo y lo dice,line=279,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:279:20%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta sin almacén > sin Redis lo dice en vez de fingir que la creó,line=296,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:296:20%0A%0A
-
-::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta sin almacén > si Redis falla al escribir%2C tampoco afirma que la creó,line=310,column=38::TypeError: Cannot read properties of undefined (reading 'text')%0A ❯ tests/api/telegram-alerts.test.ts:310:38%0A%0A
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > si Redis falla%2C el chat sigue funcionando sin historial,line=275,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:275:56%0A%0A
