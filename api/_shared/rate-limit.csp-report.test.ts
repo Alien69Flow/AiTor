@@ -7,15 +7,16 @@ import { isRedisConfigured } from "./redis";
  * El límite que el cuerpo de la #168 afirma para el colector CSP y que ninguna
  * prueba cubría: **120 peticiones por minuto desde la misma IP**.
  *
- * Ojo con lo que esto prueba y lo que no. El handler `api/csp-report.ts` se
- * retiró en `bbdb740`, así que aquí no hay endpoint al que pedirle el 429 —la
- * suite `api/csp-report.contract.test.ts` sigue roja justo por eso: importa un
- * módulo que ya no existe—. Lo que sí vive es el contador compartido
- * (`api/_shared/rate-limit.ts`), y es ahí donde el número tiene que ser cierto:
- * `{ limit: 120, windowSec: 60 }`, clave por IP, 429 en la 121. Eso es lo que
- * se fija aquí, con la política exacta que describía el documento.
+ * Ojo con lo que esto prueba y lo que no. El handler `api/csp-report.ts` no
+ * está en `main` —lo retiró `bbdb740`— pero sí en el head de #168 (`d33ad83`),
+ * con `api/csp-report.contract.test.ts` al lado corriendo contra él: la suite
+ * de contrato no está roja por un módulo que falta, está en la rama donde el
+ * módulo existe. Lo que se fija aquí es el contador compartido
+ * (`api/_shared/rate-limit.ts`), que es de todas formas donde el número tiene
+ * que ser cierto: `{ limit: 120, windowSec: 60 }`, clave por IP, 429 en la
+ * 121, que es la política que el colector usa cuando está desplegado.
  *
- * Si el colector vuelve, tiene que usar esta política y estas pruebas pasan a
+ * Si el colector vuelve a `main`, hereda esta política y estas pruebas pasan a
  * ser también las suyas. Si alguien la cambia, el número deja de estar
  * inventado en un documento y empieza a fallar algo.
  */
