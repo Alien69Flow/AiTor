@@ -85,7 +85,7 @@ comprobación con **Hecho** en `sí` / `parcial` / `no` / `sin verificar`.
 | 5 | 🟡 | sólo está comprobada la puerta (401); sin `CRON_SECRET` no hay ejecución real |
 | 6 | 🟡 | health dice que falta Redis: el dedupe no está actuando |
 | 7 | ✅ | `typecheck` 0 errores · `lint` 0 · 1269 tests · `build` verde en `ea6d935` |
-| 8 | 🟡 | `sin firma`: falta `TELEGRAM_WEBHOOK_SECRET` |
+| 8 | 🟡 | `sin firma`: falta `TELEGRAM_WEBHOOK_SECRET`; la sonda lo cuenta como **fallo** (`verify:prod` sale con 1), no como aviso |
 | 9–14 | ⏭ | sin sonda: criterio manual |
 
 ---
