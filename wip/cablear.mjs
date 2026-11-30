@@ -4,8 +4,8 @@
  * La sesión que lo prepara no tiene shell, y `api/telegram-webhook.ts` son
  * 39 KB que no se pueden reescribir a mano sin arriesgar el resto del fichero.
  * Esto aplica los cambios por sustitución exacta (falla si una cadena no
- * aparece una sola vez), y el workflow `wip-cablear.yml` corre el mismo gate
- * que `ci.yml` antes de commitear.
+ * aparece el número de veces esperado), y el workflow `wip-cablear.yml` corre
+ * el mismo gate que `ci.yml` antes de commitear.
  *
  * Se borra en el commit siguiente al que lo aplica.
  */
