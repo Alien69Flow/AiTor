@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   interpretCron,
@@ -31,10 +32,20 @@ describe("webhook", () => {
     });
   });
 
-  it("sin firma funciona pero avisa: es la Fase 8", () => {
+  it("sin firma es fallo: el bot está mudo, no sólo a medias", () => {
     const result = interpretWebhook(200, { ...sano, secretConfigured: false });
-    expect(result.status).toBe("warn");
+    expect(result.status).toBe("fail");
     expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");
+  });
+
+  it("sin firma, la guardia semanal se pone roja: exit 1, no exit 0", () => {
+    // El paso de la guardia es `--only=webhook`, así que su código de salida es
+    // el que decide si el workflow queda rojo. Con `warn` salía 0 y el lunes
+    // pasaba en verde con el bot sin responder.
+    const sinFirma = { id: "webhook", ...interpretWebhook(200, { ...sano, secretConfigured: false }) };
+    expect(summarize([sinFirma]).exitCode).toBe(1);
+    const conFirma = { id: "webhook", ...interpretWebhook(200, sano) };
+    expect(summarize([conFirma]).exitCode).toBe(0);
   });
 
   it("una URL distinta o entregas pendientes son fallo", () => {
@@ -48,6 +59,27 @@ describe("webhook", () => {
 
   it("un 500 no se confunde con verde", () => {
     expect(interpretWebhook(500, null).status).toBe("fail");
+  });
+});
+
+describe("guardia de producción", () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/guardia-produccion.yml", import.meta.url),
+    "utf8",
+  );
+
+  it("la sonda semanal comprueba el webhook, no sólo salud y conocimiento", () => {
+    // Sin este paso, un bot mudo (sin TELEGRAM_WEBHOOK_SECRET) pasaba la guardia
+    // en verde: era el único de los tres que no corría nunca solo.
+    expect(workflow).toContain("--only=webhook");
+    expect(workflow).toContain("--only=health");
+    expect(workflow).toContain("--only=conocimiento");
+  });
+
+  it("sigue siendo semanal y a mano, sin secretos y sin escribir en el repo", () => {
+    expect(workflow).toContain("schedule:");
+    expect(workflow).toContain("workflow_dispatch:");
+    expect(workflow).toContain("contents: read");
   });
 });
 
