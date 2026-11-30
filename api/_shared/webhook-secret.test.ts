@@ -4,7 +4,7 @@ import {
   WEBHOOK_SECRET_CONTEXT,
   WEBHOOK_SECRET_PATTERN,
   deriveWebhookSecret,
-  resolveWebhookSecret,
+  webhookSecretFor,
 } from "./webhook-secret";
 
 const TOKEN = "123456789:AAH-abcdefghijklmnopqrstuvwxyz012345";
@@ -44,40 +44,42 @@ describe("deriveWebhookSecret", () => {
   });
 });
 
-describe("resolveWebhookSecret", () => {
-  it("sin variable ni token devuelve null: la puerta sigue cerrada", () => {
+describe("webhookSecretFor", () => {
+  it("sin token no hay secreto: la puerta sigue cerrada", () => {
     // El caso que no puede romperse al derivar. `null` es el 401 de siempre.
-    expect(resolveWebhookSecret({})).toBeNull();
-    expect(resolveWebhookSecret({ TELEGRAM_WEBHOOK_SECRET: "", TELEGRAM_BOT_TOKEN: "  " })).toBeNull();
+    expect(webhookSecretFor(undefined)).toBeNull();
+    expect(webhookSecretFor("")).toBeNull();
+    expect(webhookSecretFor("  \n")).toBeNull();
   });
 
-  it("usa la variable cuando está puesta y es válida", () => {
-    const resuelto = resolveWebhookSecret({ TELEGRAM_WEBHOOK_SECRET: "secreto-a-mano", TELEGRAM_BOT_TOKEN: TOKEN });
-
-    expect(resuelto).toEqual({ secret: "secreto-a-mano", source: "env" });
+  it("con token devuelve el derivado, recortando espacios", () => {
+    expect(webhookSecretFor(TOKEN)).toBe(deriveWebhookSecret(TOKEN));
+    expect(webhookSecretFor(`  ${TOKEN}\n`)).toBe(deriveWebhookSecret(TOKEN));
   });
 
-  it("deriva del token cuando la variable falta", () => {
-    const resuelto = resolveWebhookSecret({ TELEGRAM_BOT_TOKEN: TOKEN });
-
-    expect(resuelto).toEqual({ secret: deriveWebhookSecret(TOKEN), source: "derived" });
-  });
-
-  it("una variable inválida no bloquea la derivación: es el fallo mudo que se corrige", () => {
-    // Con `:` dentro no vale como secret_token, y antes este estado dejaba al
-    // handler sin secreto utilizable aunque el token estuviera puesto.
-    for (const invalida of ["con espacios", "a:b", "ñ", "x".repeat(257)]) {
-      expect(resolveWebhookSecret({ TELEGRAM_WEBHOOK_SECRET: invalida, TELEGRAM_BOT_TOKEN: TOKEN })).toEqual({
-        secret: deriveWebhookSecret(TOKEN),
-        source: "derived",
-      });
+  it("una sola fuente: `TELEGRAM_WEBHOOK_SECRET` no se lee ni se mezcla", () => {
+    // El fallo original era de configuración: una variable que faltaba. Ahora no
+    // hay variable que poner, así que tampoco puede faltar. Si alguien la deja
+    // en el entorno, no cambia nada: no hay precedencia que aplicar.
+    process.env.TELEGRAM_WEBHOOK_SECRET = "secreto-a-mano";
+    try {
+      expect(webhookSecretFor(TOKEN)).toBe(deriveWebhookSecret(TOKEN));
+      expect(webhookSecretFor(TOKEN)).not.toBe("secreto-a-mano");
+    } finally {
+      delete process.env.TELEGRAM_WEBHOOK_SECRET;
     }
   });
 
-  it("recorta espacios alrededor de la variable", () => {
-    expect(resolveWebhookSecret({ TELEGRAM_WEBHOOK_SECRET: "  secreto-a-mano\n" })).toEqual({
-      secret: "secreto-a-mano",
-      source: "env",
-    });
+  it("el módulo no expone otra resolución: nada de precedencia ni de source", async () => {
+    const module = await import("./webhook-secret");
+
+    // Si vuelve a aparecer un `resolveWebhookSecret` que devuelve
+    // `{ secret, source }`, es que la segunda fuente ha regresado.
+    expect(Object.keys(module).sort()).toEqual([
+      "WEBHOOK_SECRET_CONTEXT",
+      "WEBHOOK_SECRET_PATTERN",
+      "deriveWebhookSecret",
+      "webhookSecretFor",
+    ]);
   });
 });
