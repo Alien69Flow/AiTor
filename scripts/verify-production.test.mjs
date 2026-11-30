@@ -31,10 +31,52 @@ describe("webhook", () => {
     });
   });
 
-  it("sin firma funciona pero avisa: es la Fase 8", () => {
+  it("sin firma es fallo: el endpoint queda abierto y la siguiente entrega puede volver 401", () => {
     const result = interpretWebhook(200, { ...sano, secretConfigured: false });
-    expect(result.status).toBe("warn");
+    expect(result.status).toBe("fail");
     expect(result.detail).toContain("TELEGRAM_WEBHOOK_SECRET");
+  });
+
+  it("un 401 en la última entrega es fallo, y el detalle lo dice", () => {
+    const result = interpretWebhook(200, {
+      ...sano,
+      webhook: {
+        ...sano.webhook,
+        lastErrorMessage: "Wrong response from the webhook: 401 Unauthorized",
+      },
+    });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("401");
+    expect(result.detail).toContain("secreto");
+  });
+
+  it("el último error en la raíz también se mira", () => {
+    const result = interpretWebhook(200, { ...sano, lastErrorMessage: "401 Unauthorized" });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("401");
+  });
+
+  it("un error que no es 401 sigue siendo fallo, sin disfrazarlo de 401", () => {
+    const result = interpretWebhook(200, {
+      ...sano,
+      webhook: { ...sano.webhook, lastErrorMessage: "Read timeout expired" },
+    });
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("Read timeout expired");
+    expect(result.detail).not.toContain("401");
+  });
+
+  it("el mensaje de Telegram no vuelca un párrafo en la tabla", () => {
+    const result = interpretWebhook(200, {
+      ...sano,
+      webhook: { ...sano.webhook, lastErrorMessage: `401 ${"x".repeat(400)}` },
+    });
+    expect(result.status).toBe("fail");
+    expect(result.detail.length).toBeLessThan(300);
+  });
+
+  it("sin getWebhookInfo no se inventa un verde: queda sin verificar", () => {
+    expect(interpretWebhook(200, { ...sano, webhook: null }).status).toBe("skip");
   });
 
   it("una URL distinta o entregas pendientes son fallo", () => {
@@ -48,6 +90,22 @@ describe("webhook", () => {
 
   it("un 500 no se confunde con verde", () => {
     expect(interpretWebhook(500, null).status).toBe("fail");
+  });
+
+  it("el bot mudo sale por código de salida 1, no sólo por el log", () => {
+    const mudo = {
+      id: "webhook",
+      ...interpretWebhook(200, {
+        ...sano,
+        secretConfigured: false,
+        webhook: {
+          ...sano.webhook,
+          lastErrorMessage: "Wrong response from the webhook: 401 Unauthorized",
+        },
+      }),
+    };
+    expect(mudo.status).toBe("fail");
+    expect(summarize([mudo, { status: "ok" }, { status: "skip" }]).exitCode).toBe(1);
   });
 });
 
