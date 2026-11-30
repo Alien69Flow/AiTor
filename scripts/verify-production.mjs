@@ -10,7 +10,7 @@
  * Uso:
  *   node scripts/verify-production.mjs
  *   node scripts/verify-production.mjs --only=memoria
- *   node scripts/verify-production.mjs --only=conocimiento
+ *   node scripts/verify-production.mjs --only=webhook
  *   node scripts/verify-production.mjs --json
  *   node scripts/verify-production.mjs --run-cron   # ejecuta el cron de verdad
  *
@@ -84,8 +84,9 @@ const skip = (detail) => ({ status: "skip", detail });
 
 /**
  * Webhook: vive, identifica al bot, apunta a la URL buena y no arrastra
- * entregas. Sin firma funciona, pero es un aviso (Fase 8): cualquiera puede
- * gastar cuota del modelo.
+ * entregas. Sin firma es fallo, no aviso: el bot está mudo y Telegram anota el
+ * 401 en cada entrega. Un aviso aquí dejaba la guardia semanal en verde con el
+ * bot sin responder, que es justo lo que la Fase 8 tiene que impedir.
  */
 export function interpretWebhook(status, payload) {
   if (status !== 200 || !payload || payload.ok !== true) {
@@ -102,9 +103,12 @@ export function interpretWebhook(status, payload) {
 
   const bot = payload.bot?.username ? `@${payload.bot.username}` : "bot sin identificar";
   const base = `${bot} · ${payload.registration || "sin registro"}`;
-  return payload.secretConfigured
-    ? ok(`${base} · firma activa`)
-    : warn(`${base} · sin firma (configura TELEGRAM_WEBHOOK_SECRET)`);
+  if (payload.secretConfigured !== true) {
+    return fail(
+      `${base} · sin firma: el bot está mudo (falta TELEGRAM_WEBHOOK_SECRET en Vercel)`,
+    );
+  }
+  return ok(`${base} · firma activa`);
 }
 
 /**
