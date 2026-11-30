@@ -3,7 +3,7 @@ name: Guardia de producción
 # El ✅ del ROADMAP vale por la última pasada de `npm run verify:prod`. Esto la
 # repite cada semana y a mano cuando haga falta, sin ningún secreto, para que un
 # ✅ no se quede verde por olvido: si la fase 2 (el chat responde) o la fase 4
-# (dominio con su bloque y fuera de dominio sin contexto) dejan de cumplirse, el
+# (dominio con su bloqueo y fuera de dominio sin contexto) dejan de cumplirse, el
 # workflow se pone rojo.
 #
 # Ejecuta el mismo script que nombra el ROADMAP, no una copia de sus reglas: si
@@ -22,9 +22,9 @@ jobs:
     name: sonda semanal
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
