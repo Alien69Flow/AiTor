@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   interpretCron,
@@ -63,8 +64,11 @@ describe("webhook", () => {
 });
 
 describe("guardia de producción", () => {
+  // Ruta relativa a la raíz del repo a propósito: `import.meta.url` bajo
+  // Vitest/Vite no es una URL `file:` (el entorno la reescribe) y
+  // `readFileSync` sólo acepta `file:`. Vitest corre con la raíz del proyecto.
   const workflow = readFileSync(
-    new URL("../.github/workflows/guardia-produccion.yml", import.meta.url),
+    join(process.cwd(), ".github", "workflows", "guardia-produccion.yml"),
     "utf8",
   );
 
