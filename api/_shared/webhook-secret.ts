@@ -38,14 +38,6 @@ export const WEBHOOK_SECRET_PATTERN = /^[A-Za-z0-9_-]{1,256}$/;
  */
 export const WEBHOOK_SECRET_CONTEXT = "aitor:telegram-webhook:secret:v1";
 
-/** De dónde salió el secreto que se está usando. */
-export type WebhookSecretSource = "env" | "derived";
-
-export interface ResolvedWebhookSecret {
-  secret: string;
-  source: WebhookSecretSource;
-}
-
 /**
  * Secreto derivado del token del bot.
  *
@@ -71,14 +63,10 @@ export function deriveWebhookSecret(botToken: string): string {
  */
 export function resolveWebhookSecret(
   env: Record<string, string | undefined> = process.env,
-): ResolvedWebhookSecret | null {
+): { secret: string; source: "env" | "derived" } | null {
   const explicit = (env.TELEGRAM_WEBHOOK_SECRET ?? "").trim();
-  if (WEBHOOK_SECRET_PATTERN.test(explicit)) {
-    return { secret: explicit, source: "env" };
-  }
+  if (WEBHOOK_SECRET_PATTERN.test(explicit)) return { secret: explicit, source: "env" };
 
   const botToken = (env.TELEGRAM_BOT_TOKEN ?? "").trim();
-  if (!botToken) return null;
-
-  return { secret: deriveWebhookSecret(botToken), source: "derived" };
+  return botToken ? { secret: deriveWebhookSecret(botToken), source: "derived" } : null;
 }
