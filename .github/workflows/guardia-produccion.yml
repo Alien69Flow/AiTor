@@ -2,8 +2,9 @@ name: Guardia de producción
 
 # El ✅ del ROADMAP vale por la última pasada de `npm run verify:prod`. Esto la
 # repite cada semana y a mano cuando haga falta, sin ningún secreto, para que un
-# ✅ no se quede verde por olvido: si la fase 2 (el chat responde) o la fase 4
-# (dominio con su bloque y fuera de dominio sin contexto) dejan de cumplirse, el
+# ✅ no se quede verde por olvido: si la fase 2 (el chat responde), la fase 4
+# (dominio con su bloque y fuera de dominio sin contexto) o el webhook de la
+# fase 8 (con secreto y sin un 401 en la última entrega) dejan de cumplirse, el
 # workflow se pone rojo.
 #
 # Ejecuta el mismo script que nombra el ROADMAP, no una copia de sus reglas: si
@@ -35,3 +36,11 @@ jobs:
 
       - name: Conocimiento curado (fase 4)
         run: node scripts/verify-production.mjs --only=conocimiento
+
+      # Fase 8: el bot deja de estar mudo cuando `TELEGRAM_WEBHOOK_SECRET` está
+      # en Vercel Production. El GET del webhook no llama al modelo, así que
+      # esta comprobación no gasta cuota y puede correr cada semana. El veredicto
+      # lo pone `interpretWebhook`: `secretConfigured` falso o un 401 en
+      # `lastErrorMessage` son fallo, no aviso.
+      - name: Webhook de Telegram (fase 8)
+        run: node scripts/verify-production.mjs --only=webhook
