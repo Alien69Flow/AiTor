@@ -3,6 +3,11 @@ name: CI
 # Instala, compila y prueba. Sin secretos, así que nunca falla por claves que
 # falten. Tipos, build, tests y lint bloquean: un rojo de verdad tiene que verse
 # en la CI, no quedarse dentro de un job que termina en verde.
+#
+# El `name` del job es el contexto de estado que exige la protección de `main`
+# (`typecheck · lint · build`, con puntos medios). Renombrarlo deja la PR en
+# BLOCKED aunque el run salga verde: el check antiguo ya no existe y el exigido
+# no aparece nunca. Si hay que cambiarlo, se cambia también en la protección.
 
 on:
   push:
@@ -17,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: build
+  quality:
+    name: typecheck · lint · build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
