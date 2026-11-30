@@ -269,16 +269,14 @@ describe("webhook de Telegram", () => {
     expect(body).not.toContain(SECRET);
   });
 
-  it("sin token el diagnóstico dice que no hay secreto", async () => {
+  it("sin token el diagnóstico explica que falta el token, no hay secreto", async () => {
     stubNetwork();
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", VERCEL_ENV: "production" });
+    const handler = await load({});
 
-    // El GET exige token para hablar con Telegram; `secretConfigured` es true
-    // justo porque hay token. Sin él, el handler contesta 500 con el motivo.
     const { status, body } = await invoke(handler, null, {}, "GET");
 
-    expect(status).toBe(200);
-    expect(JSON.parse(body).secretConfigured).toBe(true);
+    expect(status).toBe(500);
+    expect(JSON.parse(body).error).toContain("TELEGRAM_BOT_TOKEN");
   });
 
   it("si la URL registrada no es la buena, el diagnóstico la corrige con el secreto derivado", async () => {
