@@ -4,10 +4,11 @@ name: CI
 # falten. Tipos, build, tests y lint bloquean: un rojo de verdad tiene que verse
 # en la CI, no quedarse dentro de un job que termina en verde.
 #
-# El `name` del job es el contexto de estado que exige la protección de `main`
-# (`typecheck · lint · build`, con puntos medios). Renombrarlo deja la PR en
-# BLOCKED aunque el run salga verde: el check antiguo ya no existe y el exigido
-# no aparece nunca. Si hay que cambiarlo, se cambia también en la protección.
+# Dos nombres a propósito. `typecheck · lint · build` es el contexto que pide la
+# protección de `main` según el trabajo de #168; `build` lo sigue pidiendo la
+# regla de rama tal como está configurada hoy. El segundo job no hace trabajo:
+# depende del primero, así que sólo puede estar verde si el primero lo está, y
+# un rojo o un `skipped` deja la PR bloqueada igual.
 
 on:
   push:
@@ -53,3 +54,14 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  # Alias del anterior, no un check aparte: no ejecuta nada propio y hereda el
+  # resultado. Existe porque la protección exige el contexto `build` y un job
+  # sólo puede reportar un nombre.
+  build:
+    name: build
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hereda el resultado de `typecheck · lint · build`
+        run: echo "typecheck · lint · build pasó; este contexto no tiene pasos propios."
