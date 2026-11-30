@@ -19,7 +19,6 @@ describe("deriveWebhookSecret", () => {
     expect(WEBHOOK_SECRET_PATTERN.test(secret)).toBe(true);
     // HMAC-SHA256 en hex: 32 bytes, 64 caracteres. Si cambia el algoritmo o la
     // codificación, esto falla antes de que falle un 401 en producción.
-    expect(secret).toHaveLength(64);
     expect(secret).toMatch(/^[0-9a-f]{64}$/);
   });
 
@@ -32,7 +31,6 @@ describe("deriveWebhookSecret", () => {
   it("no es el token ni lo contiene, y cada token da un secreto distinto", () => {
     const secret = deriveWebhookSecret(TOKEN);
 
-    expect(secret).not.toBe(TOKEN);
     expect(secret).not.toContain(TOKEN);
     expect(deriveWebhookSecret(OTRO_TOKEN)).not.toBe(secret);
   });
