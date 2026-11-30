@@ -1,0 +1,43 @@
+name: Parche temporal del ROADMAP
+
+# Temporal, para esta rama: cambia una celda de ROADMAP.md sin reescribir el fichero
+# entero desde la API. El paso falla si el patrón no coincide exactamente una vez,
+# así que no puede tocar otra fila. Se borra en el commit siguiente.
+
+on:
+  push:
+    branches: [feat/verify-prod-mudo]
+
+permissions:
+  contents: write
+
+jobs:
+  parche:
+    name: fila 8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # `sed` quita la indentación del bloque antes de que Python lo lea: el
+      # heredoc hereda los espacios del `run: |`, y Python no admite una primera
+      # línea indentada. El programa va sin bloques anidados a propósito.
+      - name: Sustituir la celda exactamente una vez
+        run: |
+          sed 's/^ *//' <<'PY' | python3 -
+          from pathlib import Path
+          p = Path("ROADMAP.md")
+          t = p.read_text(encoding="utf-8")
+          viejo = "| 8 | 🟡 | `sin firma`: falta `TELEGRAM_WEBHOOK_SECRET` |"
+          nuevo = "| 8 | 🟡 | `sin firma`: falta `TELEGRAM_WEBHOOK_SECRET`; la sonda lo cuenta como **fallo** (`verify:prod` sale con 1), no como aviso |"
+          veces = t.count(viejo)
+          assert veces == 1, f"el patrón coincide {veces} veces, se esperaba 1"
+          p.write_text(t.replace(viejo, nuevo), encoding="utf-8")
+          PY
+
+      - name: Commit y push
+        run: |
+          git config user.name "Aitor CI"
+          git config user.email "ci@alienflow.space"
+          git add ROADMAP.md
+          git commit -m "docs(roadmap): la fila 8 dice que «sin firma» es fallo de verify:prod"
+          git push origin HEAD:feat/verify-prod-mudo
