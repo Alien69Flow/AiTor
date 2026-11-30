@@ -1,0 +1,200 @@
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta crea el aviso[2m > [22mguarda la alerta bajo el token del hilo y contesta con el umbral
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m174:20[22m[39m
+    [90m172|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
+    [90m173|[39m
+    [90m174|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m175|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
+    [90m176|[39m     [34mexpect[39m(sent[33m.[39mchat_id)[33m.[39m[34mtoBe[39m([33mCHAT[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta crea el aviso[2m > [22mentiende las otras formas del comando y el < de bajada
+[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m209:20[22m[39m
+    [90m207|[39m
+    [90m208|[39m     [35mconst[39m stored [33m=[39m [34mstoredAlerts[39m(redis)[33m;[39m
+    [90m209|[39m     [34mexpect[39m(stored)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m210|[39m     expect(stored[0]).toMatchObject({ symbol: "ETH", direction: "below…
+    [90m211|[39m     expect(stored[1]).toMatchObject({ symbol: "SOL", direction: "below…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22msin comparador contesta el formato y no guarda nada
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m223:20[22m[39m
+    [90m221|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC 95000"[39m)[33m;[39m
+    [90m222|[39m
+    [90m223|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m224|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
+    [90m225|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Formato:"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22mun símbolo sin precio no crea una alerta que nunca dispararía
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'text')[39m
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m239:38[22m[39m
+    [90m237|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta DOGE > 1"[39m)[33m;[39m
+    [90m238|[39m
+    [90m239|[39m     [34mexpect[39m([34msentMessages[39m(fetchMock)[[34m0[39m][33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Formato:"[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m240|[39m     [34mexpect[39m(redis[33m.[39mhash[33m.[39msize)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m241|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta rechaza lo que no entiende[2m > [22mun precio que no es un número positivo tampoco
+[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m252:18[22m[39m
+    [90m250|[39m
+    [90m251|[39m     [35mconst[39m sent [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
+    [90m252|[39m     [34mexpect[39m(sent)[33m.[39m[34mtoHaveLength[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                  [31m^[39m
+    [90m253|[39m     expect(sent.every((message) => message.text.includes("Formato:")))…
+    [90m254|[39m     [34mexpect[39m(redis[33m.[39mhash[33m.[39msize)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta respeta el tope[2m > [22mcon 9 avisos, el décimo entra y se guarda
+[31m[1mAssertionError[22m: expected [ { chatId: 4242, …(4) }, …(8) ] to have a length of 10 but got 9[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 9[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m267:33[22m[39m
+    [90m265|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 200000"[39m)[33m;[39m
+    [90m266|[39m
+    [90m267|[39m     [34mexpect[39m([34mstoredAlerts[39m(redis))[33m.[39m[34mtoHaveLength[39m([34m10[39m)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m268|[39m   })[33m;[39m
+    [90m269|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta respeta el tope[2m > [22mcon 10 avisos no crea el undécimo y lo dice
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m279:20[22m[39m
+    [90m277|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 200000"[39m)[33m;[39m
+    [90m278|[39m
+    [90m279|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m280|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
+    [90m281|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"Ya tienes 10 avisos"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta sin almacén[2m > [22msin Redis lo dice en vez de fingir que la creó
+[31m[1mAssertionError[22m: expected 401 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 401[39m
+
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m296:20[22m[39m
+    [90m294|[39m     [35mconst[39m { status } [33m=[39m [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
+    [90m295|[39m
+    [90m296|[39m     [34mexpect[39m(status)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m297|[39m     [35mconst[39m [sent] [33m=[39m [34msentMessages[39m(fetchMock)[33m;[39m
+    [90m298|[39m     [34mexpect[39m(sent[33m.[39mtext)[33m.[39m[34mtoContain[39m([32m"falta Redis"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/api/telegram-alerts.test.ts[2m > [22m/alerta sin almacén[2m > [22msi Redis falla al escribir, tampoco afirma que la creó
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'text')[39m
+[36m [2m❯[22m tests/api/telegram-alerts.test.ts:[2m310:38[22m[39m
+    [90m308|[39m     [35mawait[39m [34minvoke[39m(handler[33m,[39m [32m"/alerta BTC > 95000"[39m)[33m;[39m
+    [90m309|[39m
+    [90m310|[39m     expect(sentMessages(fetchMock)[0].text).toContain("No puedo guarda…
+    [90m   |[39m                                      [31m^[39m
+    [90m311|[39m   })[33m;[39m
+    [90m312|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m133 passed[39m[22m[90m (136)[39m
+[2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m1279 passed[39m[22m[90m (1296)[39m
+[2m   Start at [22m 19:14:37
+[2m   Duration [22m 36.80s[2m (transform 3.40s, setup 1.46s, import 8.70s, tests 6.75s, environment 74.41s)[22m
+
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de la DAO lleva el bloque de contexto,line=91,column=35::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:91:35%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-knowledge.test.ts,title=api/telegram-knowledge.test.ts > conocimiento en el turno > una pregunta de mercados no lleva contexto inventado,line=101,column=26::TypeError: Cannot read properties of undefined (reading 'context')%0A ❯ api/telegram-knowledge.test.ts:101:26%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > llama al chat con la JWT%2C no con la clave publicable,line=202,column=50::AssertionError: expected undefined to be 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlI…' // Object.is equality%0A%0A- Expected:%0A"Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiYW5vbiJ9.firma-de-prueba-suficientemente-larga"%0A%0A+ Received:%0Aundefined%0A%0A ❯ api/telegram-thread.test.ts:202:50%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > manda un hilo opaco de 128 bits%2C sin el chat_id,line=213,column=19::TypeError: Cannot read properties of undefined (reading 'surface')%0A ❯ api/telegram-thread.test.ts:213:19%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > lee el hilo de Redis bajo el token opaco%2C no de PostgREST,line=223,column=33::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:223:33%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > guarda el turno en Redis y lo devuelve como memoria en el siguiente,line=232,column=19::TypeError: .toMatch() expects to receive a string, but got undefined%0A ❯ api/telegram-thread.test.ts:232:19%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > sin Redis la memoria está apagada y el chat sigue,line=265,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:265:56%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/api/telegram-thread.test.ts,title=api/telegram-thread.test.ts > hilo de Telegram > si Redis falla%2C el chat sigue funcionando sin historial,line=273,column=56::TypeError: Cannot read properties of undefined (reading 'length')%0A ❯ api/telegram-thread.test.ts:273:56%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta crea el aviso > guarda la alerta bajo el token del hilo y contesta con el umbral,line=174,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:174:20%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta crea el aviso > entiende las otras formas del comando y el < de bajada,line=209,column=20::AssertionError: expected [] to have a length of 2 but got +0%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 0%0A%0A ❯ tests/api/telegram-alerts.test.ts:209:20%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > sin comparador contesta el formato y no guarda nada,line=223,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:223:20%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > un símbolo sin precio no crea una alerta que nunca dispararía,line=239,column=38::TypeError: Cannot read properties of undefined (reading 'text')%0A ❯ tests/api/telegram-alerts.test.ts:239:38%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta rechaza lo que no entiende > un precio que no es un número positivo tampoco,line=252,column=18::AssertionError: expected [] to have a length of 2 but got +0%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 0%0A%0A ❯ tests/api/telegram-alerts.test.ts:252:18%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta respeta el tope > con 9 avisos%2C el décimo entra y se guarda,line=267,column=33::AssertionError: expected [ { chatId: 4242, …(4) }, …(8) ] to have a length of 10 but got 9%0A%0A- Expected%0A+ Received%0A%0A- 10%0A+ 9%0A%0A ❯ tests/api/telegram-alerts.test.ts:267:33%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta respeta el tope > con 10 avisos no crea el undécimo y lo dice,line=279,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:279:20%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta sin almacén > sin Redis lo dice en vez de fingir que la creó,line=296,column=20::AssertionError: expected 401 to be 200 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 200%0A+ 401%0A%0A ❯ tests/api/telegram-alerts.test.ts:296:20%0A%0A
+
+::error file=/home/runner/work/AiTor/AiTor/tests/api/telegram-alerts.test.ts,title=tests/api/telegram-alerts.test.ts > /alerta sin almacén > si Redis falla al escribir%2C tampoco afirma que la creó,line=310,column=38::TypeError: Cannot read properties of undefined (reading 'text')%0A ❯ tests/api/telegram-alerts.test.ts:310:38%0A%0A
