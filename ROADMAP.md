@@ -204,8 +204,12 @@ mismo día.
 - Verificación en tiempo constante cuando el secreto existe
 - **Pendiente:** `TELEGRAM_WEBHOOK_SECRET` en Vercel y re-registrar con `node scripts/telegram-webhook.mjs --set`
 
-**Comprobación:** `npm run verify:prod -- --only=webhook`. Hoy da aviso («sin
-firma»); verde cuando diga `firma activa` y el bot siga respondiendo.
+**Comprobación:** `npm run verify:prod -- --only=webhook`. Un webhook sin firma
+**no es un aviso**: con `secretConfigured: false` la comprobación es un fallo y
+todo `verify:prod` sale con código 1 —el detalle dice `sin firma: el bot está
+mudo` y nombra `TELEGRAM_WEBHOOK_SECRET`—, igual que un `lastError` con 401, que
+sale con el texto que dio Telegram. Verde cuando diga `firma activa` y el bot
+siga respondiendo.
 
 ---
 
