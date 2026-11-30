@@ -1,0 +1,59 @@
+name: wip cablear (temporal)
+
+# Temporal, para una sola cosa: aplicar el parche de `wip/cablear.mjs` sobre
+# `api/telegram-webhook.ts` en el árbol del checkout, correr el mismo gate que
+# `ci.yml` y, sólo si pasa entero, commitear. Se borra en el commit siguiente.
+#
+# No publica nada, no toca `main` y no escribe secretos: su único efecto es un
+# commit en esta rama, que es justo lo que quedaría si el cambio se hubiera
+# hecho a mano.
+
+on:
+  push:
+    paths:
+      - 'wip/**'
+
+permissions:
+  contents: write
+
+jobs:
+  cablear:
+    name: cablear · typecheck · build · test · lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Aplicar el parche
+        run: node wip/cablear.mjs
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Commit si el gate pasó y hay cambios
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "sin cambios que commitear"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat(api): el handler verifica y registra con el secreto derivado del token"
+          git push
