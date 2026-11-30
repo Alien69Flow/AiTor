@@ -4,9 +4,8 @@ name: wip cablear (temporal)
 # `api/telegram-webhook.ts` en el árbol del checkout, correr el mismo gate que
 # `ci.yml` y, sólo si pasa entero, commitear. Se borra en el commit siguiente.
 #
-# No publica nada, no toca `main` y no escribe secretos: su único efecto es un
-# commit en esta rama, que es justo lo que quedaría si el cambio se hubiera
-# hecho a mano.
+# Si el gate falla, deja el final del log de pruebas en `.wip-tests.log` para
+# poder leerlo desde la API (la sesión que lo prepara no tiene shell).
 
 on:
   push:
@@ -41,7 +40,10 @@ jobs:
         run: npm run build
 
       - name: Unit tests
-        run: npm test
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee .wip-tests.log
 
       - name: Lint
         run: npm run lint
@@ -54,6 +56,19 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm --cached -q .wip-tests.log || true
+          rm -f .wip-tests.log
           git add -A
           git commit -m "feat(api): el handler verifica y registra con el secreto derivado del token"
+          git push
+
+      - name: Si falló, dejar el log en la rama
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -n 200 .wip-tests.log > .wip-fallo.log 2>/dev/null || echo "sin log de pruebas" > .wip-fallo.log
+          rm -f .wip-tests.log
+          git add -f .wip-fallo.log
+          git commit -m "chore(wip): log del fallo del gate (se borra)"
           git push
