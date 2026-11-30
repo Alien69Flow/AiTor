@@ -83,28 +83,71 @@ const fail = (detail) => ({ status: "fail", detail });
 const skip = (detail) => ({ status: "skip", detail });
 
 /**
+ * Mensaje de Telegram recortado y en una sola línea.
+ *
+ * `last_error_message` lo escribe Telegram y puede traer la URL del webhook o
+ * saltos de línea; la tabla y el log de CI no son sitio para un párrafo, y este
+ * script promete no volcar nada largo.
+ */
+function recorte(value, max = 120) {
+  const text = String(value).replace(/\s+/g, " ").trim();
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/**
  * Webhook: vive, identifica al bot, apunta a la URL buena y no arrastra
- * entregas. Sin firma funciona, pero es un aviso (Fase 8): cualquiera puede
- * gastar cuota del modelo.
+ * entregas.
+ *
+ * Un bot mudo tiene que salir por código de salida, no quedarse en un log que
+ * nadie mira. Por eso son **fallo**, y no aviso:
+ *
+ *  - `secretConfigured: false`: al despliegue le falta TELEGRAM_WEBHOOK_SECRET,
+ *    así que el endpoint acepta entregas sin firmar (cuota de IA y de Manus al
+ *    alcance de cualquiera) y, en cuanto el secreto se registre en Telegram,
+ *    cada entrega vuelve 401;
+ *  - un `lastErrorMessage` con 401: Telegram está recibiendo un rechazo en cada
+ *    entrega —secreto distinto o ausente— y el chat se queda sin respuestas sin
+ *    que nadie se entere.
+ *
+ * Sin `getWebhookInfo` (el campo `webhook` llega a null) no se inventa un
+ * verde: queda sin verificar.
  */
 export function interpretWebhook(status, payload) {
   if (status !== 200 || !payload || payload.ok !== true) {
     return fail(`HTTP ${status}${payload?.error ? `: ${payload.error}` : ""}`);
   }
-  const webhook = payload.webhook || {};
+
+  const webhook = payload.webhook ?? null;
+  if (!webhook) {
+    return skip("Telegram no devolvió getWebhookInfo: no se puede comprobar si las entregas llegan");
+  }
+
   const problemas = [];
   if (webhook.matchesExpected === false) problemas.push("URL registrada distinta");
   if (typeof webhook.pendingUpdates === "number" && webhook.pendingUpdates > 0) {
     problemas.push(`${webhook.pendingUpdates} entregas pendientes`);
   }
-  if (webhook.lastErrorMessage) problemas.push("último envío con error");
+
+  const ultimoError = webhook.lastErrorMessage || payload.lastErrorMessage || "";
+  if (ultimoError) {
+    problemas.push(
+      /\b401\b/.test(ultimoError)
+        ? `último envío con 401: Telegram rechaza las entregas (secreto distinto o ausente) · ${recorte(ultimoError)}`
+        : `último envío con error · ${recorte(ultimoError)}`,
+    );
+  }
+
+  if (payload.secretConfigured !== true) {
+    problemas.push(
+      "sin firma: falta TELEGRAM_WEBHOOK_SECRET (cualquiera puede gastar cuota; re-registra con node scripts/telegram-webhook.mjs --set)",
+    );
+  }
+
   if (problemas.length > 0) return fail(problemas.join(" · "));
 
   const bot = payload.bot?.username ? `@${payload.bot.username}` : "bot sin identificar";
   const base = `${bot} · ${payload.registration || "sin registro"}`;
-  return payload.secretConfigured
-    ? ok(`${base} · firma activa`)
-    : warn(`${base} · sin firma (configura TELEGRAM_WEBHOOK_SECRET)`);
+  return ok(`${base} · firma activa`);
 }
 
 /**
