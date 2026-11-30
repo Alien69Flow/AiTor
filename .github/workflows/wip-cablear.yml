@@ -1,10 +1,10 @@
 name: wip cablear (temporal)
 
-# Temporal, para una sola cosa: aplicar el parche de `wip/cablear.mjs` sobre
-# `api/telegram-webhook.ts` en el árbol del checkout, correr el mismo gate que
-# `ci.yml` y, sólo si pasa entero, commitear. Se borra en el commit siguiente.
+# Temporal, para una sola cosa: aplicar los parches de `wip/cablear*.mjs` sobre
+# el árbol del checkout, correr el mismo gate que `ci.yml` y, sólo si pasa
+# entero, commitear. Se borra en el commit siguiente.
 #
-# Si el gate falla, deja el final del log de pruebas en `.wip-tests.log` para
+# Si el gate falla, deja el final del log de pruebas en `.wip-fallo.log` para
 # poder leerlo desde la API (la sesión que lo prepara no tiene shell).
 
 on:
@@ -30,8 +30,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Aplicar el parche
-        run: node wip/cablear.mjs
+      - name: Aplicar los parches
+        run: |
+          for script in wip/cablear*.mjs; do
+            echo "→ $script"
+            node "$script"
+          done
 
       - name: Typecheck
         run: npm run typecheck
@@ -50,14 +54,13 @@ jobs:
 
       - name: Commit si el gate pasó y hay cambios
         run: |
+          rm -f .wip-tests.log .wip-fallo.log
           if [ -z "$(git status --porcelain)" ]; then
             echo "sin cambios que commitear"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm --cached -q .wip-tests.log || true
-          rm -f .wip-tests.log
           git add -A
           git commit -m "feat(api): el handler verifica y registra con el secreto derivado del token"
           git push
