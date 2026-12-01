@@ -1,16 +1,12 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CHUNK_LINES, chunkDocument, createKnowledgeBase, tokenize } from "./knowledge";
+import { readRepositoryFile } from "./project-docs";
 import type { ProjectDocument } from "./types";
 
 const synthetic = (lines: number): ProjectDocument => ({
   path: "docs/fixture.md",
   text: Array.from({ length: lines }, (_, index) => `linea ${index + 1} del documento`).join("\n"),
 });
-
-const readRepositoryFile = (path: string): string =>
-  readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
 
 describe("knowledge base", () => {
   it("trocea por líneas y la cita apunta al rango exacto", () => {

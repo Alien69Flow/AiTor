@@ -1,9 +1,8 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createProjectSkillRegistry, createProjectSubAgents } from "./index";
 import { createKnowledgeBase } from "./knowledge";
 import { runAgentWorkflow } from "./orchestrator";
+import { readRepositoryFile } from "./project-docs";
 import { createSkillRegistry } from "./registry";
 import { PROJECT_KNOWLEDGE_SKILL_ID } from "./skills/project-knowledge";
 import { createSubAgentRegistry, RESEARCH_SUBAGENT, researchSubAgent } from "./subagents";
@@ -17,9 +16,6 @@ const flatten = (text: string): string =>
     .join(" ");
 
 const emptyKnowledge: KnowledgeBase = { documents: [], retrieve: () => [] };
-
-const repositoryText = (path: string): string =>
-  readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
 
 describe("agent workflow", () => {
   it("despacha la skill registrada desde el orquestador", async () => {
@@ -98,7 +94,7 @@ describe("agent workflow", () => {
       question: "¿Qué comprueba el workflow de pgTAP?",
       registry: createProjectSkillRegistry(),
       subagents: createProjectSubAgents(),
-      knowledge: createKnowledgeBase([{ path, text: repositoryText(path) }]),
+      knowledge: createKnowledgeBase([{ path, text: readRepositoryFile(path) }]),
     });
 
     expect(result.skillId).toBe(PROJECT_KNOWLEDGE_SKILL_ID);
@@ -109,7 +105,7 @@ describe("agent workflow", () => {
     const markers = [...result.answer.matchAll(/\[fuente: ([^:]+):(\d+)-(\d+)\]/g)];
     expect(markers.length).toBe(result.citations.length);
 
-    const lines = repositoryText(result.citations[0].source).split("\n");
+    const lines = readRepositoryFile(result.citations[0].source).split("\n");
     for (const citation of result.citations) {
       const realExcerpt = lines.slice(citation.startLine - 1, citation.endLine).join("\n").trim();
       // La cita no es texto libre: son esas líneas exactas del fichero.
