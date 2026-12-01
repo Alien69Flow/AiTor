@@ -252,6 +252,11 @@ jobs:
           fi
 
           echo "$suites suites declaran $declaradas aserciones; pg_prove ejecutó $ejecutadas."
+          # La misma frase va además como anotación del check run. El log del job
+          # no se puede leer entero por API (la descarga se trunca mucho antes del
+          # final), y las anotaciones sí: así el total queda citable sin bajar
+          # nada. No decide nada: el veredicto sigue siendo el `if` de abajo.
+          echo "::notice title=pgTAP totals::${suites} suites declaran ${declaradas} aserciones; pg_prove ejecutó ${ejecutadas}."
           if [ "$declaradas" -ne "$ejecutadas" ]; then
             echo "::error::$declaradas aserciones declaradas frente a $ejecutadas ejecutadas: alguna suite no llegó a correr entera."
             exit 1
