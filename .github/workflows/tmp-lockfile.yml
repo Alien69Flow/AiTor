@@ -1,0 +1,56 @@
+name: tmp lockfile
+
+# Temporal: regenera package-lock.json con cross-spawn parcheado.
+# Se borra en el commit siguiente; no debe quedar en la rama.
+
+on:
+  push:
+    branches: [feat/csp-colector-origen]
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Cadena de dependencias antes del cambio
+        run: |
+          npm ci --no-audit --no-fund
+          echo '--- npm ls cross-spawn ---'
+          npm ls cross-spawn --all || true
+          echo '--- versiones en el lockfile ---'
+          node -e 'const l=require("./package-lock.json");for(const [k,v] of Object.entries(l.packages||{})){if(k.endsWith("node_modules/cross-spawn"))console.log(k,v.version)}'
+
+      - name: Pin cross-spawn y regenerar el lockfile
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "package.json";
+            let s = fs.readFileSync(p, "utf8");
+            if (!s.includes("\"cross-spawn@^7\"")) {
+              s = s.replace(/"overrides":\s*\{/, (m) => m + "\n    \"cross-spawn@^7\": \"7.1.0\",\n    \"cross-spawn@^6\": \"6.0.7\",");
+              fs.writeFileSync(p, s);
+            }
+          '
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo '--- despues ---'
+          npm ls cross-spawn --all || true
+          git diff --stat
+
+      - name: Commit y push a la rama
+        run: |
+          git config user.name 'lockfile bot'
+          git config user.email '111972684+Alien69Flow@users.noreply.github.com'
+          git add package.json package-lock.json
+          git commit -m 'chore(deps): cross-spawn 7.1.0 y 6.0.7 por GHSA-ghv9-86vm-4v8m' -m 'El aviso critico de cross-spawn (CVE-2026-137199) se publico hoy y tumba el job audit (critical only): cross-spawn <7.1.0 en la rama 7 y <6.0.7 en la 6. Se fija por override, como el resto de transitivas del fichero, y el lockfile se regenera con npm install --package-lock-only. Commit generado por un workflow temporal que se borra a continuacion; el push lo hace GITHUB_TOKEN, asi que no dispara CI: el run que vale es el del commit siguiente.'
+          git push origin HEAD:feat/csp-colector-origen
