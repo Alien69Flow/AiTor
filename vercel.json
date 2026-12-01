@@ -48,7 +48,7 @@
         },
         {
           "key": "Reporting-Endpoints",
-          "value": "csp=\"/api/csp-report\""
+          "value": "csp=\"https://aitor.alienflow.space/api/csp-report\""
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
