@@ -58,7 +58,7 @@ por wagmi).
 
 | Origen y uso | Directiva | #193 | #194 | #198 |
 |---|---|---|---|---|
-| `www.youtube.com` (iframe API + reproductor) | `script-src` | ✅ | ✅ | ✅ |
+| `www.youtube.com` (iframe API + reproductor) | `script-src` | ✅ | ❌ | ✅ |
 | `www.youtube.com` (iframe) | `frame-src` | ✅ | ❌ | ✅ |
 | `eyes.nasa.gov`, `sentry.artificialisabel.com`, `valhovey.github.io` (iframes del sistema solar) | `frame-src` | ✅ | ❌ | ✅ |
 | `acceptable.a-ads.com` (banner) | `frame-src` | ✅ | ❌ | ✅ |
