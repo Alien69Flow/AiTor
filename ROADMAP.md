@@ -7,6 +7,13 @@ Cada fase dice qué comando la comprueba y qué tiene que salir. El estado de
 producción lo imprime la sonda, no una memoria de la última vez que alguien
 miró.
 
+## Orden de fusión de las PRs abiertas
+
+[`docs/olas-de-fusion.md`](docs/olas-de-fusion.md) lleva el orden de fusión por
+olas con la dependencia de cada bloque —datos, CI/tipos, webhook, CSP, UI—, los
+conflictos de fichero y cómo se valida cada ola. El detalle vive ahí: este
+fichero dice qué falta, aquel en qué orden entra.
+
 ## Qué significa cada estado
 
 | Estado | Significa |
