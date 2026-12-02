@@ -58,13 +58,12 @@ comprobación con **Hecho** en `sí` / `parcial` / `no` / `sin verificar`.
 
 - **memoria** — ida y vuelta real de las tres capas (título, resumen y
   evidencia) en el hash de Redis del token, con un hilo de usar y tirar; la
-  sonda se borra siempre.
-Sin las variables de Upstash queda en ⏭, no en verde.
+  sonda se borra siempre. Sin las variables de Upstash queda en ⏭, no en verde.
 - **cron** — sin `Authorization` tiene que dar 401. Con `--run-cron` y
   `CRON_SECRET` se ejecuta de verdad; `sin-redis` cuenta como fallo, porque sin
   almacén no puede disparar nada.
 - **conocimiento** — `GET /api/telegram-webhook?probe=1` lanza
-`retrieveKnowledge` con dos preguntas de dominio (DAO y física) y una de
+  `retrieveKnowledge` con dos preguntas de dominio (DAO y física) y una de
   control, de fuera de dominio, y dice qué bloque salió con cada una. Sin ese
   campo en la respuesta, o sin la pregunta de control, queda sin verificar.
 - **health** — `/api/health?compact=1` responde con veredicto y upstreams; avisa
@@ -189,7 +188,8 @@ orden: [`docs/fase5-cron-punta-a-punta.md`](docs/fase5-cron-punta-a-punta.md).
 - **Pendiente:** aplicar `20261120193000_telegram_update_reservations.sql` y
   poner `SUPABASE_SERVICE_ROLE_KEY` en Vercel
 
-**Comprobación:** `npx vitest run tests/api/telegram-retry.test.ts api/update-dedupe-supabase.test.ts`. La prueba de punta a punta es dos entregas
+**Comprobación:** `npx vitest run tests/api/telegram-retry.test.ts
+api/update-dedupe-supabase.test.ts`. La prueba de punta a punta es dos entregas
 con el mismo `update_id`: una respuesta y una reserva — con Redis y, en
 `update-dedupe-supabase.test.ts`, con el respaldo de Postgres. El log del
 webhook dice `update N ya procesado: se ignora el reintento`.
