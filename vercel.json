@@ -26,6 +26,12 @@
     },
     "api/telegram-webhook.ts": {
       "maxDuration": 30
+    },
+    "api/gdelt.ts": {
+      "maxDuration": 25
+    },
+    "api/health.ts": {
+      "maxDuration": 15
     }
   },
   "headers": [
@@ -38,11 +44,11 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self' 'unsafe-inline' data: blob: https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://unpkg.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://api.gdeltproject.org https://*.vercel-insights.com https://va.vercel-scripts.com https://fonts.googleapis.com https://fonts.gstatic.com https://fonts.cdnfonts.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com; report-uri /api/csp-report; report-to csp"
+          "value": "default-src 'self' 'unsafe-inline' data: blob: https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://unpkg.com https://*.walletconnect.com wss://*.walletconnect.com https://*.walletconnect.org wss://*.walletconnect.org https://api.gdeltproject.org https://*.vercel-insights.com https://va.vercel-scripts.com https://fonts.googleapis.com https://fonts.gstatic.com https://fonts.cdnfonts.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://telegram.org https://unpkg.com https://va.vercel-scripts.com https://www.youtube.com; frame-src 'self' https://www.youtube.com https://eyes.nasa.gov https://sentry.artificialisabel.com https://valhovey.github.io https://acceptable.a-ads.com https://verify.walletconnect.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.coingecko.com https://api.gdeltproject.org https://api.web3modal.com https://api.web3modal.org wss://www.walletlink.org https://cca-lite.coinbase.com; font-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://fonts.cdnfonts.com https://fonts.reown.com; report-uri /api/csp-report; report-to csp"
         },
         {
           "key": "Reporting-Endpoints",
-          "value": "csp=\"https://aitor.alienflow.space/api/csp-report\""
+          "value": "csp=\"/api/csp-report\""
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
