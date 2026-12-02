@@ -6,6 +6,7 @@ falta y **cómo se comprueba**. Si los dos ficheros discrepan, manda este.
 Cada fase dice qué comando la comprueba y qué tiene que salir. El estado de
 producción lo imprime la sonda, no una memoria de la última vez que alguien
 miró.
+
 ## Orden de fusión de las PRs abiertas
 
 [`docs/olas-de-fusion.md`](docs/olas-de-fusion.md) lleva el orden de fusión por
@@ -16,6 +17,7 @@ fichero dice qué falta, aquel en qué orden entra.
 La comparación de las tres políticas CSP —#193, #194 y #198— origen por origen,
 qué absorbe cada una y por qué la política viva es la de #198 está en
 [`docs/csp-tres-politicas.md`](docs/csp-tres-politicas.md).
+
 ## Qué significa cada estado
 
 | Estado | Significa |
@@ -45,8 +47,7 @@ npm run verify:prod -- --json            # para máquinas
 | `2` | Nada falló, pero algo quedó **sin verificar** (por ejemplo, falta una clave local). |
 
 Cada lunes, el workflow `Guardia de producción`
-([`guardia-produccion.yml`](.github/workflows/guardia-produccion.
-yml)) repite
+([`guardia-produccion.yml`](.github/workflows/guardia-produccion.yml)) repite
 `--only=health` y `--only=conocimiento` contra producción, sin ningún secreto. Si
 la fase 2 o la 4 dejan de cumplirse, se pone rojo: un ✅ caduca solo, sin que
 nadie tenga que acordarse de mirarlo.
@@ -67,7 +68,7 @@ Sin las variables de Upstash queda en ⏭, no en verde.
   control, de fuera de dominio, y dice qué bloque salió con cada una. Sin ese
   campo en la respuesta, o sin la pregunta de control, queda sin verificar.
 - **health** — `/api/health?compact=1` responde con veredicto y upstreams; avisa
-si falta Redis o si Telegram/chat están caídos.
+  si falta Redis o si Telegram/chat están caídos.
 - **webhook** — vive, identifica al bot, apunta a la URL buena, sin entregas
   pendientes, y dice si la firma está activa.
 
@@ -78,11 +79,9 @@ si falta Redis o si Telegram/chat están caídos.
 | 1 · Decir la verdad al fallar | `npm run verify:prod -- --only=webhook` | El webhook responde y la conclusión del chat nombra el extremo que falla, no una frase amable. |
 | 2 · La credencial correcta | `npm run verify:prod -- --only=health` | El detalle no dice `chat DOWN`: la función `chat` contesta con la JWT. |
 | 3 · Memoria del hilo | `npm run verify:prod -- --only=memoria` | Título, resumen y evidencia de ida y vuelta y borrada (no ⏭: hacen falta las variables de Upstash). |
-| 4 · Conocimiento curado | `npm run verify:prod -- --only=conocimiento` + `npx vitest run
-api/telegram-knowledge.test.ts` | Las preguntas de dominio recuperan su bloque **y** la de control, de fuera de dominio, no recupera ninguno. |
+| 4 · Conocimiento curado | `npm run verify:prod -- --only=conocimiento` + `npx vitest run api/telegram-knowledge.test.ts` | Las preguntas de dominio recuperan su bloque **y** la de control, de fuera de dominio, no recupera ninguno. |
 | 5 · Alertas de precio | `npm run verify:prod -- --only=cron --run-cron` | Sin `sin-redis` y sin `failures`; un `/alerta` creado desde el bot llega cuando se cruza. |
-| 6 · Deduplicar entregas | `npx vitest run
-tests/api/telegram-retry.test.ts api/update-dedupe-supabase.test.ts` | Dos entregas con el mismo `update_id` dan una respuesta y una reserva, con Redis y sin él. |
+| 6 · Deduplicar entregas | `npx vitest run tests/api/telegram-retry.test.ts api/update-dedupe-supabase.test.ts` | Dos entregas con el mismo `update_id` dan una respuesta y una reserva, con Redis y sin él. |
 | 7 · La CI no miente | `npm test && npm run lint && npm run typecheck` | Los tres verdes, y el check `build` del head mergeado en verde. |
 | 8 · Webhook firmado | `npm run verify:prod -- --only=webhook` | El detalle dice `firma activa`. |
 | 9–14 · Producto | Ver el criterio de cada fase | No hay sonda automática todavía: el criterio es un observable manual. |
@@ -110,9 +109,11 @@ tests/api/telegram-retry.test.ts api/update-dedupe-supabase.test.ts` | Dos entre
 Antes cualquier fallo se contestaba con una frase amable («mi núcleo está
 recalibrando frecuencias»), así que una clave inválida podía durar días sin que
 nadie lo supiera.
+
 - Clasificar el fallo (credencial, cuota, red, proveedor, tiempo agotado) y decir cuál es — #102, #108
 - Sonda `GET /api/telegram-webhook?probe=1`: comprobación gratuita siempre y, con `x-api-key`, una llamada real al modelo — #102, #105
 - El webhook ya no contesta 200 mudo: un fallo deja rastro en los logs de Vercel
+
 **Comprobación:** `npm run verify:prod -- --only=webhook` (el detalle incluye la
 conclusión de la sonda) y `npx vitest run api/_shared/chat-failure.test.ts`.
 
@@ -127,16 +128,15 @@ aparece `OK`; si aparece `DOWN`, el detalle de la sonda no basta y hay que mirar
 
 ## Fase 3 — Memoria del hilo
 
-El bot recuerda la conversación anterior.
-El webhook no llama a ninguna función
+El bot recuerda la conversación anterior. El webhook no llama a ninguna función
 de Supabase para esto: guarda el hilo en Redis, en un hash por token con tres
 capas —título, resumen y evidencia— bajo el mismo token opaco `tg_…`. No hace
 falta aplicar migraciones ni dar service key al webhook.
 
-- Almacén
-`api/_shared/thread-memory.ts` (tres capas, ventana de 8 mensajes de evidencia, caducidad de 6 h y TTL de 30 días)
+- Almacén `api/_shared/thread-memory.ts` (tres capas, ventana de 8 mensajes de evidencia, caducidad de 6 h y TTL de 30 días)
 - La migración `20261118190000_chat_memory.sql` sigue en el repositorio para la ruta de la función `chat`, que no es la del bot
 - **Pendiente:** poner `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` en Vercel
+
 **Comprobación:** `npm run verify:prod -- --only=memoria`. Sin las variables de
 Upstash da ⏭: el bot funciona pero no recuerda.
 
@@ -160,6 +160,7 @@ contexto`. Si la sonda vuelve a dar ⏭ o ❌, esta fase vuelve a 🟡 el mismo 
 `/alerta BTC > 95000` existe en el bot y el cron está declarado en `vercel.json`
 (`/api/cron/price-alerts`, `17 9 * * *`). Sin Redis no guarda avisos; sin
 `CRON_SECRET` responde 401 y no ejecuta.
+
 - Comando `/alerta` con formato claro, tope de avisos por chat y símbolos acotados — #105, #113, #118
 - Endpoint de cron protegido por secreto
 - **Pendiente:** Redis en Vercel (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) y `CRON_SECRET`
@@ -171,13 +172,14 @@ cruzarlo y recibir el mensaje.
 
 Paso a paso, con los nombres exactos de las variables y lo que devuelve cada
 orden: [`docs/fase5-cron-punta-a-punta.md`](docs/fase5-cron-punta-a-punta.md).
+
 ## Fase 6 — Deduplicar entregas de Telegram
 
 - `update_id` reservado en Redis (`SET … NX EX 600`) **antes** de procesar — #109
 - Clave con prefijo de entorno: una preview no gasta updates reales
 - **Sin Redis**, la reserva va a Postgres: `telegram_update_reservations`, con
   `update_id` como clave y `expires_at` como caducidad, y la RPC
-`reserve_telegram_update()`, que inserta o reclama una reserva caducada en el
+  `reserve_telegram_update()`, que inserta o reclama una reserva caducada en el
   mismo `INSERT … ON CONFLICT`, así que dos reintentos no ganan los dos. Es lo
   que actúa en producción, donde no hay Upstash
 - Ese respaldo necesita `SUPABASE_SERVICE_ROLE_KEY`: con la anon pública
@@ -187,17 +189,18 @@ orden: [`docs/fase5-cron-punta-a-punta.md`](docs/fase5-cron-punta-a-punta.md).
 - **Pendiente:** aplicar `20261120193000_telegram_update_reservations.sql` y
   poner `SUPABASE_SERVICE_ROLE_KEY` en Vercel
 
-**Comprobación:** `npx vitest run tests/api/telegram-retry.test.ts
-api/update-dedupe-supabase.test.ts`. La prueba de punta a punta es dos entregas
+**Comprobación:** `npx vitest run tests/api/telegram-retry.test.ts api/update-dedupe-supabase.test.ts`. La prueba de punta a punta es dos entregas
 con el mismo `update_id`: una respuesta y una reserva — con Redis y, en
 `update-dedupe-supabase.test.ts`, con el respaldo de Postgres. El log del
 webhook dice `update N ya procesado: se ignora el reintento`.
 
 ## Fase 7 — La CI no miente
+
 - `api/**` dentro de la suite de Vitest (#107) y tests/lint bloqueantes en el workflow (#110)
 - Los cinco fallos que estaban ocultos, arreglados: `chat-thread` declarada en `config.toml`, marcador de ruleta, `localStorage` en jsdom, dos errores de lint
 - `tsc --noEmit` como paso propio del workflow, **antes** del build (#134): Vite compila sin comprobar tipos, y por eso un TS2339 vivía en `main` con la CI en verde
 - Los dos `TS2339` (`model.available` en `chat-prefs.ts` y `neural-core-model.ts`) arreglados cruzando con `routable !== false`, la misma regla de `ai-health.ts`
+
 **Comprobación:** `npm test && npm run lint && npm run typecheck`, y el check
 `build` en verde en el head que se mergea. Un merge con `build` rojo no es una
 fase hecha.
@@ -211,6 +214,7 @@ mismo día.
 
 - Verificación en tiempo constante cuando el secreto existe
 - **Pendiente:** `TELEGRAM_WEBHOOK_SECRET` en Vercel y re-registrar con `node scripts/telegram-webhook.mjs --set`
+
 **Comprobación:** `npm run verify:prod -- --only=webhook`. Hoy da aviso («sin
 firma»); verde cuando diga `firma activa` y el bot siga respondiendo.
 
@@ -220,12 +224,14 @@ firma»); verde cuando diga `firma activa` y el bot siga respondiendo.
 
 Nada de esta parte está desplegado. El código de `backend/` (agentes, workflows,
 RAG, loops) existe pero **nada lo arranca**, así que no cuenta como hecho.
+
 ## Fase 9 — Agentes de mercado
 
 **Criterio:** un comando del bot devuelve una señal con fuente, hora y precio
 verificables, servida desde `backend/` desplegado (no desde el portátil).
 **Comprobación:** manual, con el comando y la URL de la fuente al lado. Cuando
 haya endpoint, entra aquí con su `--only`.
+
 ## Fase 10 — Workflows con aprobación humana
 
 **Criterio:** una propuesta llega al usuario, se aprueba o rechaza desde el bot,
@@ -234,6 +240,7 @@ y queda registro de quién aprobó qué y cuándo.
 otra y comprobar que no se ejecutó.
 
 ## Fase 11 — Globo: capas con fuente y fecha
+
 - Temperatura, humedad, presión/isobaras, precipitación y viento con telemetría independiente *(en la app web, no en el bot)*
 - Mareas (dirección, velocidad, altura) con fuente oceánica pública — `TidesCard` con Open-Meteo Marine, fuente, cobertura y hora; sin dato dice «sin cobertura» — #114 *(en la app web)*
 - **Pendiente:** vista orbital, controles de tiempo y altitud, DeFi TVL, mapa regulatorio, frescura visible
@@ -242,6 +249,7 @@ otra y comprobar que no se ejecutó.
 se ve vacío en vez de relleno.
 **Comprobación:** manual sobre el globo, capa por capa: fuente visible, hora
 visible y estado vacío al cortar la fuente.
+
 ## Fase 12 — DAO City
 
 - Ciudad holográfica 3D con distritos seleccionables *(en la app web)*
@@ -270,33 +278,27 @@ límite de gasto escrito.
 # Cómo trabajar esto
 
 1. **Una fase a la vez.** Rama, cambio, verificación, merge.
-2.
-**El estado no se escribe a mano.** Si una fase no tiene un comando en la
+2. **El estado no se escribe a mano.** Si una fase no tiene un comando en la
    tabla de arriba, todavía no está terminada: le falta criterio.
 3. **Si falta una variable o un despliegue, se dice en la fase** con los pasos
    exactos; no se maquilla de hecho.
 4. **Cada fase nueva entra con su `--only`** en `verify-production.mjs`. Si no
-se puede comprobar desde fuera, no es una fase, es una idea.
+   se puede comprobar desde fuera, no es una fase, es una idea.
 
 ## Registro
 
 | Fecha | Cambio |
 |---|---|
 | 2026-12-02 | La política CSP viva queda escrita: [`docs/csp-tres-politicas.md`](docs/csp-tres-politicas.md) compara #193, #194 y #198 origen por origen, dice qué absorbe cada una y deja constancia de que se queda la de #198. |
-| 2026-11-20 | Fase 6 sin depender de Redis: `telegram_update_reservations` + `reserve_telegram_update()` reservan el `update_id` en Postgres cuando no hay Upstash, que es el caso de producción. El camino de Redis queda igual.
-Doce tests unitarios más el de punta a punta cubren las dos rutas y el caso de no tener ninguna. |
-| 2026-11-20 | Fase 5 lista para cerrarse:
-`docs/fase5-cron-punta-a-punta.md` dice qué tres variables crear en Vercel, cómo generar `CRON_SECRET` sin copiarlo de ningún sitio, y la prueba de punta a punta con dos avisos (uno que cruza y otro que no) que demuestra disparo selectivo, entrega y borrado del aviso usado. |
+| 2026-11-20 | Fase 6 sin depender de Redis: `telegram_update_reservations` + `reserve_telegram_update()` reservan el `update_id` en Postgres cuando no hay Upstash, que es el caso de producción. El camino de Redis queda igual. Doce tests unitarios más el de punta a punta cubren las dos rutas y el caso de no tener ninguna. |
+| 2026-11-20 | Fase 5 lista para cerrarse: `docs/fase5-cron-punta-a-punta.md` dice qué tres variables crear en Vercel, cómo generar `CRON_SECRET` sin copiarlo de ningún sitio, y la prueba de punta a punta con dos avisos (uno que cruza y otro que no) que demuestra disparo selectivo, entrega y borrado del aviso usado. |
 | 2026-11-20 | Guardia semanal de producción: el workflow repite `--only=health` y `--only=conocimiento` sin secretos, y un test cruza los bloques de conocimiento con las preguntas de la sonda para que no pierda cobertura en silencio. El ✅ deja de depender de que alguien mire. |
 | 2026-11-20 | Fase 7 en ✅: `tsc --noEmit` entra en la CI antes del build y los dos `TS2339` se arreglan con `routable !== false`, no con un `available` inventado. Pasada del head `ea6d935`: 0 errores de tipos, 0 de lint, 1269 tests y `build` verde. |
-| 2026-11-20 | `README.md`, `AUTOMATIONS.md`, `Skill.md`, `AGENTS.md` y las skills de
-`.agents/skills/` dejan de presentar como hechos el swarm de `backend/`, la publicación en redes y los escaneos de seguridad: código escrito, nada desplegado (parte B, fases 9–10). La tabla de plataformas pierde su ✅ falso y la cola de propuestas avisa de que guarda en memoria. |
+| 2026-11-20 | `README.md`, `AUTOMATIONS.md`, `Skill.md`, `AGENTS.md` y las skills de `.agents/skills/` dejan de presentar como hechos el swarm de `backend/`, la publicación en redes y los escaneos de seguridad: código escrito, nada desplegado (parte B, fases 9–10). La tabla de plataformas pierde su ✅ falso y la cola de propuestas avisa de que guarda en memoria. |
 | 2026-11-20 | Fase 4 en ✅ con la pasada real del #131: `2 bloques · 2/2 de dominio con su bloque · 1 fuera de dominio sin contexto`. El ✅ sale de esa sonda, no de que el código esté mergeado. |
-| 2026-11-20 | Un solo significado para el estado de cada fase (✅ demostrado hoy contra producción · 🟡 en `main` sin demostrar · ⏭ sin sonda), y la fila de cada fase lleva el suyo. La sonda de conocimiento gana una pregunta de control: fuera de dominio no se recupera ningún bloque.
-Fase 4 queda en 🟡 hasta que esa sonda salga verde contra producción. |
+| 2026-11-20 | Un solo significado para el estado de cada fase (✅ demostrado hoy contra producción · 🟡 en `main` sin demostrar · ⏭ sin sonda), y la fila de cada fase lleva el suyo. La sonda de conocimiento gana una pregunta de control: fuera de dominio no se recupera ningún bloque. Fase 4 queda en 🟡 hasta que esa sonda salga verde contra producción. |
 | 2026-11-20 | La memoria del hilo pasa de la función `chat-thread` (404) a Postgres por PostgREST, sin CLI de Supabase ni Redis. Sigue pendiente aplicar la migración y poner la service key en Vercel; la sonda lo dice en ⏭/❌, no en verde. |
 | 2026-11-20 | `npm run verify:prod` comprueba webhook, salud, memoria y cron de una pasada, con códigos 0/1/2. El ROADMAP deja de llevar ✅ escritos a mano: cada fase apunta a su comprobación. |
-| 2026-11-19 | Mareas en el globo: tarjeta con nivel del mar y corriente superficial de Open-Meteo Marine (sin clave) para 24 puertos de referencia.
-Dice fuente, cobertura y hora; sin dato pone «sin cobertura» o «la fuente no responde», nunca cero. **No** sustituye a las boyas NOAA del ticker. |
+| 2026-11-19 | Mareas en el globo: tarjeta con nivel del mar y corriente superficial de Open-Meteo Marine (sin clave) para 24 puertos de referencia. Dice fuente, cobertura y hora; sin dato pone «sin cobertura» o «la fuente no responde», nunca cero. **No** sustituye a las boyas NOAA del ticker. |
 | 2026-11-19 | La reserva del `update_id` baja de 24 h a 10 min: el reintento que importa llega en segundos o minutos. Sigue pendiente Redis configurado. |
 | 2026-11-19 | Este fichero pasa a ser la única fuente de verdad. Se retira el roadmap duplicado de `AGENTS.md`. |
