@@ -20,13 +20,14 @@ permissions:
 jobs:
   sonda:
     name: sonda semanal
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          package-manager-cache: false
 
       # Sin `npm ci`: `verify-production.mjs` sólo importa módulos `node:`, así
       # que la guardia no depende de que el árbol de dependencias instale.
