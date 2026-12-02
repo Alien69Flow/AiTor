@@ -10,8 +10,8 @@ los propios ficheros, no de la memoria de una sesión: cada columna sale del
 | `chore/csp-directivas-borrador` (#194) | `dec2460e` | abierta, **draft** |
 | `feat/csp-colector-origen` (#198) | `cbf21be8` | abierta, `CLEAN`, checks en verde |
 
-`main` en `aed8d91e`: ninguna de las tres está fusionada, y `main` no lleva
-ninguna de estas cabeceras.
+Ninguna de las tres está fusionada, y `main` no lleva ninguna de estas
+cabeceras: lo único que hay en `main` de este asunto es este documento.
 
 ## Lo que las tres comparten
 
@@ -58,7 +58,7 @@ por wagmi).
 
 | Origen y uso | Directiva | #193 | #194 | #198 |
 |---|---|---|---|---|
-| `www.youtube.com` (iframe API + reproductor) | `script-src` | ✅ | ❌ (solo en `frame-src`, y tampoco) | ✅ |
+| `www.youtube.com` (iframe API + reproductor) | `script-src` | ✅ | ✅ | ✅ |
 | `www.youtube.com` (iframe) | `frame-src` | ✅ | ❌ | ✅ |
 | `eyes.nasa.gov`, `sentry.artificialisabel.com`, `valhovey.github.io` (iframes del sistema solar) | `frame-src` | ✅ | ❌ | ✅ |
 | `acceptable.a-ads.com` (banner) | `frame-src` | ✅ | ❌ | ✅ |
