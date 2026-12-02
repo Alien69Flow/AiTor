@@ -6,6 +6,7 @@ falta y **cómo se comprueba**. Si los dos ficheros discrepan, manda este.
 Cada fase dice qué comando la comprueba y qué tiene que salir. El estado de
 producción lo imprime la sonda, no una memoria de la última vez que alguien
 miró.
+
 ## Orden de fusión de las PRs abiertas
 
 [`docs/olas-de-fusion.md`](docs/olas-de-fusion.md) lleva el orden de fusión por
