@@ -69,6 +69,9 @@ on conflict (id) do nothing;
 -- Van SIN `security definer` a proposito: `SET ROLE` no se puede ejecutar
 -- dentro de una funcion de ese tipo. Como el fichero corre como `postgres`
 -- (superusuario), una funcion normal puede cambiar de rol y volver.
+--
+-- Las claims se ponen con `set_config` y no con `SET`: `SET` solo acepta
+-- literales y `json_build_object(...)` ahi es un error de sintaxis.
 -- ---------------------------------------------------------------------------
 
 -- Emite un nonce como lo haria el navegador: llama a `start_game_run`.
@@ -80,9 +83,11 @@ declare
   v_nonce uuid;
 begin
   set local role authenticated;
-  set local request.jwt.claims = json_build_object(
-    'sub', p_user, 'role', 'authenticated'
-  )::text;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated')::text,
+    true
+  );
 
   select s.nonce into v_nonce from public.start_game_run(p_game) s;
 
@@ -105,9 +110,11 @@ declare
   v_season text;
 begin
   set local role authenticated;
-  set local request.jwt.claims = json_build_object(
-    'sub', p_user, 'role', 'authenticated'
-  )::text;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated')::text,
+    true
+  );
 
   select r.points, r.score, r.season
     into v_points, v_score, v_season
@@ -131,9 +138,11 @@ declare
   v_state text;
 begin
   set local role authenticated;
-  set local request.jwt.claims = json_build_object(
-    'sub', p_user, 'role', 'authenticated'
-  )::text;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated')::text,
+    true
+  );
 
   begin
     perform * from public.record_game_run(p_nonce, p_game, p_score, p_daily, p_handle);
@@ -157,9 +166,11 @@ declare
   v_state text;
 begin
   set local role authenticated;
-  set local request.jwt.claims = json_build_object(
-    'sub', p_user, 'role', 'authenticated'
-  )::text;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated')::text,
+    true
+  );
 
   begin
     insert into public.game_scores
