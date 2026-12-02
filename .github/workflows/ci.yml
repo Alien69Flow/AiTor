@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          # Apagado a propósito: con `npm` no hay descarga del gestor de
+          # paquetes que cachear; la caché de módulos sigue en `cache: npm`.
+          package-manager-cache: false
 
       # `npm ci` en vez de `npm install`: instala exactamente el árbol del
       # lockfile y falla si `package.json` no cuadra con él. Con `npm install`,
