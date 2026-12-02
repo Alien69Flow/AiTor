@@ -3,7 +3,7 @@
 ## Arquitectura de Agentes
 
 > **Ojo:** los agentes de `backend/` están escritos, pero hoy **nada los
-despliega** (ni `package.json`, ni `vercel.json`, ni un Dockerfile los arrancan).
+> despliega** (ni `package.json`, ni `vercel.json`, ni un Dockerfile los arrancan).
 > Lo que responde en producción es el webhook de Telegram
 > (`api/telegram-webhook.ts`) contra la función `chat` de Supabase. El estado
 > real, fase a fase, está en [ROADMAP.md](ROADMAP.md).
@@ -291,6 +291,10 @@ GITHUB_TOKEN=                      # Para advisories
 ```
 
 ## Métricas del Sistema
+
+Es el boceto de lo que se querría medir, no un sistema en marcha: `SystemStats`
+no existe fuera de este documento y ningún proceso agrega propuestas, escaneos
+ni tiempos de respuesta.
 
 ```typescript
 interface SystemStats {
