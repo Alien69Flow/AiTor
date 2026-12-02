@@ -19,7 +19,10 @@ concurrency:
 jobs:
   build:
     name: build
-    runs-on: ubuntu-24.04
+    # Fijado a propósito: `ubuntu-latest` ya resuelve a 26.04 aquí, así que esto
+    # no cambia lo que corre hoy y sí convierte el próximo salto de imagen en un
+    # commit revisable, en vez de un cambio que aparece sin tocar el repo.
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
 
