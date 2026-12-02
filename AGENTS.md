@@ -2,6 +2,12 @@
 
 ## Arquitectura de Agentes
 
+> **Ojo:** los agentes de `backend/` están escritos, pero hoy **nada los
+despliega** (ni `package.json`, ni `vercel.json`, ni un Dockerfile los arrancan).
+> Lo que responde en producción es el webhook de Telegram
+> (`api/telegram-webhook.ts`) contra la función `chat` de Supabase. El estado
+> real, fase a fase, está en [ROADMAP.md](ROADMAP.md).
+
 ### Swarms de Agentes
 
 ```
@@ -32,6 +38,9 @@
 ```
 
 ## Agentes Disponibles
+
+Ninguno tiene comando en el bot ni proceso que lo arranque: lo de abajo es el
+diseño de `backend/`, no algo que responda hoy (ROADMAP fases 9–10).
 
 ### 1. Supervisor Agent
 **Rol**: Director de tráfico - decide qué agente procesa cada request
@@ -155,6 +164,10 @@ User Request
 ## Loops de Automatización
 
 ### Social Media Loops
+
+`start()` sólo tiene sentido dentro de `backend/server.ts`, que no está
+desplegado; nada lo llama.
+
 ```typescript
 SocialAutomationLoops.initialize();
 SocialAutomationLoops.start();
@@ -173,6 +186,9 @@ SocialAutomationLoops.start();
 - Mensual: Reporte a GitHub
 
 ## APIs de Redes Sociales
+
+Los adaptadores están en `backend/socialPublisher.ts` y necesitan credenciales;
+sin proceso desplegado no publican nada.
 
 ### Configuración Requerida
 
@@ -205,6 +221,9 @@ GITHUB_TOKEN=
 ```
 
 ## Comandos del Sistema
+
+El bot de Telegram hoy entiende `/alerta` y las preguntas de chat; los comandos
+de abajo son el diseño del supervisor y no existen en producción.
 
 ### Redes Sociales
 ```
@@ -294,29 +313,14 @@ interface SystemStats {
 }
 ```
 
-## Roadmap de Features
+## Estado y roadmap
 
-### Fase 1 ✅
-- [x] Supervisor Agent
-- [x] Manus Agent
-- [x] RAG Physics + DAO
-- [x] Thread Memory
-- [x] Monetization Loop
+El roadmap vive en **[ROADMAP.md](ROADMAP.md)** y es la única fuente de verdad,
+incluido qué significa cada estado (✅ · 🟡 · ⏭). Aquí no se repite: una sola
+definición, la de ese fichero.
 
-### Fase 2 ✅
-- [x] Social Media Manager
-- [x] Proposal Queue
-- [x] Security Agent
-- [x] Social Knowledge RAG
-
-### Fase 3 🚧
-- [ ] Integración real con APIs de redes sociales
-- [ ] Dashboard de métricas
-- [ ] Notificaciones push
-- [ ] Analytics de engagement
-
-### Fase 4 📋
-- [ ] Auto-posting con aprobación
-- [ ] A/B testing de contenido
-- [ ] Predicción de engagement
-- [ ] Integración con CRM
+Este fichero tenía antes su propio roadmap («Fase 1 ✅ … Fase 4 📋») que
+contradecía al de `ROADMAP.md` y marcaba con ✅ cosas que nunca llegaron a
+producción: la memoria del hilo (hoy `POST /functions/v1/chat-thread` responde
+404) y el bucle de monetización. Se retiró para que no haya dos listas: la buena
+es la de `ROADMAP.md`.
