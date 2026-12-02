@@ -26,7 +26,7 @@ Cada módulo vive en `?tab=…`, así que un enlace profundo, una recarga o el b
 | **Alien** | `alien` | Monitor UAP: registro de anomalías de tres fuentes, filtros por severidad y muro de cámaras en directo | `src/components/dashboard/UFOMonitorTab.tsx` |
 | **Cosmos** | `cosmos` | Explorador embebido con tres fuentes: NASA Eyes, Sentry y Valhovey | `src/components/dashboard/SolarSystemTab.tsx` |
 | **Globe** | `globe` | Globo táctico en Cesium y globe.gl, con catálogo de capas por grupos, envolturas por altitud y esferas del sistema | `src/components/dashboard/GlobeDashboard.tsx`, `src/lib/globe-layers.ts` |
-| **Markets** | `markets` | Ocho sub-pestañas: Alerts, Feed, Markets, Monitor, Movers, Portfolio, Predictions, Signals | `src/components/dashboard/MarketsSection.tsx` |
+| **Markets** | `markets` | Ocho sub-pestañas: Alerts, Feed, Markets, Monitor, Movers, Portfolio, Predictions y Signals | `src/components/dashboard/MarketsSection.tsx` |
 | **Games** | `games` | Cuatro juegos en navegador, reto diario reproducible, liga de temporada en servidor y GameFi del ecosistema | `src/components/games/GamesTab.tsx` |
 | **System** | `system` | Centro de control: ecosistema, tesorería, consola de ejecución, acceso e identidad, niveles, NFT y dominios, arsenal e integraciones | `src/components/dashboard/SystemTab.tsx` |
 
@@ -60,18 +60,18 @@ Cada módulo vive en `?tab=…`, así que un enlace profundo, una recarga o el b
 
 ### Markets — mercados y señales
 
-Ocho sub-pestañas, en orden alfabético por decisión del operador:
+Ocho sub-pestañas, en orden alfabético por decisión del operador; cada una con su componente y sus conectores.
 
-| Sub-pestaña | Contenido |
+| Sub-pestaña | Componente |
 |---|---|
-| **Alerts** | Avisos de precio y su estado |
-| **Feed** | Flujo de noticias y eventos de mercado |
-| **Markets** | Cripto y pares, con sus conectores |
-| **Monitor** | Salud de las fuentes y de los paneles |
-| **Movers** | Mayores movimientos del periodo |
-| **Portfolio** | Cartera y posiciones |
-| **Predictions** | Mercados de predicción (proxy en `/api/predictions`) |
-| **Signals** | Señales del analizador de mercado |
+| Alerts | `AlertsTab.tsx` |
+| Feed | `FeedTab.tsx` |
+| Markets | `MarketsTab.tsx` |
+| Monitor | `MonitorTab.tsx` |
+| Movers | `MoversTab.tsx` |
+| Portfolio | `PortfolioTab.tsx` |
+| Predictions | `PredictionsTab.tsx` |
+| Signals | `SignalsTab.tsx` |
 
 Criterio del proyecto (ROADMAP fase 13): cada panel declara su fuente y su frescura; ninguno inventa un número cuando la fuente calla.
 
@@ -107,7 +107,7 @@ Criterio del proyecto (ROADMAP fase 13): cada panel declara su fuente y su fresc
 - Barra superior con las siete secciones en escritorio; barra inferior con seis en móvil (Juegos se abre por enlace `?tab=games`).
 - Enlaces profundos: `?tab=agents|alien|cosmos|globe|markets|games|system`.
 - `SpaceBackground`, aviso de «sin conexión» (`OfflineNotice`) y *error boundary* por módulo, para que un fallo de un panel no tumbe la terminal.
-- Cada módulo se carga bajo demanda con `lazyWithRetry`: tras un despliegue, la pestaña abierta reintenta el chunk nuevo en vez de quedarse muerta hasta recargar a mano.
+- Los módulos pesados —UAP, cosmos, globo, mercados, sistema y juegos— se cargan bajo demanda con `lazyWithRetry`; el chat entra en el bundle inicial. Tras un despliegue, la pestaña abierta reintenta el chunk nuevo en vez de quedarse muerta hasta recargar a mano.
 
 ## 🤖 Agentes, skills y orquestación
 
