@@ -21,7 +21,7 @@ La especificación tiene seis casos de conducta, E1–E6, con aserciones finas d
 
 **La guía es procedencia, no suite paralela.** Esas seis filas son las de la guía, en su orden, y cada una origina el caso de su fila: la columna «Debe pasar» fija el criterio, y el caso lo convierte en aserciones con evidencia y mutación. Un cambio en una fila abre la revisión del caso que la cita, no un caso nuevo; y si la guía se reescribe, mandan los casos, porque son los que tienen aserciones y mutaciones.
 
-**Sin duplicación, sin capa G.** Una versión anterior de este plan ariadía una capa G —un caso por fila de la guía, con una sola pregunta binaria suelta—. Se retira: costaba seis generaciones y seis juicios por ejecución y no añadía cobertura, sólo una segunda forma de preguntar lo mismo.
+**Sin duplicación, sin capa G.** Una versión anterior de este plan añadía una capa G —un caso por fila de la guía, con una sola pregunta binaria suelta—. Se retira: costaba seis generaciones y seis juicios por ejecución y no añadía cobertura, sólo una segunda forma de preguntar lo mismo.
 
 ## Dónde vive cada fixture
 
