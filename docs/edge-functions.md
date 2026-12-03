@@ -101,9 +101,10 @@ npx supabase --version || npm i -D supabase
 
 # 2. Autenticarse (una vez por máquina)
 npx supabase login                       # interactivo, abre el navegador
-export SUPABASE_ACCESS_TOKEN=...         # o el token en CI
+export SUPABASE_ACCESS_TOKEN=<token>      # o el token en CI
 
-# 3. Enlazar el proyecto
+# 3. Enlazar el proyecto (el enlace es para las funciones: `db push` va
+#    siempre con --project-ref, porque este enlace no es el de migraciones)
 npx supabase link --project-ref wkdtvrxavkhbifjtvvdw
 
 # 4. Desplegar
@@ -120,59 +121,62 @@ npm run edge:check
 npx supabase functions deploy chat --project-ref wkdtvrxavkhbifjtvvdw
 ```
 
-### Dos proyectos, y el de las funciones es uno solo
+### Dos proyectos, con un ref explícito para cada trabajo
 
-| Proyecto | Para qué | Lo usan |
+| Proyecto | Para qué | Dónde está el ref |
 | --- | --- | --- |
-| `wkdtvrxavkhbifjtvvdw` | Edge Functions y tablas del producto | `project_id` de `supabase/config.toml`, `npm run edge:deploy`, `scripts/deploy-all.mjs`, `api/telegram-webhook.ts` |
-| `pnyigikagdxqaogbiift` | Identidad: GoTrue con Google y `profiles` | `src/integrations/supabase/client.ts`, la `AUTH_SUPABASE_URL` de `api/mcp.ts` y `api/league.ts` |
+| `pnyigikagdxqaogbiift` | Base de datos y migraciones (`supabase db push`) e identidad: GoTrue con Google y `profiles` | `project_id` de `supabase/config.toml`, `src/integrations/supabase/client.ts` (auth), la `AUTH_SUPABASE_URL` de `api/mcp.ts` y `api/league.ts` |
+| `wkdtvrxavkhbifjtvvdw` | Edge Functions | `--project-ref wkdtvrxavkhbifjtvvdw` **explícito** en `npm run edge:deploy`, `scripts/deploy-all.mjs`, `scripts/deploy-chat.mjs`, `api/telegram-webhook.ts` y este documento |
 
-Las funciones **solo** responden en el proyecto de datos. Medido el 2026-11-23:
+Las funciones **solo** responden en el proyecto de funciones. Medido el 2026-11-23:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://wkdtvrxavkhbifjtvvdw.supabase.co/functions/v1/chat   # 200
 curl -s -o /dev/null -w '%{http_code}\n' https://pnyigikagdxqaogbiift.supabase.co/functions/v1/chat   # 404
 ```
 
-Que la identidad siga en `pnyi…` no es deriva: ese proyecto es el que tiene Google
-configurado y el de datos no (`docs/lovable-supabase-migration.md`). Por eso
-`api/mcp.ts`, `api/league.ts` y `src/integrations/supabase/client.ts` nombran
-`pnyi…` **a propósito** y no se "corrigen": son auth, no funciones.
+`pnyi…` es a la vez la base de datos y la identidad: es el proyecto que tiene
+Google configurado (`docs/lovable-supabase-migration.md`), `auth.users`,
+`profiles` y las tablas que crean las migraciones; el de funciones no tiene nada
+de eso. Por eso `supabase/config.toml`, `api/mcp.ts`, `api/league.ts` y
+`src/integrations/supabase/client.ts` nombran `pnyi…` **a propósito** y no se
+«corrigen».
 
-El ref canónico para desplegar es `project_id` de `supabase/config.toml`;
-`edge:deploy` lo repite en su comando, `deploy-all.mjs` y `functions:retire` lo
-llevan o lo leen, y `scripts/supabase-ref.test.mjs` falla si dejan de coincidir
-entre sí o con el proyecto al que llama el bot.
+El despliegue de funciones no lee el ref de `config.toml`: lleva el suyo escrito
+en el comando (`--project-ref wkdtvrxavkhbifjtvvdw` en `edge:deploy`, en este
+documento y en el default de `deploy-all.mjs` y `deploy-chat.mjs`). Así el esquema
+puede seguir el ref de base de datos que declara `config.toml` (lo que deriva #89)
+sin arrastrar las funciones a ese proyecto ni al revés. `scripts/supabase-ref.test.mjs`
+falla si `config.toml` deja de ser el de base de datos, si `edge:deploy` o esta
+documentación dejan de apuntar al de funciones, o si el bot llama a otro.
 
 ### Cómo comprobar que el despliegue llegó al proyecto bueno
 
 Después de `npm run edge:deploy`, en este orden:
 
-1. **El CLI dice dónde desplegó**:
-   `npx supabase functions list --project-ref wkdtvrxavkhbifjtvvdw` → `chat` con
-   `updated_at` de hace un momento. Si en `pnyi…` también aparece reciente, se
-   desplegó en los dos y el comando llevaba el ref viejo.
-2. **La función existe**:
-   `curl -s -o /dev/null -w '%{http_code}\n' https://wkdtvrxavkhbifjtvvdw.supabase.co/functions/v1/chat`
-   → `200`. Un `POST {}` que contesta `400` también vale: es la validación de la
-   función; lo que descarta el proyecto es el **404**.
-3. **La contraprueba, que es la que faltaba**: el mismo `GET` en
-   `https://pnyigikagdxqaogbiift.supabase.co/functions/v1/chat` → `404`. Si ahí
-   contesta `200`, el despliegue fue al proyecto de identidad y el bot seguirá
-   leyendo la versión anterior.
+1. **El CLI dice dónde desplegó**: al pedir la lista de funciones con el ref de
+   funciones, `chat` tiene que salir con un `updated_at` de hace un momento; si
+   sale en el proyecto de identidad, el despliegue fue al de base de datos.
+2. **La función existe**: un `curl` a `functions/v1/chat` del proyecto de
+   funciones devuelve `200`; un `POST` vacío que contesta `400` también vale,
+   porque es su validación. Lo que descarta el proyecto es el `404`.
+3. **La contraprueba, que es la que faltaba**: el mismo `curl` contra el proyecto
+   de identidad devuelve `404`; un `200` ahí indicaría que el despliegue fue al
+   de identidad y que el bot sigue leyendo la versión anterior.
 4. **Responde la versión nueva**: `npm run edge:check` prueba producción con la URL
    y la clave del cliente (`VITE_SUPABASE_URL` primero), así que caza justo el caso
-   "desplegado en un proyecto, llamado en otro". `chat?health=1` deja de dar
-   `400 Invalid JSON` cuando la versión desplegada es la del repositorio.
-5. **Sin repetirlo a mano**: `npm test -- scripts/supabase-ref.test.mjs`.
+   de desplegar en un proyecto y llamar a otro. La sonda de salud de `chat` deja
+   de dar un error de JSON inválido cuando la versión desplegada es la del
+   repositorio.
+5. **Sin repetirlo a mano**: el test de refs (`scripts/supabase-ref.test.mjs`).
 
 Desplegar no basta para migrar. El frontend usa **dos pares** de variables, con nombres
 distintos para cada proyecto (Vercel → Settings → Environment Variables):
 
 | Uso | Variables | Proyecto |
 | --- | --- | --- |
-| Funciones y tablas (`supabase`) | `VITE_DATA_SUPABASE_URL`, `VITE_DATA_SUPABASE_PUBLISHABLE_KEY` | el de datos, `wkdt…` |
-| Login (`authClient`) | `VITE_AUTH_SUPABASE_URL`, `VITE_AUTH_SUPABASE_PUBLISHABLE_KEY` | el de identidad, `pnyi…` |
+| Funciones (`supabase.functions.invoke`) | `VITE_DATA_SUPABASE_URL`, `VITE_DATA_SUPABASE_PUBLISHABLE_KEY` | el de funciones, `wkdt…` |
+| Login (`authClient`) | `VITE_AUTH_SUPABASE_URL`, `VITE_AUTH_SUPABASE_PUBLISHABLE_KEY` | el de identidad y base de datos, `pnyi…` |
 
 Si `VITE_DATA_SUPABASE_*` apunta a un proyecto sin funciones, cada
 `supabase.functions.invoke` responde 404 aunque las funciones estén arriba en el otro.
@@ -180,7 +184,7 @@ Si `VITE_DATA_SUPABASE_*` apunta a un proyecto sin funciones, cada
 `npm run edge:check` **no** lee esos nombres: usa `VITE_SUPABASE_URL` y
 `VITE_SUPABASE_PUBLISHABLE_KEY` (o los valores por defecto del cliente), así que un check
 verde prueba el proyecto que él mira, no necesariamente el que usa el navegador. Para
-comprobar el que usa el sitio:
+comprobar el que usa el sitio, hay que lanzarlo con la URL del proyecto de funciones:
 
 ```bash
 VITE_SUPABASE_URL=https://wkdtvrxavkhbifjtvvdw.supabase.co npm run edge:check
@@ -196,7 +200,8 @@ desplegando allí solo esas tres: es un cambio de código aparte, no de configur
 
 El orden que no rompe nada:
 
-1. `npx supabase login`, `npx supabase db push` (esquema) y `npm run edge:deploy`
+1. `npx supabase login`, `npx supabase db push` (esquema, al ref de base de datos que
+   declara `config.toml`, `pnyi…`) y `npm run edge:deploy`
    sobre el proyecto nuevo.
 2. `npx supabase secrets set --project-ref <nuevo> …` con la tabla de abajo.
 3. En Vercel, cambiar URL y clave publicable **a la vez** (son de proyectos
@@ -210,8 +215,9 @@ frontend cambia antes, cada `supabase.functions.invoke` responde 404 y el chat, 
 globo y las cripto se quedan sin backend aunque el login funcione.
 
 Del esquema solo hacen falta cuatro tablas, todas creadas por
-`supabase/migrations/`: `uap_sightings`, `user_roles`, `crypto_payments` y
-`user_credits`. El frontend no consulta ninguna tabla —solo auth y Edge
+`supabase/migrations/` en el proyecto de base de datos (`pnyi…`): `uap_sightings`,
+`user_roles`, `crypto_payments` y `user_credits`.
+El frontend no consulta ninguna tabla —solo auth y Edge
 Functions—, así que el login funciona en un proyecto vacío; lo que falla sin
 esquema son `ufo-feed`, `github-proxy`, `verify-crypto-payment` y
 `verify-dao-holdings`.
@@ -219,13 +225,14 @@ esquema son `ufo-feed`, `github-proxy`, `verify-crypto-payment` y
 Los usuarios y los secretos no viajan solos: sin copiar los datos, el login abrirá
 sesión en un proyecto sin las cuentas del anterior.
 
-### Secretos
+## Secretos
 
-Los valores no viven en el repositorio. Se cargan en el proyecto una vez:
+Los valores no viven en el repositorio. Se cargan en el proyecto de funciones una
+vez:
 
 ```bash
 npx supabase secrets set --project-ref wkdtvrxavkhbifjtvvdw \
-  FIRECRAWL_API_KEY=... OPENWEATHER_API_KEY=... OPENSKY_CLIENT_ID=... OPENSKY_CLIENT_SECRET=...
+  FIRECRAWL_API_KEY=<clave> OPENWEATHER_API_KEY=<clave> OPENSKY_CLIENT_ID=<id> OPENSKY_CLIENT_SECRET=<secreto>
 ```
 
 | Secreto | Funciones que lo usan | Sin él |
