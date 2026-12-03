@@ -111,6 +111,12 @@ Generar → Presentar → Aprobar → Programar → Publicar
 
 ## Workflow de Monetización
 
+Es el diseño del supervisor de `backend/`, que no corre en ningún proceso. Lo
+que sí existe es el saldo: `public.user_credits` (`paid_tier`, `paid_until` y
+`used`), que escriben `verify-crypto-payment` al acreditar un pago y
+`verify-dao-holdings` al leer holdings; `used` se queda en 0 porque ninguna
+función lo gasta.
+
 ```
 User Request
      │
