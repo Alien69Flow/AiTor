@@ -2,7 +2,7 @@
 
 **Estado:** propuesta abierta. La elige el equipo; hasta entonces nadie implementa el arnés.
 
-**Contexto:** la especificación de `docs/suite-evaluacion.md` (PR #223) fija seis casos, el contrato de un caso y el volumen: 18 conversaciones y del orden de 150–250 juicios por ejecución, con tres repeticiones por aserción juzgada. Deja abierta, a propósito, una sola decisión: quién emite los veredictos.
+**Contexto:** la especificación de `docs/suite-evaluacion.md` (PR #223) fija seis casos, el contrato de un caso y el volumen: 18 conversaciones y del orden de 150–250 juicios por ejecución, con tres repeticiones por aserción juzgada. Deja abierta, a propósito, quién emite los veredictos; esta nota resuelve esa decisión y sólo esa.
 
 ## Qué se decide
 
