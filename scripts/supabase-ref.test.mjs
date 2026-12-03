@@ -20,17 +20,21 @@ const botRef = read("api/telegram-webhook.ts").match(
 )?.[2];
 const pkg = JSON.parse(read("package.json"));
 
-/** El valor real de la constante, no una mención en un comentario. */
-const fallback = (path, name) =>
-  read(path).match(
-    new RegExp(`${name}\s*=\s*'(https:\/\/([a-z0-9]+)\.supabase\.co)'`),
-  )?.[2];
-const literal = (path, name) =>
-  read(path).match(
-    new RegExp(
-      `${name}\s*=\s*[\s\S]*?"(https:\/\/([a-z0-9]+)\.supabase\.co)"`,
-    ),
-  )?.[2];
+/**
+ * El ref de la URL que sigue a la constante. Sin regex construido: un
+ * `new RegExp` con el nombre dentro necesita doble escape y CodeQL lo marca
+ * como escape inútil (10 avisos). Busca el nombre y toma la primera URL de
+ * lo que sigue, valga comillas simples o dobles y aunque la línea envuelva.
+ */
+const constant = (path, name) => {
+  const text = read(path);
+  const at = text.indexOf(`${name} =`);
+  if (at < 0) return null;
+  const after = text.slice(at, at + 400);
+  const start = after.indexOf("https://");
+  if (start < 0) return null;
+  return after.slice(start + "https://".length).split(".supabase.co")[0];
+};
 
 describe("ref de Supabase por trabajo", () => {
   it("config.toml declara el proyecto de base de datos, el de las migraciones", () => {
@@ -73,10 +77,10 @@ describe("ref de Supabase por trabajo", () => {
     const client = "src/integrations/supabase/client.ts";
     // Las constantes, no los comentarios: client.ts nombra los dos refs al
     // explicarse, así que un `toContain` pasaría cambiando la de auth.
-    expect(fallback(client, "AUTH_URL_FALLBACK")).toBe(AUTH_REF);
-    expect(fallback(client, "DATA_URL_FALLBACK")).toBe(FUNCTIONS_REF);
-    expect(literal("api/mcp.ts", "const AUTH_URL")).toBe(AUTH_REF);
-    expect(literal("api/league.ts", "const AUTH_URL")).toBe(AUTH_REF);
+    expect(constant(client, "AUTH_URL_FALLBACK")).toBe(AUTH_REF);
+    expect(constant(client, "DATA_URL_FALLBACK")).toBe(FUNCTIONS_REF);
+    expect(constant("api/mcp.ts", "const AUTH_URL")).toBe(AUTH_REF);
+    expect(constant("api/league.ts", "const AUTH_URL")).toBe(AUTH_REF);
     // La base de datos y la identidad comparten proyecto a propósito: es el
     // que tiene `auth.users`, `profiles` y las tablas que migra `db push`.
     expect(configRef).toBe(AUTH_REF);
