@@ -322,14 +322,8 @@ select has_function(
 );
 select has_function('public', 'league_score', array['text', 'integer'], 'existe league_score');
 
-select ok(
-  has_function_privilege(
-    'authenticated', 'public.start_game_run(text)'::regprocedure, 'execute'
-  ),
-  'authenticated puede emitir nonces'
-);
-
--- 15-16: quien no puede escribir ni pagar por su cuenta.
+-- 15-16: quien no puede escribir ni pagar por su cuenta. El privilegio de
+-- `start_game_run` no se repite: ya esta en la seccion 1-12.
 select ok(
   not has_function_privilege(
     'authenticated',
