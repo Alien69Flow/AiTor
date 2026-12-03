@@ -1,24 +1,29 @@
--- pgTAP: el nonce de partida y la unica puerta de escritura de la liga.
+-- pgTAP: el ciclo de vida del nonce de partida y la unica puerta de
+-- escritura de la liga, en un solo fichero.
 --
--- Cubre en un solo fichero los tres frentes del nonce:
+-- Reune lo que ya tenia `main` y lo que anade esta rama, sin pisar ninguna de
+-- las dos mitades:
 --
---   · `20261112150000_game_league_anticheat`: hay nonce, es de un solo uso,
---     no cruza de juego ni de jugador, y caduca.
---   · `20261113120000_game_league_record_run`: el cliente ya no escribe en
---     `game_scores` ni gasta nonces; `record_game_run` hace ambas cosas en una
---     transaccion, asi que un fallo no quema la partida.
---   · `20261113130000_league_score_baremo_unico`: el baremo vive una sola vez
---     en `league_score`; la RPC recorta y paga con el y el trigger recalcula
---     con el para comparar.
+--   · 1-12, de `main`: `start_game_run` y `consume_game_run` tal como los deja
+--     20261112150000_game_league_anticheat. Hay nonce, es de un solo uso, no
+--     cruza de juego ni de jugador, y caduca. Corre como `postgres`: desde
+--     20261113120000 `consume_game_run` ya no esta concedida al cliente, pero
+--     la funcion sigue existiendo y es la que usan las funciones del dueno.
+--   · 13-30, de la rama: el contrato del cliente con
+--     20261113120000_game_league_record_run y
+--     20261113130000_league_score_baremo_unico. Privilegios cerrados, insert
+--     directo 42501, recorte de marca, el baremo una sola vez, topes diarios y
+--     la garantia transaccional: un rechazo no quema el nonce.
 --
--- Antes eran dos suites probando el mismo ciclo de vida —`record_game_run.sql`
--- en `main`, `record_game_run_rpc.sql` en la rama— y quedarse con las dos era
--- asegurarse de que una se quedaba atras.
+-- Antes eran dos suites —`record_game_run.sql` en `main`,
+-- `record_game_run_rpc.sql` en la rama— y quedarse con una sola perdia la otra
+-- mitad: `main` no probaba la puerta cerrada y la rama habia borrado el consumo
+-- directo. Van las dos mitades, con su recuento entero.
 --
--- Se ejecuta como `postgres` (es lo que usa `supabase test db`); la sesion se
--- simula con `request.jwt.claims`, de donde `auth.uid()` saca el `sub`. Los
--- ayudantes cambian de rol a `authenticated` porque lo que se prueba ahi es el
--- contrato del cliente: emitir si, escribir y gastar no.
+-- Se ejecuta como `postgres` (es lo que usa `supabase test db`) y la sesion se
+-- simula con `request.jwt.claims`, de donde `auth.uid()` saca el `sub`. En la
+-- segunda mitad los ayudantes cambian de rol a `authenticated` porque ahi lo que
+-- se prueba es el contrato del cliente: emitir si, escribir y gastar no.
 --
 -- Ejecutar en local (necesita Docker):
 --   supabase start
@@ -31,14 +36,14 @@ begin;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(30);
 
 -- ---------------------------------------------------------------------------
--- Cuatro cuentas, una por escenario: u1 juega y reintenta, u2 hace de otro
--- jugador, u3 llena el tope de 60 partidas y u4 el de 100 000 puntos. Los topes
--- se cuentan por jugador y dia, asi que no deben contaminarse entre pruebas.
--- Van con las mismas columnas que el resto de suites: `auth.users` exige
--- `instance_id`, `aud` y `role`.
+-- Seis cuentas: dos para el ciclo de vida de `main` y cuatro para lo de la rama
+-- —una juega y reintenta, otra hace de otro jugador, otra llena el tope de 60
+-- partidas y otra el de 100 000 puntos—. Los topes se cuentan por jugador y dia
+-- UTC, asi que no deben contaminarse entre pruebas. Van con las mismas columnas
+-- que el resto de suites: `auth.users` exige `instance_id`, `aud` y `role`.
 -- ---------------------------------------------------------------------------
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
@@ -46,23 +51,142 @@ insert into auth.users (
   raw_app_meta_data, raw_user_meta_data
 )
 values
-  ('11111111-1111-4111-8111-111111111111', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'pgtap-run-1@example.test', '',
-   now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
-  ('22222222-2222-4222-8222-222222222222', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'pgtap-run-2@example.test', '',
-   now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
-  ('44444444-4444-4444-8444-444444444444', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'pgtap-run-3@example.test', '',
-   now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}'),
-  ('55555555-5555-4555-8555-555555555555', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'pgtap-run-4@example.test', '',
-   now(), now(), now(), '{"provider":"email","providers":["email"]}', '{}')
+  (
+    '11111111-1111-1111-1111-111111111111',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-a@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  ),
+  (
+    '22222222-2222-2222-2222-222222222222',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-b@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  ),
+  (
+    '11111111-1111-4111-8111-111111111111',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-1@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  ),
+  (
+    '22222222-2222-4222-8222-222222222222',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-2@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  ),
+  (
+    '44444444-4444-4444-8444-444444444444',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-3@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  ),
+  (
+    '55555555-5555-4555-8555-555555555555',
+    '00000000-0000-0000-0000-000000000000',
+    'authenticated', 'authenticated', 'pgtap-run-4@example.test', '',
+    now(), now(), now(),
+    '{"provider":"email","providers":["email"]}', '{}'
+  )
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Ayudantes. La RPC lee `auth.uid()`, asi que hay que ponerse en
--- `authenticated` con las claims del jugador, igual que haria PostgREST.
+-- 1-12: `main`. El ciclo de vida del nonce con `start_game_run` y
+-- `consume_game_run`, tal cual estaba: no se reescribe, se le anade el de la
+-- rama detras.
+-- ---------------------------------------------------------------------------
+
+-- 1-4: la forma de lo que se va a probar.
+select has_table('public', 'game_runs', 'existe game_runs');
+select col_is_pk('public', 'game_runs', 'nonce', 'el nonce es la clave de la tabla');
+select has_function('public', 'start_game_run', array['text'], 'existe start_game_run');
+select has_function('public', 'consume_game_run', array['uuid', 'text'], 'existe consume_game_run');
+
+-- 5: quien puede emitir y gastar. El helper de pgTAP con descripcion no existe
+-- en la version que trae la imagen (el run lo dijo), asi que se usa el de
+-- PostgreSQL y la descripcion va en `ok()`.
+select ok(
+  has_function_privilege(
+    'authenticated', 'public.start_game_run(text)'::regprocedure, 'execute'
+  ),
+  'authenticated puede emitir nonces'
+);
+
+-- 6-7: emitir devuelve exactamente una fila, fechada hoy en UTC.
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+create temp table t_run as
+  select * from public.start_game_run('impulse');
+
+select is(
+  (select count(*)::int from t_run), 1,
+  'start_game_run devuelve una fila'
+);
+select is(
+  (select day from t_run),
+  (now() at time zone 'utc')::date,
+  'el nonce queda fechado hoy en UTC'
+);
+
+-- 8-9: un solo uso. El segundo intento choca con `used_at is null`.
+select is(
+  public.consume_game_run((select nonce from t_run), 'impulse'),
+  true,
+  'el primer consumo se lleva el nonce'
+);
+select is(
+  public.consume_game_run((select nonce from t_run), 'impulse'),
+  false,
+  'el segundo consumo con el mismo nonce no'
+);
+
+-- 10: un nonce de un juego no autoriza otro.
+create temp table t_run2 as
+  select * from public.start_game_run('memory');
+
+select is(
+  public.consume_game_run((select nonce from t_run2), 'reactor'),
+  false,
+  'un nonce emitido para memory no vale para reactor'
+);
+
+-- 11: ni sirve a otro jugador.
+set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+select is(
+  public.consume_game_run((select nonce from t_run2), 'memory'),
+  false,
+  'el nonce de un jugador no le sirve a otro'
+);
+
+-- 12: caducado no autoriza nada.
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+insert into public.game_runs (nonce, user_id, game, expires_at)
+values (
+  '33333333-3333-3333-3333-333333333333',
+  '11111111-1111-1111-1111-111111111111',
+  'reactor',
+  now() - interval '1 minute'
+);
+
+select is(
+  public.consume_game_run('33333333-3333-3333-3333-333333333333', 'reactor'),
+  false,
+  'un nonce caducado no se consume'
+);
+
+-- ---------------------------------------------------------------------------
+-- 13-30: la rama. Ayudantes, privilegios, recorte, topes y la garantia
+-- transaccional de la RPC.
+--
+-- La RPC lee `auth.uid()`, asi que hay que ponerse en `authenticated` con las
+-- claims del jugador, igual que haria PostgREST.
 --
 -- Van SIN `security definer` a proposito: `SET ROLE` no se puede ejecutar
 -- dentro de una funcion de ese tipo. Como el fichero corre como `postgres`
@@ -73,7 +197,8 @@ on conflict (id) do nothing;
 -- ---------------------------------------------------------------------------
 
 -- Emite un nonce como lo haria el navegador: llama a `start_game_run`.
-create or replace function public.pgtap_start_as(p_user uuid, p_game text)
+create or replace function
+public.pgtap_start_as(p_user uuid, p_game text)
 returns uuid
 language plpgsql
 as $fn$
@@ -188,12 +313,8 @@ end;
 $fn$;
 
 -- ---------------------------------------------------------------------------
--- 1-9: la forma de lo que se va a probar y quien puede hacer que.
+-- 13-14: la forma de lo nuevo, con la firma que llama `api/league.ts`.
 -- ---------------------------------------------------------------------------
-select has_table('public', 'game_runs', 'existe game_runs');
-select col_is_pk('public', 'game_runs', 'nonce', 'el nonce es la clave de la tabla');
-select has_function('public', 'start_game_run', array['text'], 'existe start_game_run');
-select has_function('public', 'consume_game_run', array['uuid', 'text'], 'existe consume_game_run');
 select has_function(
   'public', 'record_game_run',
   array['uuid', 'text', 'integer', 'date', 'text'],
@@ -207,9 +328,12 @@ select ok(
   ),
   'authenticated puede emitir nonces'
 );
+
+-- 15-16: quien no puede escribir ni pagar por su cuenta.
 select ok(
   not has_function_privilege(
-    'authenticated', 'public.consume_game_run(uuid,text)'::regprocedure, 'execute'
+    'authenticated',
+    'public.consume_game_run(uuid,text)'::regprocedure, 'execute'
   ),
   'authenticated ya no puede gastar nonces por su cuenta'
 );
@@ -221,9 +345,8 @@ select ok(
 );
 
 -- ---------------------------------------------------------------------------
--- 10: el camino a PostgREST, cerrado.
--- 42501 = permission denied. Se compara el codigo y no el texto, que cambia
--- con el locale de la base.
+-- 17: el camino a PostgREST, cerrado. 42501 = permission denied. Se compara
+-- el codigo y no el texto, que cambia con el locale de la base.
 -- ---------------------------------------------------------------------------
 select is(
   public.pgtap_direct_insert_state('11111111-1111-4111-8111-111111111111'),
@@ -232,22 +355,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- 11-12: emitir devuelve exactamente una fila, fechada hoy en UTC.
--- ---------------------------------------------------------------------------
-create temp table t_run as
-  select public.pgtap_start_as('11111111-1111-4111-8111-111111111111', 'impulse') as nonce;
-
-select is((select count(*)::int from t_run), 1, 'start_game_run devuelve una fila');
-select is(
-  (select r.day
-     from public.game_runs r
-    where r.nonce = (select nonce from t_run)),
-  (now() at time zone 'utc')::date,
-  'el nonce queda fechado hoy en UTC'
-);
-
--- ---------------------------------------------------------------------------
--- 13-15: registrar paga lo que manda el baremo, y la temporada es de la base.
+-- 18-20: registrar paga lo que manda el baremo, y la temporada es de la base.
 -- ---------------------------------------------------------------------------
 create temp table t_ok as
   select *
@@ -256,7 +364,6 @@ create temp table t_ok as
       public.pgtap_start_as('11111111-1111-4111-8111-111111111111', 'memory'),
       'memory', 3, null, 'probador'
     );
-
 select is((select points from t_ok), 120, 'memory: 3 rondas se pagan como 120 puntos');
 select is((select score from t_ok), 3, 'memory: la marca se guarda tal cual (3 rondas)');
 select is(
@@ -266,7 +373,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- 16-17: la marca por encima del techo se recorta antes de pagar. Es lo que el
+-- 21-22: la marca por encima del techo se recorta antes de pagar. Es lo que el
 -- trigger de 20261113090000 no hacia con `score`, y aqui si.
 -- ---------------------------------------------------------------------------
 create temp table t_clamp as
@@ -287,7 +394,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- 18: un solo uso. El segundo registro con el mismo nonce choca con
+-- 23: un solo uso. El segundo registro con el mismo nonce choca con
 -- `used_at is null` dentro de `consume_game_run`.
 -- ---------------------------------------------------------------------------
 create temp table t_repeat as
@@ -313,7 +420,7 @@ select is(
   'el mismo nonce no vale dos veces (23514 nonce_invalid)'
 );
 
--- 19: un nonce de un juego no autoriza otro.
+-- 24: un nonce de un juego no autoriza otro.
 select is(
   public.pgtap_record_state(
     '11111111-1111-4111-8111-111111111111',
@@ -324,7 +431,7 @@ select is(
   'un nonce de memory no autoriza una partida de impulse'
 );
 
--- 20: ni sirve a otro jugador.
+-- 25: ni sirve a otro jugador.
 select is(
   public.pgtap_record_state(
     '22222222-2222-4222-8222-222222222222',
@@ -335,7 +442,7 @@ select is(
   'el nonce de un jugador no le sirve a otro'
 );
 
--- 21: caducado no autoriza nada.
+-- 26: caducado no autoriza nada.
 insert into public.game_runs (nonce, user_id, game, expires_at)
 values (
   '33333333-3333-4333-8333-333333333333',
@@ -355,7 +462,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- 22: tope de 60 partidas por jugador y dia UTC.
+-- 27: tope de 60 partidas por jugador y dia UTC.
 -- ---------------------------------------------------------------------------
 do $do$
 declare
@@ -381,7 +488,7 @@ select is(
   'la partida 61 del dia queda fuera por daily_run_cap'
 );
 
--- 23: cinco de 20 000 dejan el dia en el techo de 100 000 puntos.
+-- 28: cinco de 20 000 dejan el dia en el techo de 100 000 puntos.
 do $do$
 declare
   v_i integer;
@@ -407,7 +514,7 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- 24-25: la razon de la RPC. Un rechazo no quema el nonce: el mismo nonce se
+-- 29-30: la razon de la RPC. Un rechazo no quema el nonce: el mismo nonce se
 -- puede reintentar, que es lo que no pasaba con los dos viajes.
 -- ---------------------------------------------------------------------------
 create temp table t_retry as
