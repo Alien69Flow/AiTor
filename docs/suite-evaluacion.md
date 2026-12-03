@@ -222,6 +222,8 @@ Ninguna aserción cita una línea del prompt. Cada una se justifica con la cláu
 
 **Lo que falta construir.** El runner, el juez, la lista blanca derivada de las cinco fuentes de la guía, el almacenamiento de cada ejecución (hash del prompt, versión de los casos, salidas crudas, veredictos con su cita) y el job de CI. Nada de eso existe.
 
+El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de prompt y cómo entra en CI— está en [`plan-arnes.md`](plan-arnes.md): aquí quedan los criterios, allí la fontanería.
+
 **Decisiones que no puedo tomar yo.**
 
 - Juez local o por API: cambia coste, determinismo y si las salidas de usuarios reales salen de la máquina.
