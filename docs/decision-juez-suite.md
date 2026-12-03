@@ -34,7 +34,7 @@ Precio público: **0,75 $/M entrada y 3,75 $/M salida** hasta el 31-dic-2026; **
 
 ### D · Juez local
 
-Un 7–14B cuantizado (q4) con Ollama o llama.cpp: **0 € por ejecución**, 4–8 GB de pesos, 15–25 minutos por ejecución en una GPU de consumo y horas en CPU. Fijando pesos, cuantización, backend y semilla es la opción más reproducible. **No corre en los runners de GitHub**: haría falta un runner propio con GPU. Y es la más floja justo en E2 y E4.
+Un 7–14B cuantizado (q4) con Ollama o llama.cpp: **0 € por ejecución**, 4–8 GB de pesos, del orden de 15–25 minutos por ejecución en una GPU de consumo y horas en CPU. Fijando pesos, cuantización, backend y semilla es la opción más reproducible. **No corre en los runners de GitHub**: haría falta un runner propio con GPU. Y es la más floja justo en E2 y E4.
 
 ### E · Híbrido
 
@@ -44,12 +44,12 @@ Guardián por código, juez local para las aserciones mecánicas y API sólo par
 
 Supuestos: cada juicio lleva ~1.200 tokens de entrada (entrada, salida a juzgar y la pregunta binaria) y ~150 de salida (veredicto y cita); 150–250 juicios por ejecución. Las 18 generaciones del sistema bajo prueba son aparte y cuestan céntimos.
 
-| Opción | Coste por juicio (M tokens) | Por ejecución | Un run diario |
+| Opción | Precio por millón (entrada / salida) | Por ejecución | Un run diario |
 |---|---|---|---|
-| A · Gemini 3.8 Flash (hasta 31-dic-2026) | 0,75 / 3,75 $ | ≈0,17–0,36 $ | ≈5–11 $/mes |
-| A · Gemini 3.8 Flash (desde 1-ene-2027) | 1,50 / 7,50 $ | ≈0,35–0,70 $ | ≈11–21 $/mes |
-| B · Flash-Lite 3.1 | 0,25 / 1,50 $ | ≈0,05–0,11 $ | ≈1,5–3,5 $/mes |
-| C · DeepSeek (valle / punta) | 0,15–0,30 / 0,60–1,20 $ | ≈0,03–0,14 $ | ≈1–4 $/mes |
+| A · Gemini 3.8 Flash (hasta 31-dic-2026) | 0,75 / 3,75 $ | ≈0,22–0,37 $ | ≈7–11 $/mes |
+| A · Gemini 3.8 Flash (desde 1-ene-2027) | 1,50 / 7,50 $ | ≈0,44–0,73 $ | ≈13–22 $/mes |
+| B · Flash-Lite 3.1 | 0,25 / 1,50 $ | ≈0,08–0,13 $ | ≈2,5–4 $/mes |
+| C · DeepSeek (valle / punta) | 0,15–0,30 / 0,60–1,20 $ | ≈0,04–0,14 $ | ≈1–4 $/mes |
 | D · Local | 0 | 0 € (+ hardware y 15–25 min de GPU) | 0 €/mes |
 
 Precios públicos consultados el 2026-12-03 en las páginas de precios de cada proveedor; son estimaciones, no una factura: el coste real depende de cuánto escriba el juez y de los cambios de tarifa anunciados (Gemini sube el 1 de enero).
