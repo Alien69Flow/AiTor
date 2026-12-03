@@ -355,7 +355,8 @@ SocialAutomationLoops.configure('daily', { platforms: ['twitter', 'telegram'] })
 
 ## 🛡️ Reporte de Seguridad
 
-El reporte incluye:
+`SecurityAgent.formatReport()` compondría este texto, pero hoy nada lanza un
+escaneo: las cifras de abajo son un ejemplo de formato, no un resultado medido.
 
 ```
 🛡️ REPORTE DE SEGURIDAD
