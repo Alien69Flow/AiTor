@@ -27,7 +27,7 @@ Cada módulo vive en `?tab=…`, así que un enlace profundo, una recarga o el b
 | **Cosmos** | `cosmos` | Explorador embebido con tres fuentes: NASA Eyes, Sentry y Valhovey | `src/components/dashboard/SolarSystemTab.tsx` |
 | **Globe** | `globe` | Globo táctico en Cesium y globe.gl, con catálogo de capas por grupos, envolturas por altitud y esferas del sistema | `src/components/dashboard/GlobeDashboard.tsx`, `src/lib/globe-layers.ts` |
 | **Markets** | `markets` | Ocho sub-pestañas: Alerts, Feed, Markets, Monitor, Movers, Portfolio, Predictions y Signals | `src/components/dashboard/MarketsSection.tsx` |
-| **Games** | `games` | Cuatro juegos en navegador, reto diario reproducible, liga de temporada en servidor y GameFi del ecosistema | `src/components/games/GamesTab.tsx` |
+| **Games** | `games` | Quince juegos en navegador, reto diario reproducible, liga de temporada en servidor y GameFi del ecosistema | `src/components/games/GamesTab.tsx` |
 | **System** | `system` | Centro de control: ecosistema, tesorería, consola de ejecución, acceso e identidad, niveles, NFT y dominios, arsenal e integraciones | `src/components/dashboard/SystemTab.tsx` |
 
 ### Agents — el chat y sus oráculos
@@ -77,7 +77,7 @@ Criterio del proyecto (ROADMAP fase 13): cada panel declara su fuente y su fresc
 
 ### Games — arcade del ecosistema
 
-- **Cuatro juegos** que corren enteros en el navegador: Pulso orbital, Memoria de nodos, Reactor de pares y Veintiuna.
+- **Quince juegos** que corren enteros en el navegador; entre ellos Pulso orbital, Memoria de nodos, Reactor de pares y Veintiuna.
 - **Reto del día** reproducible: el mismo reto para todo el mundo hasta medianoche UTC, con su fórmula de puntos publicada.
 - **Liga de temporada** en servidor (`GET /api/league`, una fila por partida en Postgres) e historial local que funciona sin sesión.
 - **GameFi**: ADEX (Play HUB), ACE (motor de los juegos), DAO (gobernanza y tesorería) y AlienTrip (experiencias), con las direcciones públicas de la tesorería.
@@ -104,7 +104,7 @@ Criterio del proyecto (ROADMAP fase 13): cada panel declara su fuente y su fresc
 | `/.lovable/oauth/consent` | Consentimiento OAuth (ruta real, no catch-all) |
 | `*` | 404 |
 
-- Barra superior con las siete secciones en escritorio; barra inferior con seis en móvil (Juegos se abre por enlace `?tab=games`).
+- Barra superior con las siete secciones en escritorio; barra inferior con las siete en móvil.
 - Enlaces profundos: `?tab=agents|alien|cosmos|globe|markets|games|system`.
 - `SpaceBackground`, aviso de «sin conexión» (`OfflineNotice`) y *error boundary* por módulo, para que un fallo de un panel no tumbe la terminal.
 - Los módulos pesados —UAP, cosmos, globo, mercados, sistema y juegos— se cargan bajo demanda con `lazyWithRetry`; el chat entra en el bundle inicial. Tras un despliegue, la pestaña abierta reintenta el chunk nuevo en vez de quedarse muerta hasta recargar a mano.
@@ -158,7 +158,6 @@ El runtime lo dice su propio README: esta primera versión **no ejecuta shell, n
 | `GET /api/health` | Salud de datos y upstreams. `?compact=1` es público; el detalle exige `x-api-key: OPERATOR_KEY`. Cuatro estados por dataset (OK, STALE, EMPTY, ERROR) y `UNCONFIGURED` cuando falta la caché |
 | `POST /api/telegram-webhook` | Bot: chat, `/alerta`, memoria y dedupe. `?probe=1` es la sonda |
 | `GET /api/cron/price-alerts` | Disparo del cron de avisos (401 sin secreto) |
-| `GET /api/alerts` | Avisos de precio |
 | `GET /api/traffic` | Tráfico aéreo y marítimo, con ETag y 304 cuando hay caché |
 | `GET /api/gdelt` | Conflictos y eventos OSINT |
 | `GET /api/predictions` | Proxy de mercados de predicción |
@@ -167,7 +166,6 @@ El runtime lo dice su propio README: esta primera versión **no ejecuta shell, n
 | `GET /api/github` | Lectura de GitHub con lista blanca de repos |
 | `/api/mcp` | Servidor MCP (herramientas para clientes MCP) |
 | `POST /api/manus-callback` | Retorno de tareas de Manus |
-| `/api/update-dedupe` | Reserva de `update_id` |
 
 ## 🧱 Stack
 
