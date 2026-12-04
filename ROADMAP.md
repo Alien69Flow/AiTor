@@ -14,10 +14,6 @@ olas con la dependencia de cada bloque —datos, CI/tipos, webhook, CSP, UI—, 
 conflictos de fichero y cómo se valida cada ola. El detalle vive ahí: este
 fichero dice qué falta, aquel en qué orden entra.
 
-La comparación de las tres políticas CSP —#193, #194 y #198— origen por origen,
-qué absorbe cada una y por qué la política viva es la de #198 está en
-[`docs/csp-tres-politicas.md`](docs/csp-tres-politicas.md).
-
 ## Qué significa cada estado
 
 | Estado | Significa |
@@ -289,7 +285,6 @@ límite de gasto escrito.
 
 | Fecha | Cambio |
 |---|---|
-| 2026-12-02 | La política CSP viva queda escrita: [`docs/csp-tres-politicas.md`](docs/csp-tres-politicas.md) compara #193, #194 y #198 origen por origen, dice qué absorbe cada una y deja constancia de que se queda la de #198. |
 | 2026-11-20 | Fase 6 sin depender de Redis: `telegram_update_reservations` + `reserve_telegram_update()` reservan el `update_id` en Postgres cuando no hay Upstash, que es el caso de producción. El camino de Redis queda igual. Doce tests unitarios más el de punta a punta cubren las dos rutas y el caso de no tener ninguna. |
 | 2026-11-20 | Fase 5 lista para cerrarse: `docs/fase5-cron-punta-a-punta.md` dice qué tres variables crear en Vercel, cómo generar `CRON_SECRET` sin copiarlo de ningún sitio, y la prueba de punta a punta con dos avisos (uno que cruza y otro que no) que demuestra disparo selectivo, entrega y borrado del aviso usado. |
 | 2026-11-20 | Guardia semanal de producción: el workflow repite `--only=health` y `--only=conocimiento` sin secretos, y un test cruza los bloques de conocimiento con las preguntas de la sonda para que no pierda cobertura en silencio. El ✅ deja de depender de que alguien mire. |
