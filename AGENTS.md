@@ -292,6 +292,10 @@ GITHUB_TOKEN=                      # Para advisories
 
 ## Métricas del Sistema
 
+Es el boceto de lo que se querría medir, no un sistema en marcha: `SystemStats`
+no existe fuera de este documento y ningún proceso agrega propuestas, escaneos
+ni tiempos de respuesta.
+
 ```typescript
 interface SystemStats {
   proposals: {

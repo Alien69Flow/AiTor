@@ -32,10 +32,10 @@ publicador (`backend/socialPublisher.ts`) no tienen proceso que los ejecute ni
 credenciales de ninguna red.
 
 ## 🔐 Sistema de Auditoría de Seguridad (v.69.4) — escrito, sin programar
-- **Security Agent:** Escaneos automatizados de vulnerabilidades
+- **Security Agent:** Escaneos de vulnerabilidades bajo demanda (`npm audit`), sin programación
 - **Escaneos:** Quick (npm audit) y Full (completo)
-- **Frecuencias:** Diario (8 AM UTC), Semanal (Lunes 9 AM UTC)
-- **Integración:** GitHub Issues para vulnerabilidades críticas
+- **Frecuencias previstas:** Diario (8 AM UTC), Semanal (Lunes 9 AM UTC); nada las dispara
+- **Integración:** GitHub Issues para vulnerabilidades críticas — prevista, no escrita: el agente compone el informe y no abre issues
 
 Ningún escaneo está programado: `backend/agents/securityAgent.ts` sabe ejecutar
 `npm audit`, pero no hay nada que lo dispare a las 8:00 ni los lunes.
