@@ -1,6 +1,6 @@
 # Decisión del juez de la suite de evaluación
 
-**Estado:** propuesta abierta. La elige el equipo; hasta entonces nadie implementa el arnés.
+**Estado:** decisión propuesta y lista para aprobar: **A**, `gemini-3.8-flash` fijado por ID, clave de pago propia y tope duro de 60 $/mes hasta el 31-dic-2026. Falta el visto bueno (una línea); hasta entonces nadie implementa el arnés.
 
 **Contexto:** la especificación de `docs/suite-evaluacion.md` (PR #223) fija seis casos, el contrato de un caso y el volumen: 18 conversaciones y del orden de 150–250 juicios por ejecución, con tres repeticiones por aserción juzgada. Deja abierta, a propósito, quién emite los veredictos; esta nota resuelve esa decisión y sólo esa.
 
@@ -85,3 +85,40 @@ Por qué no las otras: **B** sólo si el presupuesto aprieta, aceptando más fal
 ## Lo que esta decisión no cubre
 
 Dónde vive el prompt en el repositorio (de ahí sale el hash y el disparador del job), si la puerta bloquea desde el primer día o avisa durante una calibración, y si los seis casos son bloqueantes o se empieza por E4 y E5. Son las otras decisiones que la especificación deja abiertas; ésta sólo elige quién juzga.
+
+## Decisión operativa, lista para aprobar
+
+Aprobar esto es una línea: **A — `gemini-3.8-flash` fijado por ID, clave de pago
+propia de la suite, temperatura 0, tres repeticiones, discrepancia = rojo, tope
+duro de 60 $ al mes hasta el 31-dic-2026.** Los parámetros de abajo son la parte
+que no debería volver a discutirse cada vez; el razonamiento está arriba, en
+«Recomendación».
+
+| Parámetro | Valor |
+|---|---|
+| Modelo | `gemini-3.8-flash`, ID fijo. Prohibido el descubrimiento dinámico |
+| Clave | `SUITE_JUDGE_API_KEY`, de pago y separada de la de `/api/mcp` |
+| Entrada / salida por juicio | ~1.200 / ~150 tokens |
+| Juicios por ejecución | 150–250: 18 conversaciones, seis casos, aserciones juzgadas ×3 |
+| Coste por ejecución | 0,22–0,37 $ hasta el 31-dic-2026 · 0,44–0,73 $ desde el 1-ene-2027 |
+| Tope por ejecución | 1,00 $: al alcanzarlo la ejecución **aborta**, no sigue |
+| Cuándo corre | 5 ejecuciones al día como máximo, sólo en cambios de prompt, corpus o router |
+| Tope mensual | **60 $** hasta el 31-dic-2026; al cambiar la tarifa se revisa antes de correr |
+| Se guarda en cada ejecución | ID y versión del modelo, versión de los casos, temperatura, hash del prompt y coste medido |
+
+**Criterio de aceptación del juez.** Tasa de aserciones inestables en las tres
+repeticiones **≤ 10 %**, y las seis mutaciones primarias de la suite ponen en
+rojo su aserción. Si se pasa del 10 %, se sube de modelo: no se relajan
+aserciones.
+
+**Si falla.** Primero se baja a B (Flash-Lite), aceptando más falsos verdes en E2
+y E4; nunca se recortan casos. Si el fallo es de privacidad —la suite empieza a
+juzgar salidas reales— se pasa a D o E, como ya dice «Privacidad».
+
+**Qué no desbloquea.** El banco de evaluación no existe: #223 fija los casos y
+nadie los ha ejecutado todavía. Aprobar el juez elige quién juzga, no que ya
+haya algo que juzgar.
+
+**Para aprobar o corregir.** Basta «A, aprobado», o el parámetro que quieras
+cambiar (`modelo`, `tope mensual`, `repeticiones`). Sin eso, y como dice el
+estado del documento, nadie implementa el arnés.
