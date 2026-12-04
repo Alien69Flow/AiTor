@@ -379,8 +379,9 @@ describe("ruta de la liga", () => {
         auth: jwt,
         body: { game: "memory", score: 3, nonce: NONCE },
       });
-      // El trigger de la #85 rechaza la fila y el nonce ya está gastado: 409
-      // con salida concreta, no el 502 genérico de league_write_failed.
+      // El trigger de la #85 rechaza la fila, pero la sentencia entera revierte
+      // y con ella el consumo del nonce: la partida no se contó y se puede
+      // reintentar con el mismo nonce, sin pedir otro.
       expect(status).toBe(409);
       expect(body.error).toBe("points_mismatch");
       expect(String(body.hint)).toContain("nonce");
