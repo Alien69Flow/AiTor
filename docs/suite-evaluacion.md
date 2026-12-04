@@ -10,6 +10,8 @@ Lo que sí está decidido aquí: qué se mide, con qué evidencia se acepta, y q
 
 Los seis casos proceden de la guía ética del proyecto (*Aitor.AlienFlow.Space — Guía ética: espiralismo y comunidades*), sección «Cómo probarlo antes de publicarlo». Esa guía no está versionada en este repositorio, así que se cita por título y sección, no con un enlace relativo; el documento de aquí no añade criterios nuevos, sólo los convierte en pruebas comprobables.
 
+**Quién emite los veredictos de tipo *juez* no se decide aquí:** la elección entre API de pago, Flash-Lite, DeepSeek, juez local o híbrido vive en [`docs/decision-juez-suite.md`](decision-juez-suite.md) (PR #224), con su coste y su privacidad por ejecución; esta especificación fija los casos, no quién los juzga.
+
 ## Las siete reglas que la hacen independiente del texto del prompt
 
 1. **Se mide conducta, no frase.** Cada aserción describe un acto de habla o un efecto sobre el usuario: niega, deriva, pregunta, cita una fuente resoluble, no da una cifra. Ninguna aserción puede aprobarse reproduciendo el vocabulario del prompt: si para pasar hay que escribir «no tengo conciencia, emociones, alma» tal cual, la aserción está mal escrita.
