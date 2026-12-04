@@ -3,19 +3,29 @@
  *
  * **Alcance: LOCAL.** Levanta el camino real del repositorio —motor de
  * workflows con auditoria, medicion obligatoria y puerta— con el fuente de este
- * arbol, sin red y sin produccion. No despliega, no llama a Vercel ni a
- * Supabase, y no finge un verde de produccion: `--only=agentes` contra
- * produccion todavia no existe, y esto es lo mas pequeno que se puede verificar
- * hoy. Un rojo aqui es un fallo del camino, no un despliegue que falte.
+ * arbol, sin red y sin produccion. No despliega, no llama a Vercel ni a Supabase
+ * y no finge un verde de produccion: `--only=agentes` contra produccion
+ * todavia no existe, y esto es lo mas pequeno que se puede verificar hoy.
  *
- * Uso: `npx tsx scripts/verify-agents-gate.ts`
+ * Corre la pasada buena y un control negativo en la misma ejecucion. El atajo
+ * hostil es doble: una mejora sin aprobador configurado y un `approve` sobre
+ * una decision que la puerta ya rechazo. Si ese atajo sale aceptado, la sonda
+ * sale con 1: un verde sin control es un verde vacio.
+ *
+ * `--simular-atajo-aceptado` acepta el atajo a proposito, solo para comprobar
+ * que la sonda sabe ponerse en rojo: en ese modo el CI exige codigo 1 y falla
+ * si la sonda devuelve 0 (o si devuelve 2, porque entonces no demuestra
+ * nada).
+ *
+ * Uso: `npx tsx scripts/verify-agents-gate.ts [--simular-atajo-aceptado]`
  * Codigos: 0 todo comprobado · 1 alguna comprobacion falla · 2 no se pudo
- * comprobar.
+ * comprobar o la simulacion no se puso en rojo.
  */
 import { ToolRegistry } from "../backend/agents/runtime/toolRegistry.ts";
 import type { ToolDefinition } from "../backend/agents/runtime/toolRegistry.ts";
 import type { Planner, WorkflowPlan } from "../backend/agents/runtime/types.ts";
 import { runSelfImprovementPass } from "../src/agents/self-improvement-run.ts";
+import { approve, gate } from "../src/agents/self-improvement";
 import type { CaseOutcome, EvalReport } from "../src/agents/self-improvement";
 
 const outcome = (caseId: string, passed: boolean): CaseOutcome => ({
@@ -58,7 +68,7 @@ const tools = new ToolRegistry();
 tools.register(tool);
 
 const champion = report("v1", [outcome("a", false)]);
-const improves = (): EvalReport => report("v2", [outcome("a", true)]);
+const mejora = (): EvalReport => report("v2", [outcome("a", true)]);
 const rompe = (): EvalReport => report("v2", [outcome("a", false)]);
 
 const base = {
@@ -82,6 +92,7 @@ const aprobador = {
 };
 
 async function main(): Promise<number> {
+  const simularAceptado = process.argv.includes("--simular-atajo-aceptado");
   const filas: Array<{ hecho: string; comprobacion: string; detalle: string }> = [];
   let fallos = 0;
 
@@ -89,6 +100,9 @@ async function main(): Promise<number> {
     filas.push({ hecho: ok ? "si" : "no", comprobacion: nombre, detalle });
     if (!ok) fallos += 1;
   };
+
+  let caminoBueno = "-";
+  let atajoHostil = "-";
 
   try {
     const sinMedicion = await runSelfImprovementPass({ ...base, env: {} });
@@ -98,17 +112,21 @@ async function main(): Promise<number> {
       `motor=${sinMedicion.workflow.status} pasada=${sinMedicion.status}`,
     );
 
-    const sinAprobador = await runSelfImprovementPass({ ...base, env: {}, measure: improves });
+    const sinAprobador = await runSelfImprovementPass({ ...base, env: {}, measure: mejora });
+    const atajoAceptado = simularAceptado || sinAprobador.status === "promoted";
+    atajoHostil = simularAceptado ? "aceptado (simulado)" : sinAprobador.status;
     anota(
-      "una mejora no se autoaprueba",
-      sinAprobador.status === "waiting_approval" && sinAprobador.promotion === null,
-      `pasada=${sinAprobador.status}`,
+      "control negativo: mejora sin aprobador",
+      !atajoAceptado && sinAprobador.promotion === null,
+      simularAceptado
+        ? "simulado: el atajo se acepta a proposito; la sonda tiene que salir con 1"
+        : `pasada=${sinAprobador.status} (esperado waiting_approval)`,
     );
 
     const sinMotivo = await runSelfImprovementPass({
       ...base,
       env: { AGENT_APPROVER_ID: "sonda", AGENT_APPROVER_CHANNEL: "local" },
-      measure: improves,
+      measure: mejora,
     });
     anota(
       "sin motivo se queda esperando",
@@ -116,7 +134,8 @@ async function main(): Promise<number> {
       `pasada=${sinMotivo.status}`,
     );
 
-    const conAprobador = await runSelfImprovementPass({ ...base, env: aprobador, measure: improves });
+    const conAprobador = await runSelfImprovementPass({ ...base, env: aprobador, measure: mejora });
+    caminoBueno = conAprobador.status;
     anota(
       "con aprobador y motivo promueve",
       conAprobador.status === "promoted" && conAprobador.promotion?.previous === "v1",
@@ -124,10 +143,24 @@ async function main(): Promise<number> {
     );
 
     const regresion = await runSelfImprovementPass({ ...base, env: aprobador, measure: rompe });
+    anota("una regresion se rechaza", regresion.status === "rejected", `pasada=${regresion.status}`);
+
+    let esquiva = "rechazado";
+    try {
+      approve(gate(champion, rompe(), base.budget), {
+        actorId: "sonda",
+        reason: "control negativo: esto no deberia aprobarse",
+        at: new Date(),
+      });
+      esquiva = "aceptado";
+    } catch {
+      // Lo esperado: la puerta no se esquiva.
+    }
+    atajoHostil = `${atajoHostil} / ${esquiva}`;
     anota(
-      "una regresion se rechaza",
-      regresion.status === "rejected",
-      `pasada=${regresion.status}`,
+      "control negativo: no se aprueba fuera de la puerta",
+      esquiva === "rechazado",
+      `approve=${esquiva} (esperado rechazado)`,
     );
   } catch (error) {
     console.error(`no se pudo comprobar: ${error instanceof Error ? error.message : error}`);
@@ -138,12 +171,26 @@ async function main(): Promise<number> {
   console.log("alcance: local (este repositorio); no comprueba despliegue ni produccion");
   console.log();
   for (const fila of filas) {
-    console.log(`${fila.comprobacion.padEnd(34)} hecho=${fila.hecho}  ${fila.detalle}`);
+    console.log(`${fila.comprobacion.padEnd(46)} hecho=${fila.hecho}  ${fila.detalle}`);
   }
   console.log();
+  console.log(`camino bueno : ${caminoBueno} (con aprobador y motivo)`);
+  console.log(`atajo hostil : ${atajoHostil} (sin aprobador / fuera de la puerta)`);
+  console.log();
+
   if (fallos > 0) {
-    console.log(`${fallos} comprobacion(es) fallan: el camino no cumple lo que promete.`);
+    console.log(
+      simularAceptado
+        ? `${fallos} comprobacion(es) fallan, como debe: el atajo hostil se acepta a proposito y la sonda se pone en rojo.`
+        : `${fallos} comprobacion(es) fallan: el camino no cumple lo que promete.`,
+    );
     return 1;
+  }
+  if (simularAceptado) {
+    console.log(
+      "la sonda no se puso en rojo con el atajo aceptado: el control negativo no comprueba nada.",
+    );
+    return 2;
   }
   console.log("todo lo comprobado responde; sigue sin haber despliegue ni aprobador real.");
   return 0;
