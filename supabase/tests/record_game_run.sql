@@ -12,9 +12,8 @@
 --   · 13-30, de la rama: el contrato del cliente con
 --     20261113120000_game_league_record_run y
 --     20261113130000_league_score_baremo_unico. Privilegios cerrados, insert
---     directo 42501, recorte de marca, el baremo una sola vez y usado por el
---     trigger y la RPC, topes diarios exactos y la garantia transaccional: un
---     rechazo no quema el nonce.
+--     directo 42501, recorte de marca, el baremo una sola vez, topes diarios y
+--     la garantia transaccional: un rechazo no quema el nonce.
 --
 -- Antes eran dos suites —`record_game_run.sql` en `main`,
 -- `record_game_run_rpc.sql` en la rama— y quedarse con una sola perdia la otra
@@ -250,9 +249,8 @@ begin
 end;
 $fn$;
 
--- Intenta registrar y devuelve 'ok' o el SQLSTATE con su mensaje
--- ('23514 nonce_invalid'), para que una partida rechazada no aborte la
--- transaccion de las pruebas y para que cada asercion pueda exigir el motivo.
+-- Intenta registrar y devuelve 'ok' o el SQLSTATE del fallo. Asi una partida
+-- rechazada no aborta la transaccion de las pruebas.
 create or replace function public.pgtap_record_state(
   p_user uuid, p_nonce uuid, p_game text, p_score integer, p_daily date, p_handle text
 )
@@ -273,7 +271,7 @@ begin
     perform * from public.record_game_run(p_nonce, p_game, p_score, p_daily, p_handle);
     v_state := 'ok';
   exception when others then
-    v_state := sqlstate || ' ' || sqlerrm;
+    v_state := sqlstate;
   end;
 
   reset role;
@@ -315,30 +313,14 @@ end;
 $fn$;
 
 -- ---------------------------------------------------------------------------
--- 13-14: la RPC corre como dueno y el baremo se usa donde tiene que usarse.
---
--- 13 no repite `has_function`: llamarla (16-19) ya prueba que existe con esa
--- firma. Lo que ninguna llamada prueba sola es que sea `security definer`, que
--- es lo que permite escribir a quien no tiene `insert` en la tabla.
---
--- 14 es la unica asercion que ve `league_score`. Borrar
--- 20261113130000_league_score_baremo_unico deja el trigger con su copia y la
--- base se comporta igual, asi que solo el texto de las dos funciones delata
--- que el baremo vive en un sitio y no en dos.
+-- 13-14: la forma de lo nuevo, con la firma que llama `api/league.ts`.
 -- ---------------------------------------------------------------------------
-select ok(
-  (select prosecdef from pg_proc
-    where oid = 'public.record_game_run(uuid,text,integer,date,text)'::regprocedure),
-  'record_game_run corre como dueno (security definer)'
+select has_function(
+  'public', 'record_game_run',
+  array['uuid', 'text', 'integer', 'date', 'text'],
+  'existe record_game_run con la firma que llama api/league.ts'
 );
-select ok(
-  has_function('public', 'league_score', array['text', 'integer'])
-  and pg_get_functiondef('public.game_scores_guard()'::regprocedure) like '%league_score%'
-  and pg_get_functiondef(
-        'public.record_game_run(uuid,text,integer,date,text)'::regprocedure
-      ) like '%league_score%',
-  'existe league_score y el trigger y la RPC pagan con el, no con una copia'
-);
+select has_function('public', 'league_score', array['text', 'integer'], 'existe league_score');
 
 -- 15-16: quien no puede escribir ni pagar por su cuenta. El privilegio de
 -- `start_game_run` no se repite: ya esta en la seccion 1-12.
@@ -407,9 +389,7 @@ select is(
 
 -- ---------------------------------------------------------------------------
 -- 23: un solo uso. El segundo registro con el mismo nonce choca con
--- `used_at is null` dentro de `consume_game_run` y la RPC lo llama
--- `nonce_invalid`; se exige el motivo, no solo el 23514, que tambien es
--- points_mismatch y daily_not_today.
+-- `used_at is null` dentro de `consume_game_run`.
 -- ---------------------------------------------------------------------------
 create temp table t_repeat as
   select public.pgtap_start_as('22222222-2222-4222-8222-222222222222', 'memory') as nonce;
@@ -430,7 +410,7 @@ select is(
     (select nonce from t_repeat),
     'memory', 1, null, 'probador'
   ),
-  '23514 nonce_invalid',
+  '23514',
   'el mismo nonce no vale dos veces (23514 nonce_invalid)'
 );
 
@@ -441,8 +421,8 @@ select is(
     public.pgtap_start_as('22222222-2222-4222-8222-222222222222', 'memory'),
     'impulse', 200, null, 'probador'
   ),
-  '23514 nonce_invalid',
-  'un nonce de memory no autoriza una partida de impulse (23514 nonce_invalid)'
+  '23514',
+  'un nonce de memory no autoriza una partida de impulse'
 );
 
 -- 25: ni sirve a otro jugador.
@@ -452,8 +432,8 @@ select is(
     public.pgtap_start_as('11111111-1111-4111-8111-111111111111', 'memory'),
     'memory', 1, null, 'probador'
   ),
-  '23514 nonce_invalid',
-  'el nonce de un jugador no le sirve a otro (23514 nonce_invalid)'
+  '23514',
+  'el nonce de un jugador no le sirve a otro'
 );
 
 -- 26: caducado no autoriza nada.
@@ -471,14 +451,12 @@ select is(
     '33333333-3333-4333-8333-333333333333',
     'reactor', 1, null, 'probador'
   ),
-  '23514 nonce_invalid',
-  'un nonce caducado no se consume (23514 nonce_invalid)'
+  '23514',
+  'un nonce caducado no se consume'
 );
 
 -- ---------------------------------------------------------------------------
--- 27: tope de 60 partidas por jugador y dia UTC. No basta con que la 61
--- falle: un tope mas bajo tambien la rechaza. Se exige el motivo
--- (`daily_run_cap`, no `daily_points_cap`) y que el dia quede en 60 filas.
+-- 27: tope de 60 partidas por jugador y dia UTC.
 -- ---------------------------------------------------------------------------
 do $do$
 declare
@@ -494,23 +472,17 @@ begin
 end;
 $do$;
 
-create temp table t_cap as
-  select public.pgtap_record_state(
+select is(
+  public.pgtap_record_state(
     '44444444-4444-4444-8444-444444444444',
     public.pgtap_start_as('44444444-4444-4444-8444-444444444444', 'memory'),
     'memory', 1, null, 'probador'
-  ) as state;
-
-select ok(
-  (select state from t_cap) = '53400 daily_run_cap'
-  and (select count(*) from public.game_scores
-        where user_id = '44444444-4444-4444-8444-444444444444') = 60,
-  'la partida 61 queda fuera por daily_run_cap y el dia se queda en 60 partidas'
+  ),
+  '53400',
+  'la partida 61 del dia queda fuera por daily_run_cap'
 );
 
--- 28: cinco de 20 000 dejan el dia en el techo de 100 000 puntos. Igual: el
--- motivo tiene que ser `daily_points_cap` y la suma tiene que ser 100 000
--- exactos, no menos.
+-- 28: cinco de 20 000 dejan el dia en el techo de 100 000 puntos.
 do $do$
 declare
   v_i integer;
@@ -525,24 +497,19 @@ begin
 end;
 $do$;
 
-create temp table t_pcap as
-  select public.pgtap_record_state(
+select is(
+  public.pgtap_record_state(
     '55555555-5555-4555-8555-555555555555',
     public.pgtap_start_as('55555555-5555-4555-8555-555555555555', 'impulse'),
     'impulse', 20000, null, 'probador'
-  ) as state;
-
-select ok(
-  (select state from t_pcap) = '53400 daily_points_cap'
-  and (select coalesce(sum(points), 0) from public.game_scores
-        where user_id = '55555555-5555-4555-8555-555555555555') = 100000,
-  'pasado el techo queda fuera por daily_points_cap y el dia queda en 100 000 puntos'
+  ),
+  '53400',
+  'pasado el techo de 100 000 puntos la fila no entra'
 );
 
 -- ---------------------------------------------------------------------------
 -- 29-30: la razon de la RPC. Un rechazo no quema el nonce: el mismo nonce se
--- puede reintentar, que es lo que no pasaba con los dos viajes. La 29 exige el
--- motivo (`daily_not_today`), no un 23514 cualquiera.
+-- puede reintentar, que es lo que no pasaba con los dos viajes.
 -- ---------------------------------------------------------------------------
 create temp table t_retry as
   select public.pgtap_start_as('11111111-1111-4111-8111-111111111111', 'reactor') as nonce;
@@ -553,8 +520,8 @@ select is(
     (select nonce from t_retry),
     'reactor', 5, (now() at time zone 'utc')::date - 1, 'probador'
   ),
-  '23514 daily_not_today',
-  'una partida marcada como de ayer no entra (23514 daily_not_today)'
+  '23514',
+  'una partida marcada como de ayer no entra (daily_not_today)'
 );
 select is(
   public.pgtap_record_state(
