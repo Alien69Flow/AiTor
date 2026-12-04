@@ -13,6 +13,10 @@
  * Redis es un objeto en memoria con la semántica de comandos que usa el módulo.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { deriveWebhookSecret } from "./_shared/webhook-secret";
+
+/** La firma que manda Telegram con el token de prueba: el mismo cálculo que el handler. */
+const FIRMA = deriveWebhookSecret("123:token-de-prueba");
 
 type Handler = (req: unknown, res: unknown) => Promise<unknown>;
 
@@ -77,7 +81,6 @@ vi.mock("./_shared/redis.js", () => ({
 
 const ENV_KEYS = [
   "TELEGRAM_BOT_TOKEN",
-  "TELEGRAM_WEBHOOK_SECRET",
   "MANUS_API_KEY",
   "SUPABASE_URL",
   "VITE_SUPABASE_URL",
@@ -100,7 +103,6 @@ beforeEach(() => {
   process.env.VITE_SUPABASE_ANON_KEY = JWT;
   // La que rompía el bot: presente, y no debe usarse.
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = PUBLISHABLE;
-  process.env.TELEGRAM_WEBHOOK_SECRET = "secreto-de-prueba";
   fake.state.hashes.clear();
   fake.state.expires.length = 0;
   fake.state.reads.length = 0;
@@ -187,7 +189,7 @@ async function run(body: unknown = update()): Promise<void> {
     {
       method: "POST",
       body,
-      headers: { host: "localhost", "x-telegram-bot-api-secret-token": "secreto-de-prueba" },
+      headers: { host: "localhost", "x-telegram-bot-api-secret-token": FIRMA },
       socket: { remoteAddress: "203.0.113.9" },
     },
     mockRes(),

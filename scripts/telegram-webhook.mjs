@@ -3,29 +3,42 @@
  * Diagnóstico y registro del webhook de AiTor en Telegram.
  *
  * El endpoint /api/telegram-webhook es "fail closed": solo acepta actualizaciones
- * firmadas con el mismo `secret_token` con el que se registró el webhook. Si el
- * secret no está en Vercel o el webhook no se registró con él, el bot contesta
- * 401 a Telegram y se queda mudo. Este script comprueba el estado real según
- * Telegram y (con --set) lo registra correctamente.
+ * firmadas con el `secret_token` con el que se registró el webhook. Ese secreto
+ * ya no se configura a mano: se deriva del token del bot con HMAC-SHA256, igual
+ * que hace el handler, así que no hay variable que olvidar ni dos valores que
+ * puedan discrepar. Este script comprueba el estado real según Telegram y (con
+ * --set) lo registra con el secreto derivado.
  *
  * Uso:
  *   node scripts/telegram-webhook.mjs            # estado (getWebhookInfo)
- *   node scripts/telegram-webhook.mjs --set      # registrar webhook + secret
+ *   node scripts/telegram-webhook.mjs --set      # registrar webhook con el secreto derivado
  *   node scripts/telegram-webhook.mjs --delete   # quitar webhook (polling)
  *
  * Variables (por entorno o en .env / .env.local de la raíz del proyecto):
- *   TELEGRAM_BOT_TOKEN        (obligatoria)
- *   TELEGRAM_WEBHOOK_SECRET   (obligatoria para --set)
+ *   TELEGRAM_BOT_TOKEN        (obligatoria: de ella sale el secreto)
  *   PUBLIC_URL                (opcional, por defecto https://aitor.alienflow.space)
  *
  * Nunca imprime tokens ni secretos: solo longitudes y confirmaciones.
  */
 
+import { createHmac } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Mismo contexto que `api/_shared/webhook-secret.ts`.
+ *
+ * Un `.mjs` no puede importar TypeScript, así que la construcción se repite
+ * aquí. El contexto lleva versión y está fijado por prueba: cambiarlo cambia
+ * todos los secretos y obliga a re-registrar el webhook.
+ */
+const SECRET_CONTEXT = 'aitor:telegram-webhook:secret:v1';
+
+/** El secreto derivado del token, byte a byte igual que el del handler. */
+const deriveSecret = (token) => createHmac('sha256', token).update(SECRET_CONTEXT).digest('hex');
 
 function loadDotEnv(file) {
   const path = join(ROOT, file);
@@ -50,21 +63,21 @@ if (args.has('--help') || args.has('-h')) {
 }
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
+const SECRET = TOKEN ? deriveSecret(TOKEN) : null;
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'https://aitor.alienflow.space').replace(/\/+$/, '');
 
 /** Enmascara cualquier aparición de un valor sensible dentro de un texto. */
 const mask = (text) => {
   let out = String(text ?? '');
-  for (const secret of [TOKEN, SECRET]) {
-    if (secret && secret.length > 6) out = out.split(secret).join('***');
+  for (const value of [TOKEN, SECRET]) {
+    if (value && value.length > 6) out = out.split(value).join('***');
   }
   return out;
 };
 
 async function telegram(method, payload) {
   if (!TOKEN) {
-    console.error('✖ Falta TELEGRAM_BOT_TOKEN (entorno o .env / .env.local).');
+    console.error('✖ Falta TELEGRAM_BOT_TOKEN (entorno o .env / .env.local): sin él no hay secreto.');
     process.exit(2);
   }
   const url = `https://api.telegram.org/bot${TOKEN}/${method}`;
@@ -119,14 +132,6 @@ async function main() {
   }
 
   if (mode === 'set') {
-    if (!SECRET) {
-      console.error(
-        '✖ Falta TELEGRAM_WEBHOOK_SECRET. Genéralo y guárdalo también como secreto de Vercel:\n' +
-          '    node -e "console.log(require(\'node:crypto\').randomBytes(32).toString(\'hex\'))"\n' +
-          '    vercel env add TELEGRAM_WEBHOOK_SECRET production',
-      );
-      process.exit(2);
-    }
     const expected = `${PUBLIC_URL}/api/telegram-webhook`;
     const info = await telegram('setWebhook', {
       url: expected,
@@ -135,7 +140,7 @@ async function main() {
       drop_pending_updates: false,
     });
     console.log(`✔ Webhook registrado en ${expected}`);
-    console.log('  (secret_token configurado; el mismo valor debe existir en Vercel)');
+    console.log(`  secret_token derivado del token del bot (${SECRET.length} caracteres)`);
     const after = await telegram('getWebhookInfo', {});
     printInfo(after);
     if (info.url !== expected) {
@@ -143,12 +148,11 @@ async function main() {
       process.exit(1);
     }
 
-    // El registro en Telegram y la variable en Vercel son dos mitades del mismo
-    // secreto. Se comprueba el endpoint desde fuera, sin token del bot: una
-    // petición con la firma correcta y otra sin firma. Con la firma, un 401
-    // significa que Vercel tiene OTRO valor y el bot está mudo desde ya; sin
-    // firma, un 200 significa que el endpoint sigue abierto (la variable aún no
-    // ha llegado a Vercel o falta el redeploy).
+    // El secreto sale del token, así que el registro en Telegram y lo que
+    // verifica el handler son el mismo cálculo. Se comprueba el endpoint desde
+    // fuera, sin token del bot: una petición con la firma derivada y otra sin
+    // firma. Con la firma, un 401 significa que el despliegue no deriva (build
+    // viejo) o que su token es otro, y el bot está mudo desde ya.
     const probe = async (headers) => {
       try {
         const res = await fetch(expected, {
@@ -166,11 +170,10 @@ async function main() {
 
     if (signed === 401) {
       console.error(
-        '✖ El endpoint rechaza la firma que acabas de registrar: en Vercel hay un\n' +
-          '  TELEGRAM_WEBHOOK_SECRET distinto (o ninguno de los dos coincide). Mientras\n' +
-          '  siga así Telegram recibirá 401 y el bot quedará mudo. Copia el valor de\n' +
-          '  TELEGRAM_WEBHOOK_SECRET de tu .env a las variables de Vercel (Production)\n' +
-          '  y vuelve a desplegar; o re-registra con el valor que ya tenga Vercel.',
+        '✖ El endpoint rechaza la firma derivada del token: ese despliegue no deriva el\n' +
+          '  secreto (build anterior) o su TELEGRAM_BOT_TOKEN es otro. Mientras siga así\n' +
+          '  Telegram recibirá 401 y el bot quedará mudo. Despliega este código y comprueba\n' +
+          '  que el token de Vercel (Production) es el mismo de este .env.',
       );
       process.exit(1);
     }
@@ -178,11 +181,8 @@ async function main() {
       console.log('✔ Endpoint cerrado: rechaza las peticiones sin firma (401).');
     } else if (unsigned === 200) {
       console.log(
-        '→ El endpoint sigue aceptando peticiones sin firma (200). El registro en\n' +
-          '  Telegram ya lleva el secreto, así que sólo falta la otra mitad: añade\n' +
-          '  TELEGRAM_WEBHOOK_SECRET a las variables de Vercel (Production) con el mismo\n' +
-          '  valor y despliega. Orden seguro: Telegram primero (el bot sigue\n' +
-          '  respondiendo), Vercel después (cierra el endpoint sin cortar el servicio).',
+        '→ El endpoint acepta peticiones sin firma (200): es un despliegue anterior a\n' +
+          '  la derivación o no tiene token. Despliega este código antes de seguir.',
       );
     } else {
       console.log(`→ No pude comprobar el endpoint (respuesta ${unsigned ?? 'sin red'}).`);
@@ -204,9 +204,9 @@ async function main() {
   }
   if (info.last_error_message && /401|unauthorized/i.test(info.last_error_message)) {
     console.log(
-      '→ Causa: el endpoint devuelve 401. O TELEGRAM_WEBHOOK_SECRET no está en Vercel, ' +
-        'o el webhook no se registró con ese secret_token. Re-registra con --set y ' +
-        'verifica el secreto en Vercel (producción).',
+      '→ Causa: el endpoint devuelve 401. O el despliegue no tiene TELEGRAM_BOT_TOKEN, ' +
+        'o es un build anterior que todavía exige TELEGRAM_WEBHOOK_SECRET. ' +
+        'Re-registra con --set y despliega este código.',
     );
     process.exit(1);
   }
