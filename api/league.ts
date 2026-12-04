@@ -268,7 +268,8 @@ function errorText(data: unknown): string {
 
 const MISSING_HINT =
   "Falta aplicar supabase/migrations/20261107210000_game_league.sql, la de antifraude " +
-  "(20261112150000) y la de record_game_run (20261113120000)";
+  "(20261112150000), la de record_game_run (20261113120000) y la del baremo " +
+  "(20261113130000)";
 
 /**
  * Traduce un fallo de las funciones de la liga a una respuesta concreta.
@@ -308,11 +309,12 @@ function leagueFailure(
   }
   if (/points_mismatch/.test(text)) {
     // El trigger de `game_scores` sólo debería ver puntos que ya calculó la
-    // base. Si salta, el nonce ya está gastado y la fila no entró: se responde
-    // 409 con una salida concreta en vez del 502 mudo de antes.
+    // base. Si salta, la sentencia aborta y con ella el consumo del nonce:
+    // la partida no se contó y el nonce sigue válido. Se responde 409 con
+    // una salida concreta en vez del 502 mudo de antes.
     return res.status(409).json({
       error: "points_mismatch",
-      hint: "La partida no se ha contado: pide un nonce nuevo y vuelve a jugarla",
+      hint: "La partida no se ha contado y el nonce sigue válido: reinténtala con el mismo nonce",
       season,
     });
   }
