@@ -1,8 +1,8 @@
 # Migración `record_game_run`: una sola puerta de escritura en la liga
 
-**Fecha:** 2026-11-13 · **Estado:** implementada en la PR #87 (`fix/liga-record-run`, `a2437a1`), pendiente de revisión y de `supabase db push` · **Ámbito:** esquema + `api/league.ts` + `tests/api/league.test.ts`.
+**Fecha:** 2026-11-13 · **Estado:** implementada en la PR #87 (`fix/liga-record-run`, `be6abb`), CI en verde, pendiente de revisión y de `supabase db push` · **Ámbito:** esquema (tres migraciones) + `api/league.ts` + `tests/api/league.test.ts`.
 
-Este documento fija el contrato: qué hace la migración, cómo cambia la ruta, cómo se actualizan las pruebas y en qué orden se despliega. La implementación ya existe en la PR; lo de aquí es la referencia para revisarla y para no improvisar si hay que rehacerla.
+Este documento fija el contrato: qué hacen las migraciones, cómo cambia la ruta, cómo se actualizan las pruebas y en qué orden se despliega. La implementación ya existe en la PR; lo de aquí es la referencia para revisarla y para no improvisar si hay que rehacerla.
 
 ## El problema, en una frase
 
@@ -12,9 +12,17 @@ La solución no es «un insert más seguro», es **una sola función que hace la
 
 ---
 
-## 1. Migración `supabase/migrations/20261113120000_game_league_record_run.sql`
+## 1. Las tres migraciones encadenadas
 
-### 1.1 Permisos: cerrar la tabla
+| Migración | Qué hace | Estado |
+|---|---|---|
+| `20261113090000_game_scores_points_guard.sql` | el trigger `game_scores_guard`: nonce obligatorio y ya gastado, puntos recalculados en la base, reto del día y los dos topes diarios | ya en `main` |
+| `20261113120000_game_league_record_run.sql` | cierra las escrituras del cliente y crea `record_game_run` | en la PR #87 |
+| `20261113130000_league_score_baremo_unico.sql` | crea `league_score` y recrea el trigger y la RPC para usarlo | en la PR #87 |
+
+La tercera **depende** de la segunda: recrea las dos funciones que ésta crea (`game_scores_guard` y `record_game_run`), y no tiene sentido aplicarla antes. Las dos se aplican sobre la primera: el `drop trigger if exists` + `create trigger` y el `create or replace` dejan el estado correcto aunque `20261113090000` no se haya aplicado todavía.
+
+### 1.1 Permisos: cerrar la tabla (`20261113120000`, repetidos en `20261113130000`)
 
 ```sql
 -- 1. La tabla deja de aceptar escrituras directas.
@@ -25,7 +33,7 @@ revoke insert on public.game_scores from anon, authenticated;
 revoke all on function public.consume_game_run(uuid, text) from public, anon, authenticated;
 ```
 
-Comprobación de firma antes de aplicar: la función tiene que existir como `consume_game_run(uuid, text)` (la de `20261112150000`). Si el `revoke` no casa, no falla: simplemente no revoca nada y el agujero sigue abierto. Verificarlo con:
+Van en `20261113120000` y se repiten en `20261113130000` para que cada fichero deje el estado final por sí mismo. Comprobación de firma antes de aplicar: la función tiene que existir como `consume_game_run(uuid, text)` (la de `20261112150000`). Si el `revoke` no casa, no falla: simplemente no revoca nada y el agujero sigue abierto. Verificarlo con:
 
 ```sql
 select p.oid::regprocedure
@@ -33,7 +41,7 @@ select p.oid::regprocedure
  where n.nspname = 'public' and p.proname = 'consume_game_run';
 ```
 
-### 1.2 La RPC
+### 1.2 La RPC (`20261113120000`, recreada en `20261113130000`)
 
 ```sql
 create or replace function public.record_game_run(
@@ -63,12 +71,9 @@ begin
     raise exception 'unknown_game' using errcode = '22023';
   end if;
 
-  -- Misma tabla que `LEAGUE_POINTS` + `MAX_SCORE` en api/league.ts.
-  v_score := least(
-    greatest(coalesce(p_score, 0), 0),
-    case p_game when 'impulse' then 20000 when 'memory' then 12 else 2000 end
-  );
-  v_points := case p_game when 'memory' then v_score * 40 else v_score end;
+  -- Una sola tabla de puntos para todo: la de `league_score` (§1.5).
+  select ls.score, ls.points into v_score, v_points
+    from public.league_score(p_game, p_score) as ls;
 
   -- Etiqueta visible: letras, numeros y tres separadores, entre 2 y 32.
   v_handle := left(regexp_replace(coalesce(p_handle, ''), '[^a-zA-Z0-9._-]', '', 'g'), 32);
@@ -98,6 +103,8 @@ revoke all on function public.record_game_run(uuid, text, integer, date, text) f
 grant execute on function public.record_game_run(uuid, text, integer, date, text) to authenticated;
 ```
 
+En `20261113120000` el recorte y el cálculo iban aquí mismo, con el `case` por juego; `20261113130000` los sustituye por `league_score`. El resto —el nonce, la etiqueta, la respuesta— es idéntico.
+
 ### 1.3 Por qué esto no quema el nonce
 
 La función es **una sola sentencia** desde el punto de vista del cliente. `consume_game_run` escribe `used_at`; cualquier `raise` posterior (tope diario, `points_mismatch`, `daily_not_today`, violación de índice) aborta la sentencia y **revierte también ese `used_at`**. Consecuencias, que son el motivo de la migración:
@@ -122,6 +129,19 @@ La función es **una sola sentencia** desde el punto de vista del cliente. `cons
 | función ausente | `42883` | 503 con el nombre de la migración |
 
 El trigger `game_scores_guard` sigue enganchado: es la red de seguridad si alguien escribe por otra vía. Los topes diarios siguen viviendo ahí porque una política RLS no puede sumar filas vecinas.
+
+### 1.5 La tercera migración: `league_score` en un solo sitio (`20261113130000`)
+
+La tabla de puntos estaba copiada en dos sitios que no se despliegan a la vez: `game_scores_guard` (`20261113090000`) la usaba para recalcular los puntos esperados, y `record_game_run` (`20261113120000`) para recortar la marca y pagar. Dos copias del mismo baremo es una desincronización esperando a pasar: si alguien sube el techo de `impulse` en una y no en la otra, la RPC escribe puntos que el trigger rechaza y el jugador ve un 409 por una partida que jugó bien.
+
+`20261113130000_league_score_baremo_unico.sql` deja el baremo una sola vez:
+
+- Nueva `public.league_score(p_game text, p_score integer)`, `immutable`, que devuelve la marca ya recortada y los puntos (impulse 20 000; memory 12 × 40; reactor 2 000). No la llama el cliente: `revoke all` a `public`, `anon` y `authenticated`; solo la usan funciones que corren como dueño.
+- `game_scores_guard` se recrea para pedir los puntos esperados a `league_score` en vez de tener su copia. `new.score` sigue sin reescribirse: eso es una decisión aparte, con su propia prueba.
+- `record_game_run` se recrea para recortar y pagar con el mismo `league_score`; el recorte que llevaba dentro ya no vive ahí.
+- El trigger se vuelve a poner con `drop trigger if exists` y `create trigger`, así el fichero deja el estado correcto aunque se aplique sobre una base a la que le falta `20261113090000`.
+
+No cambia comportamiento: los mismos topes, los mismos errores y el mismo 409. Solo quita la segunda copia del baremo, y por eso va después de `20261113120000`.
 
 ---
 
@@ -194,7 +214,8 @@ Y una constante nueva, para que el 503 diga **todas** las migraciones que pueden
 ```ts
 const MISSING_HINT =
   "Falta aplicar supabase/migrations/20261107210000_game_league.sql, la de antifraude " +
-  "(20261112150000) y la de record_game_run (20261113120000)";
+  "(20261112150000), la de record_game_run (20261113120000) y la del baremo " +
+  "(20261113130000)";
 ```
 
 ### 2.3 El POST: de dos viajes a uno
@@ -216,7 +237,7 @@ Se borra el bloque de consumo + el insert, y en su lugar va una sola llamada:
 -    const inserted = await rest("game_scores", { token, method: "POST", … });
 -    if (!inserted.ok) { /* mapa de errores del trigger */ }
 +    // Una sola llamada: consume el nonce, recorta la marca, calcula puntos e
-+    // inserta, todo en la misma transacción dentro de Postgres.
++    // inserta, todo en la misma transaccion dentro de Postgres.
 +    const season = seasonOf();
 +    const recorded = await rest("rpc/record_game_run", {
 +      token,
@@ -321,19 +342,21 @@ La de `42883` es la que protege el orden de despliegue: si se mergea el código 
 
 ## 4. Orden de despliegue y rollback
 
-Es un par, y el orden importa:
+Ahora son **tres** migraciones encadenadas, y el orden importa: `20261113090000` (ya en `main`), `20261113120000` y `20261113130000`.
 
-1. `supabase db push --project-ref pnyigikagdxqaogbiift` (aplica `20261113090000` y `20261113120000`).
+1. `supabase db push --project-ref pnyigikagdxqaogbiift`: aplica la de `record_game_run` y, detrás, la del baremo. En una base que ya tiene la de `20261113090000` (es el caso de producción) entran esas dos en orden; en una base limpia entran las tres.
 2. Merge de la PR y despliegue de Vercel.
 
 Estados intermedios, aceptables pero conviene conocerlos:
 
-- **Solo código**: `record_game_run` no existe → 503 `league_table_missing` con el nombre de la migración en cada envío. El juego sigue funcionando; la liga no puntúa.
-- **Solo migración**: el insert directo ya no tiene permiso y el código viejo intenta `rpc/consume_game_run`, que ya no puede ejecutar → 502/503. Igual de inofensivo, pero más ruidoso.
+- **Solo código** (`20261113120000` y `20261113130000` sin aplicar): `record_game_run` no existe → **503** `league_table_missing` con el nombre de la migración en cada envío. El juego sigue funcionando; la liga no puntúa.
+- **Solo migraciones** (aplicadas antes del merge): el insert directo ya no tiene permiso y el código viejo intenta `rpc/consume_game_run`, que ya no puede ejecutar → **502/503**. Igual de inofensivo, pero más ruidoso.
+- **`20261113120000` sin `20261113130000`**: todo funciona, pero con el baremo duplicado; la tercera solo quita la copia. Aplicarlas seguidas deja el mismo estado que aplicar solo la primera, con el baremo en un sitio.
+- **`20261113130000` sin `20261113120000`**: no debe hacerse. La tercera recrea funciones que crea la segunda; sin ellas el `create or replace` no tiene qué sustituir y el envío no tiene RPC.
 
-No hay pérdida de partidas en ninguno de los dos: el perfil y el historial viven en el navegador (`src/lib/games-hub.ts`) y no dependen de la liga.
+No hay pérdida de partidas en ninguno de los estados: el perfil y el historial viven en el navegador (`src/lib/games-hub.ts`) y no dependen de la liga. Aviso: ahora mismo la liga ya no puntúa en producción, porque falta aplicar la migración de #85 (`20261113090000`), que es la que introduce el trigger.
 
-**Rollback**: `create policy "players insert their own runs" …` y `grant execute on function public.consume_game_run(uuid, text) to authenticated;` restauran el camino viejo. `drop function public.record_game_run(uuid, text, integer, date, text);` quita la nueva. Con el código nuevo desplegado, el rollback deja la liga en 503; por eso el orden natural es código viejo + base nueva, nunca al revés.
+**Rollback**: primero se devuelve `game_scores_guard` a su forma de `main` —volver a aplicar `20261113090000`— y solo después se quita el baremo con `drop function public.league_score(text, integer);`; al revés, el trigger quedaría llamando a una función que ya no existe y toda escritura fallaría. Después, `create policy "players insert their own runs" …` y `grant execute on function public.consume_game_run(uuid, text) to authenticated;` restauran el camino viejo, y `drop function public.record_game_run(uuid, text, integer, date, text);` quita la RPC. Con el código nuevo desplegado, el rollback deja la liga en 503; por eso el orden natural es código viejo + base nueva, nunca al revés.
 
 ---
 
@@ -344,7 +367,7 @@ No hay pérdida de partidas en ninguno de los dos: el perfil y el historial vive
 ```bash
 supabase start
 supabase db reset                 # aplica todas las migraciones
-supabase test db                  # pgTAP existente (supabase/tests/)
+supabase test db supabase/tests   # lo mismo que corre el CI
 ```
 
 Prueba manual del cierre, con una sesión normal:
@@ -364,14 +387,31 @@ select * from public.record_game_run('<NONCE>'::uuid, 'memory', 3, null, 'tester
 -- 4) reutilizar el nonce: 23514 nonce_invalid
 ```
 
-### 5.2 Lo que falta y conviene añadir
+### 5.2 pgTAP y el CI, que ya existen
 
-- **pgTAP de `record_game_run`** en `supabase/tests/`: nonce válido, nonce repetido, nonce caducado, `daily_run_cap` y comprobación de que tras un fallo el nonce **sigue** con `used_at is null`. Esto último es la prueba de la garantía transaccional y hoy no existe.
-- **El job `supabase test db`** del bloque M de la issue #86: sin él, todo lo anterior sigue siendo manual.
+La pgTAP de `record_game_run` **existe**: `supabase/tests/record_game_run.sql`, `plan(30)` —las 12 del ciclo de vida que ya estaban en `main` y 18 nuevas de esta rama—. No falta: está escrita y la ejecuta el CI.
+
+Qué cubre la suite:
+
+- El ciclo de vida del nonce: hay nonce, es de un solo uso, no cruza de juego ni de jugador, y caduca.
+- El contrato del cliente: el insert directo da **42501**, y llamar `consume_game_run` desde `authenticated` tampoco pasa.
+- La marca recortada al techo del juego, los dos topes diarios y el 409 `points_mismatch`.
+- La garantía transaccional: un envío rechazado por `daily_not_today` deja `used_at is null` y el mismo nonce entra después.
+- Si falta la función, **503** con el nombre de la migración en el `hint`.
+
+El CI no depende del cuerpo de la PR: `.github/workflows/pgtap.yml` corre en cada push a `main` y en cada PR, levanta Postgres con `supabase db start` y ejecuta `supabase test db supabase/tests`. Después:
+
+- deja el TAP por fichero y el resumen (`Files=5`, `Tests=…`) en el log y en el `step summary`;
+- un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no puede pasar desapercibida tras un `Result: PASS` con un total más bajo;
+- cada aserción en rojo aparece como anotación del check (`::error file=…,line=…`), con el número de aserción y la descripción.
+
+Evidencia concreta: PR #87, check **supabase pgTAP** (check run `144371681129`, run `47139758397`) sobre `be6abb`, con `Files=5, Tests=116` y la anotación «5 suites declaran 116 aserciones; pg_prove ejecutó 116». Las cinco suites y sus planes: `record_game_run.sql` (30), `games_scores_guard.sql` (19), `rls_creditos.sql` (24), `crypto_payments_esquema.sql` (30) y `record_csp_reports.sql` (13).
+
+> El cuerpo de la PR dice «`Files=5, Tests=111`» y `plan(25)`: eso era el commit `e4a87e0`. Al quitar la aserción de privilegio duplicada, la suite volvió a 30 = 12 + 18 y el total a 116. El número que manda es el de la anotación del check, no el del cuerpo.
 
 ---
 
-## 6. Límites conocidos de esta migración
+## 6. Límites conocidos de estas migraciones
 
 - `record_game_run` **no impide** que alguien con sesión y un script pida 200 nonces y registre 60 partidas al día con la marca máxima. Cierra el camino directo, no la automatización.
 - El `SELECT` sigue siendo público y `game_season_table` expone `user_id` (bloque J de la issue #86).
@@ -380,8 +420,8 @@ select * from public.record_game_run('<NONCE>'::uuid, 'memory', 3, null, 'tester
 
 ## Referencias
 
-- Implementación: PR #87, `supabase/migrations/20261113120000_game_league_record_run.sql`, `api/league.ts`, `tests/api/league.test.ts`.
-- Base previa: `20261107210000_game_league.sql` (tabla y vista) y `20261112150000_game_league_anticheat.sql` (nonces).
-- Trigger que sigue de red: `20261113090000_game_scores_points_guard.sql`.
-- Pruebas pgTAP actuales: `supabase/tests/game_scores_guard.sql` (PR #88).
+- Implementación: PR #87 (`fix/liga-record-run`, `be6abb`), `supabase/migrations/20261113120000_game_league_record_run.sql` y `20261113130000_league_score_baremo_unico.sql`, `api/league.ts`, `tests/api/league.test.ts`.
+- Base previa: `20261107210000_game_league.sql` (tabla y vista), `20261112150000_game_league_anticheat.sql` (nonces) y `20261113090000_game_scores_points_guard.sql` (trigger y topes).
+- Pruebas pgTAP: `supabase/tests/record_game_run.sql` (30 aserciones) y las otras cuatro suites de `supabase/tests`.
+- CI: `.github/workflows/pgtap.yml`, job `supabase pgTAP`, run `47139758397` y check run `144371681129` sobre `be6abb`.
 - Issue con el bloque «Siguiente PR acordada»: #86.
