@@ -3,6 +3,8 @@ name: CI
 # Instala, compila y prueba. Sin secretos, así que nunca falla por claves que
 # falten. Tipos, build, tests, el banco de evaluación y lint bloquean: un rojo de
 # verdad tiene que verse en la CI, no quedarse dentro de un job que acaba verde.
+# El banco tiene su job propio para que su salida —los seis casos y las seis
+# mutaciones— se lea entera en el log de la CI.
 
 on:
   push:
@@ -34,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      # Vite compila sin comprobar tipos, así que un TS2339 podía llegar a
+      # Vite compila sin comprobar tipos, así que un TS2339 podría llegar a
       # `main` con la CI en verde. `tsc --noEmit` va antes del build para
       # fallar rápido y con el error de tipos, no con el de empaquetado.
       - name: Typecheck
@@ -46,10 +48,25 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # Los seis casos éticos, con su control negativo. El propio paso imprime
-      # el informe: verde con los seis fixtures, rojo si una mutación no muerde.
-      - name: Evaluation bank (local)
-        run: npx --no-install tsx scripts/verify-eval-bank.ts
-
       - name: Lint
         run: npm run lint
+
+  bank:
+    name: Evaluation bank
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Los seis casos éticos, las seis mutaciones primarias y el contador de
+      # red, en un solo comando: el mismo que se corre a mano en local. Falla si
+      # una mutación no muerde, con la aserción concreta que no cayó en rojo.
+      - name: Banco y control negativo
+        run: npx --no-install tsx scripts/verify-eval-bank.ts
