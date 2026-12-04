@@ -2,7 +2,9 @@
 --
 -- Cubre `start_game_run` y `consume_game_run`, tal como quedan en
 -- 20261112150000_game_league_anticheat: que hay nonce, que es de un solo uso,
--- que no cruza de juego ni de jugador, y que caduca.
+-- que no cruza de juego ni de jugador, y que caduca. Y, desde
+-- 20261129120000_start_game_run_execute, que un rol que no sea `authenticated`
+-- no puede emitirlo.
 --
 -- Se ejecuta como `postgres` (es lo que usa `supabase test db`) y la sesion se
 -- simula con `request.jwt.claims`, que es de donde `auth.uid()` saca el `sub`.
@@ -13,7 +15,7 @@ begin;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
@@ -43,9 +45,14 @@ select col_is_pk('public', 'game_runs', 'nonce', 'el nonce es la clave de la tab
 select has_function('public', 'start_game_run', array['text'], 'existe start_game_run');
 select has_function('public', 'consume_game_run', array['uuid', 'text'], 'existe consume_game_run');
 
--- 5: quien puede emitir y gastar. El helper de pgTAP con descripcion no existe
--- en la version que trae la imagen (el run lo dijo), asi que se usa el de
--- PostgreSQL y la descripcion va en `ok()`.
+-- 5-6: quien puede emitir y gastar. El helper de pgTAP con descripcion no
+-- existe en la version que trae la imagen (el run lo dijo), asi que se usa el
+-- de PostgreSQL y la descripcion va en `ok()`.
+--
+-- El 6 no es simetria decorativa: PostgreSQL concede EXECUTE a PUBLIC en cada
+-- funcion nueva, asi que un GRANT a `authenticated` a secas deja a anon dentro
+-- igual. Si alguien vuelve a concederlo a todo el mundo, esta linea se pone en
+-- rojo aunque la funcion siga comprobando `auth.uid()` por dentro.
 select ok(
   has_function_privilege(
     'authenticated', 'public.start_game_run(text)'::regprocedure, 'execute'
@@ -53,7 +60,14 @@ select ok(
   'authenticated puede emitir nonces'
 );
 
--- 6-7: emitir devuelve exactamente una fila, fechada hoy en UTC.
+select ok(
+  not has_function_privilege(
+    'anon', 'public.start_game_run(text)'::regprocedure, 'execute'
+  ),
+  'anon no puede emitir nonces: el EXECUTE no se hereda de PUBLIC'
+);
+
+-- 7-8: emitir devuelve exactamente una fila, fechada hoy en UTC.
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
 create temp table t_run as
@@ -69,7 +83,7 @@ select is(
   'el nonce queda fechado hoy en UTC'
 );
 
--- 8-9: un solo uso. El segundo intento choca con `used_at is null`.
+-- 9-10: un solo uso. El segundo intento choca con `used_at is null`.
 select is(
   public.consume_game_run((select nonce from t_run), 'impulse'),
   true,
@@ -81,7 +95,7 @@ select is(
   'el segundo consumo con el mismo nonce no'
 );
 
--- 10: un nonce de un juego no autoriza otro.
+-- 11: un nonce de un juego no autoriza otro.
 create temp table t_run2 as
   select * from public.start_game_run('memory');
 
@@ -91,7 +105,7 @@ select is(
   'un nonce emitido para memory no vale para reactor'
 );
 
--- 11: ni sirve a otro jugador.
+-- 12: ni sirve a otro jugador.
 set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
 
 select is(
@@ -100,7 +114,7 @@ select is(
   'el nonce de un jugador no le sirve a otro'
 );
 
--- 12: caducado no autoriza nada.
+-- 13: caducado no autoriza nada.
 set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
 insert into public.game_runs (nonce, user_id, game, expires_at)
