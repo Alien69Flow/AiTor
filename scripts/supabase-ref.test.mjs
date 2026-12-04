@@ -5,36 +5,54 @@ import { describe, expect, it } from "vitest";
 const root = process.cwd();
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 
-/** Proyecto de base de datos, migraciones e identidad: `config.toml`. */
+/**
+ * Los dos proyectos, por su nombre.
+ *
+ * `DB_REF` es base de datos, migraciones **e identidad**: hoy las tres viven en
+ * el mismo proyecto, y eso lo dicen `config.toml`, las `AUTH_*` de la app y el
+ * bot. `FUNCTIONS_REF` es sólo las Edge Functions, que se despliegan con el ref
+ * escrito en el comando.
+ */
 const DB_REF = "pnyigikagdxqaogbiift";
-/** Proyecto de las Edge Functions: se despliegan con ref explícito. */
 const FUNCTIONS_REF = "wkdtvrxavkhbifjtvvdw";
-/** Proyecto de identidad: GoTrue con Google y `profiles`; es el de la base. */
-const AUTH_REF = DB_REF;
-
-const configRef = read("supabase/config.toml").match(
-  /project_id\s*=\s*"([a-z0-9]+)"/,
-)?.[1];
-const botRef = read("api/telegram-webhook.ts").match(
-  /'(https:\/\/([a-z0-9]+)\.supabase\.co)'/,
-)?.[2];
-const pkg = JSON.parse(read("package.json"));
 
 /**
- * El ref de la URL que sigue a la constante. Sin regex construido: un
- * `new RegExp` con el nombre dentro necesita doble escape y CodeQL lo marca
- * como escape inútil (10 avisos). Busca el nombre y toma la primera URL de
- * lo que sigue, valga comillas simples o dobles y aunque la línea envuelva.
+ * El ref de Supabase que declara una constante.
+ *
+ * Recorta la declaración —del nombre al `;`—, así que vale igual cuando el
+ * valor va en la misma línea que cuando la URL cae detrás de sus fallbacks
+ * `||` en las líneas siguientes. Exige **un solo** ref en la declaración: si
+ * hay dos no hay una respuesta, y se lanza en vez de quedarse con la primera.
+ * Sin `new RegExp` con el nombre dentro: eso pide doble escape y CodeQL lo
+ * marca como escape inútil.
  */
 const constant = (path, name) => {
   const text = read(path);
   const at = text.indexOf(`${name} =`);
-  if (at < 0) return null;
-  const after = text.slice(at, at + 400);
-  const start = after.indexOf("https://");
-  if (start < 0) return null;
-  return after.slice(start + "https://".length).split(".supabase.co")[0];
+  if (at < 0) throw new Error(`${path}: no encuentro «${name} =»`);
+  const end = text.indexOf(";", at);
+  if (end < 0) throw new Error(`${path}: la declaración de ${name} no acaba en «;»`);
+  const refs = [
+    ...new Set(
+      [...text.slice(at, end).matchAll(/https:\/\/([a-z0-9]+)\.supabase\.co/g)].map(
+        (match) => match[1],
+      ),
+    ),
+  ];
+  if (refs.length !== 1) {
+    throw new Error(
+      `${path}: ${name} declara ${refs.length} refs (${refs.join(", ") || "ninguno"})`,
+    );
+  }
+  return refs[0];
 };
+
+/** El default con el que un script despliega: `SUPABASE_PROJECT_REF` o su literal. */
+const deployRef = (path) =>
+  read(path).match(/const PROJECT_REF = process\.env\.SUPABASE_PROJECT_REF \|\| "([a-z0-9]+)"/)?.[1];
+
+const configRef = read("supabase/config.toml").match(/project_id\s*=\s*"([a-z0-9]+)"/)?.[1];
+const pkg = JSON.parse(read("package.json"));
 
 describe("ref de Supabase por trabajo", () => {
   it("config.toml declara el proyecto de base de datos, el de las migraciones", () => {
@@ -42,9 +60,9 @@ describe("ref de Supabase por trabajo", () => {
   });
 
   it("el bot llama a las funciones, que viven en el de funciones", () => {
-    expect(botRef).toBe(FUNCTIONS_REF);
+    expect(constant("api/telegram-webhook.ts", "const SUPABASE_URL")).toBe(FUNCTIONS_REF);
     // Si coincidieran, `db push` y `functions deploy` volverían a pisarse.
-    expect(botRef).not.toBe(configRef);
+    expect(FUNCTIONS_REF).not.toBe(configRef);
   });
 
   it("edge:deploy despliega con el ref de funciones explícito, no con config.toml", () => {
@@ -53,22 +71,16 @@ describe("ref de Supabase por trabajo", () => {
     expect(script).not.toContain(configRef);
   });
 
-  it("los scripts de despliegue usan el de funciones, no el de config.toml", () => {
-    expect(read("scripts/deploy-all.mjs")).toContain(`"${FUNCTIONS_REF}"`);
-    // `chat:deploy` tiene su propio default; si alguien lo cambia al de
-    // base de datos, desplegaría `chat` donde no hay funciones y la sonda de
-    // salud daría 404 sin que este test lo viera.
-    const deployChat = read("scripts/deploy-chat.mjs").match(
-      /const PROJECT_REF = process\.env\.SUPABASE_PROJECT_REF \|\| "([a-z0-9]+)"/,
-    )?.[1];
-    expect(deployChat).toBe(FUNCTIONS_REF);
+  it("los scripts de despliegue usan el de funciones por defecto", () => {
+    // El default, no una mención: la cabecera de `deploy-all.mjs` ya nombra
+    // `wkdt…` en un comentario, así que un `toContain` pasaría sin el default.
+    expect(deployRef("scripts/deploy-all.mjs")).toBe(FUNCTIONS_REF);
+    expect(deployRef("scripts/deploy-chat.mjs")).toBe(FUNCTIONS_REF);
   });
 
   it("cada --project-ref de la documentación es el de funciones", () => {
     const doc = read("docs/edge-functions.md");
-    const targets = [...doc.matchAll(/--project-ref\s+([a-z0-9]+)/g)].map(
-      (m) => m[1],
-    );
+    const targets = [...doc.matchAll(/--project-ref\s+([a-z0-9]+)/g)].map((match) => match[1]);
     expect(targets.length).toBeGreaterThan(0);
     expect(targets.every((ref) => ref === FUNCTIONS_REF)).toBe(true);
   });
@@ -77,12 +89,11 @@ describe("ref de Supabase por trabajo", () => {
     const client = "src/integrations/supabase/client.ts";
     // Las constantes, no los comentarios: client.ts nombra los dos refs al
     // explicarse, así que un `toContain` pasaría cambiando la de auth.
-    expect(constant(client, "AUTH_URL_FALLBACK")).toBe(AUTH_REF);
     expect(constant(client, "DATA_URL_FALLBACK")).toBe(FUNCTIONS_REF);
-    expect(constant("api/mcp.ts", "const AUTH_URL")).toBe(AUTH_REF);
-    expect(constant("api/league.ts", "const AUTH_URL")).toBe(AUTH_REF);
-    // La base de datos y la identidad comparten proyecto a propósito: es el
-    // que tiene `auth.users`, `profiles` y las tablas que migra `db push`.
-    expect(configRef).toBe(AUTH_REF);
+    // Base de datos e identidad son el mismo proyecto hoy; si se separan, este
+    // literal deja de ser cierto y el test tendrá que pedir uno propio.
+    expect(constant(client, "AUTH_URL_FALLBACK")).toBe(DB_REF);
+    expect(constant("api/mcp.ts", "const AUTH_URL")).toBe(DB_REF);
+    expect(constant("api/league.ts", "const AUTH_URL")).toBe(DB_REF);
   });
 });
