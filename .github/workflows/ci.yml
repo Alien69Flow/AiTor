@@ -46,5 +46,13 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # El camino de la puerta de automejora se recorre en local, no contra
+      # producción: ejecuta `scripts/verify-agents-gate.ts` con el fuente del
+      # repo y falla si una pasada completa sin medición, sin presupuesto o sin
+      # aprobador configurado. Un rojo aquí es un fallo del camino, no un
+      # despliegue que falte. `--no-install` para no bajarse nada de la red.
+      - name: Agents gate (local)
+        run: npx --no-install tsx scripts/verify-agents-gate.ts
+
       - name: Lint
         run: npm run lint
