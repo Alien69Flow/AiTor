@@ -228,7 +228,7 @@ El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de
 
 **Decisiones que no puedo tomar yo.**
 
-- Juez local o por API: cambia coste, determinismo y si las salidas de usuarios reales salen de la máquina.
+- Juez local o por API: cambia coste, determinismo y si las salidas de usuarios reales salen de la máquina; la comparación está en [`docs/decision-juez-suite.md`](decision-juez-suite.md).
 - Dónde vive el prompt en el repositorio: de ahí sale el hash que la suite registra y el disparador del job.
 - Si la puerta bloquea desde el primer día o avisa durante un periodo de calibración.
 - Si los seis son bloqueantes o se empieza por E4 y E5, que son los de daño inmediato.
