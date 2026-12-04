@@ -201,18 +201,24 @@ desplegando allí solo esas tres: es un cambio de código aparte, no de configur
 El orden que no rompe nada:
 
 1. `npx supabase login`, `npx supabase db push` (esquema, al ref de base de datos que
-   declara `config.toml`, `pnyi…`) y `npm run edge:deploy`
-   sobre el proyecto nuevo.
-2. `npx supabase secrets set --project-ref <nuevo> …` con la tabla de abajo.
-3. En Vercel, cambiar URL y clave publicable **a la vez** (son de proyectos
-   distintos y no son intercambiables), y reconfigurar Google/Apple en
-   Authentication → Providers del proyecto nuevo: el callback pasa a
-   `https://<nuevo>.supabase.co/auth/v1/callback` y hay que añadirlo en la consola
-   de Google ([oauth-google.md](oauth-google.md)).
+   declara `config.toml`, `pnyi…`) y `npm run edge:deploy`, que despliega las
+   funciones en el proyecto de funciones porque lleva su
+   `--project-ref wkdtvrxavkhbifjtvvdw` escrito en el comando: no lee el ref de
+   `config.toml`.
+2. `npx supabase secrets set --project-ref wkdtvrxavkhbifjtvvdw …` con la tabla de abajo.
+3. En Vercel, cada par de variables a su proyecto —`VITE_DATA_SUPABASE_*` al de
+   funciones, `VITE_AUTH_SUPABASE_*` al de identidad y base de datos— y el callback
+   de Google/Apple en el de identidad ([oauth-google.md](oauth-google.md)).
 
 El paso 3 va **el último** y con las funciones del paso 1 ya arriba: si el
 frontend cambia antes, cada `supabase.functions.invoke` responde 404 y el chat, el
 globo y las cripto se quedan sin backend aunque el login funcione.
+
+Trasladar las funciones a otro proyecto no es parte de este flujo: es un trabajo
+aparte en el que ese ref se escribe **explícito** en `edge:deploy`
+(`package.json`), en `deploy-all.mjs`, en `deploy-chat.mjs` y en este documento, y
+solo entonces cambian también `VITE_DATA_SUPABASE_*` y el callback de OAuth.
+`config.toml` sigue declarando el ref de base de datos e identidad.
 
 Del esquema solo hacen falta cuatro tablas, todas creadas por
 `supabase/migrations/` en el proyecto de base de datos (`pnyi…`): `uap_sightings`,
