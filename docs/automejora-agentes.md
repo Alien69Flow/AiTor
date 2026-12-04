@@ -1,114 +1,111 @@
 # Automejora de agentes: lo que se puede construir y lo que no
 
-**Estado:** primera pieza en código (`src/agents/self-improvement.ts`, con
-`src/agents/self-improvement.test.ts`). **No** es una fase hecha: no tiene
-sonda de producción. La tabla de fases sigue siendo la de `ROADMAP.md`.
-
-La petición era que AiTor fuese «una superinteligencia con automejora recursiva»
-y que los agentes se ampliasen para automatizar, delegar, escalar, rentabilizar y
-tokenizar, con skills, RAG y workflows. Esto separa esa frase en lo que se puede
-entregar y lo que no, y deja lo uno por escrito antes de escribir más agentes.
+**Estado:** el camino real existe y se recorre en local: motor de workflows con
+auditoria → medición obligatoria → puerta → aprobador de `env`. Hay tests y una
+sonda que corre en el CI. **No** hay despliegue, ni créditos, ni un aprobador
+real: esto es una puerta medible, no una superinteligencia. Las fases siguen
+siendo las de `ROADMAP.md`.
 
 ## 1. Lo que no se puede prometer
 
-- **«Superinteligencia» no es una pieza de software.** No hay PR que la
-despliegue, y decir lo contrario es lo que ya pasó en este repositorio: `AGENTS.md`
-y `AUTOMATIONS.md` presentaban el swarm, la publicación en redes y los escaneos
-como hechos cuando ningún proceso los arrancaba; el `ROADMAP` lo corrigió dejando
-las fases 9–14 en ⏭.
-- **Automejora sin medición no es mejora: es cambio sin control.** Un bucle que
-se despliega solo no se puede revisar; uno que se mide se puede rechazar con un
-dato delante.
-- **Auto-despliegue de código generado por el modelo.** No. Un cambio que no se
-ha medido no se puede revertir con criterio, y el bucle sería más rápido que
-quien lo vigila.
+- **«Superinteligencia» no es una pieza de software.** `AGENTS.md` y
+  `AUTOMATIONS.md` presentaban el swarm y la publicación en redes como hechos
+  cuando nada los arrancaba; el `ROADMAP` lo corrigió dejando las fases 9–14 en ⏭.
+- **Automejora sin medición no es mejora: es cambio sin control.**
+- **Auto-despliegue de código generado por el modelo.** No.
 
-## 2. Lo que sí: un bucle con puerta
+## 2. El bucle, con su estado real
 
-| Paso | Qué es | Hoy |
+| Paso | Qué es | Estado |
 |---|---|---|
-| Medir | un juego de casos con su pregunta y lo que una respuesta correcta cita | casos escritos en RAG (`src/agents/knowledge.test.ts`), sin banco de evaluación |
-| Comparar | caso a caso: qué gana, qué rompe, qué no se midió | **esta rama** (`compare`) |
-| Decidir | só pasa a la puerta humana si no rompe, no deja huecos, cabe en presupuesto y mejora | **esta rama** (`gate`) |
-| Aprobar | una persona con nombre y motivo; lo rechazado no se aprueba | **esta rama** (`approve`) |
-| Desplegar | subir la versión aprobada | no existe: nada despliega `backend/` |
-| Observar y volver | medir en producción y restaurar la versión anterior | **esta rama** deja el registro (`previous`), falta la medición |
+| Medir | un caso con su pregunta y lo que una respuesta correcta cita | sin banco de evaluación; la RAG ya tiene casos en `knowledge.test.ts` |
+| Ejecutar | `backend/agents/runtime/workflowEngine` con `audit` | **hecho en local** (`self-improvement-run.ts`) |
+| Comparar | caso a caso: gana, rompe, no medido, nuevo | hecho |
+| Decidir | no rompe, no deja huecos, cabe en presupuesto y mejora | hecho |
+| Aprobar | quién y canal de `env`; sin aprobador, espera; sin motivo, espera | hecho, **falla cerrada** |
+| Sonda | comprobación ejecutable del camino | hecha: `scripts/verify-agents-gate.ts`, en el CI, **alcance local** |
+| Desplegar | subir la versión aprobada | **no existe** |
+| Observar y volver | medir en producción y restaurar | `previous` + `revert` escritos; medir en producción, no |
 
-## 3. Qué hay ya (inventario real)
+## 3. El camino real (esta rama)
 
-- `src/agents/`: tipos y contratos probados: `types.ts` (skills, citas,
-delegación), `registry.ts`, `orchestrator.ts` (ruta → delegación → composición),
-`subagents.ts`, `knowledge.ts` (RAG por pasajes con citas), `skills-runner.ts` y
-`src/lib/ai-skills.ts` (a qué fuente va cada pregunta).
-- `backend/agents/`: supervisor, orchestrator, manus, accio, marketAnalyzer,
-portfolioManager, securityAgent, socialMediaManager, tradingSignals y
-`runtime/` (modelGateway, policyEngine, toolRegistry, workflowEngine, types con
-`requiresApproval` y audit sink).
-- `backend/rag/` (knowledge, marketKnowledge, socialKnowledge) y
-`backend/workflows/` (marketLoops, monetizationLoop, socialAutomationLoops,
-socialProposalQueue).
-- `.agents/skills/*.md`, `AGENTS.md`, `AUTOMATIONS.md`, `Skill.md`, `ROADMAP.md`.
+`src/agents/self-improvement-run.ts`, `runSelfImprovementPass`, en este orden
+obligatorio:
 
-**El agujero no es que falten agentes.** `AUTOMATIONS.md` lo dice en su primera
-línea —«nada de esto está en marcha»— y `ROADMAP.md` deja las fases 9 y 10 en
-⏭. Añadir un agente más sin un runner y sin una medición produce más código
-que nadie arranca, que es exactamente lo que el repositorio ya tuvo que corregir.
+1. ejecuta el motor de verdad (`WorkflowEngine`) con un `audit` que recoge cada
+evento (`plan`, `tool_requested`, `tool_completed`, `approval_required`);
+2. si un paso exige aprobación, se autoriza solo si hay aprobador configurado —
+sin él, el plan termina en `waiting_approval`;
+3. exige medición: sin `measure`, o si la medición no trae ni un caso, la pasada
+termina `rejected` («sin medición no se completa»);
+4. pasa lo medido por `gate`: regresión, hueco sin medir, techo de tokens,
+techo de gasto por pasada, techo del día o versión que no compite consigo misma
+terminan `rejected` con el motivo, antes de aprobar nada;
+5. con mejora y presupuesto, busca aprobador en `env`:
 
-## 4. Lo que añade esta rama
+| Configuración | Resultado |
+|---|---|
+| sin `AGENT_APPROVER_ID` o sin `AGENT_APPROVER_CHANNEL` | `waiting_approval` — no se aprueba sola |
+| con aprobador y `AGENT_APPROVAL_REASON` de menos de 10 caracteres o vacío | `waiting_approval` |
+| con aprobador y motivo | `promoted`, con `previous` para volver y el evento en el audit |
 
-`src/agents/self-improvement.ts` es la puerta, en dato plano y sin red:
+No hay aprobador por defecto, ni una identidad sacada del código, ni una
+aprobación sin motivo. Y no hay firma: la «aprobación» es una variable de
+entorno, no una persona que se haya autenticado contra este repo; eso es lo que
+sigue faltando de la etapa E2.
 
-- `summarize(report)` — casos, aciertos y gasto real de una pasada. Un caso
-repetido en el mismo informe lanza: no es un dato, es un fallo de medición.
-- `compare(campeona, retadora)` — gana, rompe, igual, no medido y nuevo, caso a caso.
-- `gate(campeona, retadora, presupuesto)` — decide `waiting_approval` o `rejected`:
-  - una versión no compite consigo misma;
-  - un caso que la campeona pasaba y la retadora no midió cierra el paso: **sin medir no es mejorar**;
-  - un caso que se rompe cierra el paso, aunque se ganen cinco: **no se cambia lo que funcionaba**;
-  - techos por pasada de tokens, por pasada de gasto y por día UTC, sumando lo ya gastado;
-  - mejora = un caso que pasa y antes no, o el mismo resultado con menos gasto;
-  - con mejora y presupuesto, **nunca despliega**: devuelve `waiting_approval`.
-- `approve(decision, { actorId, reason, at })` — sólo desde `waiting_approval`; exige quién y un motivo de al menos 10 caracteres.
-- `revert(promotion)` — devuelve la versión campeona que la aprobación dejó apuntada.
-
-No genera propuestas, no llama a un modelo y no despliega nada.
-
-**Comprobación:** `npx vitest run src/agents/self-improvement.test.ts`. Los tests
-son los casos hostiles: gana de media rompiendo un caso, se pasa de tokens, se
-pasa del presupuesto del día, no mide un caso, no mejora nada, intenta aprobarse
-sola y vuelve atrás.
-
-## 5. Etapas siguientes (cada una con criterio y comprobación)
-
-| Etapa | Qué | Comprobación |
-|---|---|---|
-| E1 | esta puerta y sus tests | `npx vitest run src/agents/self-improvement.test.ts` |
-| E2 | un único runner desplegado: una ruta que llame a `backend/agents/runtime/workflowEngine` con `audit` | `npm run verify:prod -- --only=agentes` (nueva sonda): una petición real devuelve `runId` y deja `tool_completed` en el registro |
-| E3 | delegación durable: cola con `agent_runs` en Supabase, `claim`/`finish` por RPC, techo por run y latido | pgTAP: dos workers no cogen el mismo run; un run sin latido vuelve a la cola |
-| E4 | RAG medido: casos de dominio y **uno de control**, como la fase 4 | la pregunta de control no recupera ningún pasaje |
-| E5 | workflows con aprobación humana (fase 10) usando `requiresApproval` del runtime y la puerta de esta rama para cambiar una skill | aprobar/rechazar deja quién y cuándo; lo rechazado no se ejecutó |
-| E6 | rentabilizar: `Usage` por run → créditos, con `backend/workflows/monetizationLoop.ts` | el gasto del mes cuadra con los recibos, no con una estimación |
-
-Sobre **tokenizar**: lo tokenizable de forma honesta es la **contabilidad de
-uso** (créditos por run medido), no el modelo ni el agente. Publicar un token que
-represente capacidad de cómputo exige aviso legal, límites de emisión y una clave
-que nunca salga del servidor; nada de eso existe hoy, y por eso no está en esta
-rama.
-
-## 6. Límites de esta propuesta
-
-- No promete recursión infinita: el bucle es finito (medir → decidir → aprobar),
-con presupuesto obligatorio y vuelta atrás registrada.
-- No toca código en producción: sólo versiones de skills y workflows.
-- No sustituye a la revisión: la puerta humana es el paso, no un aviso.
-
-## 7. Cómo comprobarlo hoy
+## 4. La sonda y su alcance
 
 ```bash
-npx vitest run src/agents/self-improvement.test.ts
+npx --no-install tsx scripts/verify-agents-gate.ts
+```
+
+Comprueba cinco cosas sobre el camino real: sin medición no completa, una mejora
+sin aprobador no se autoaprueba, sin motivo se queda esperando, con aprobador y
+motivo promueve con vuelta a `v1`, y una regresión se rechaza. Códigos `0` / `1`
+/ `2`, como `verify:prod`.
+
+**Alcance: local.** No llama a Vercel, ni a Supabase, ni a producción, y lo dice
+en cada pasada. Corre en el CI (paso `Agents gate (local)`) para que no sea un
+script que nadie ejecuta. `verify:prod --only=agentes` contra producción **no
+existe**: mientras no haya despliegue, esto no puede dar un verde de producción y
+no lo finge.
+
+## 5. Tests del camino completo
+
+`src/agents/self-improvement-run.test.ts` llama al camino real (motor incluido),
+no a un doble: sin medición, medición vacía, regresión, techo de tokens, mejora
+sin aprobador, aprobador sin motivo, aprobador con motivo (y su evento en el
+audit), paso que exige aprobación sin aprobador, motor que falla, y `env` a
+medias.
+
+## 6. Etapas
+
+| Etapa | Estado | Comprobación |
+|---|---|---|
+| E2a · camino local + sonda local | **hecho** | `npx --no-install tsx scripts/verify-agents-gate.ts`, y el paso del CI |
+| E2b · runner desplegado + `--only=agentes` contra producción | pendiente: no hay despliegue | una petición real devuelve `runId` y deja `tool_completed` en el registro |
+| E3 · delegación durable (cola, `claim`/`finish`, latido) | pendiente | pgTAP: dos workers no cogen el mismo run; sin latido vuelve a la cola |
+| E4 · RAG medido con pregunta de control | pendiente | la pregunta de control no recupera ningún pasaje |
+| E5 · workflows con aprobación humana real | pendiente | aprobar/rechazar deja quién y cuándo; lo rechazado no se ejecutó |
+| E6 · medición → créditos | pendiente | el gasto del mes cuadra con los recibos |
+
+Sobre **tokenizar**: lo tokenizable de forma honesta es la contabilidad de uso
+medida, no el modelo. Un token que represente cómputo exige aviso legal, límites
+de emisión y una clave que nunca salga del servidor; nada de eso existe.
+
+## 7. Límites
+
+- Esto es una puerta, no una superinteligencia: no promete recursión infinita.
+- No toca código en producción: versiones de skills y workflows.
+- No sustituye a la revisión: la aprobación sigue siendo un paso humano, hoy
+simulado por configuración.
+
+## 8. Cómo comprobarlo
+
+```bash
+npx vitest run src/agents/self-improvement.test.ts src/agents/self-improvement-run.test.ts
+npx --no-install tsx scripts/verify-agents-gate.ts
 npm run typecheck
 npm run lint
 ```
-
-`npm run verify:prod` todavía no tiene un `--only=agentes`: esa sonda es la
-etapa E2, y sin ella esta pieza es código probado, no una fase hecha.
