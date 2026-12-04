@@ -17,21 +17,20 @@ const DB_REF = "pnyigikagdxqaogbiift";
 const FUNCTIONS_REF = "wkdtvrxavkhbifjtvvdw";
 
 /**
- * El ref de Supabase que declara una constante.
+ * El ref de Supabase que declara una constante en `text`.
  *
  * Recorta la declaración —del nombre al `;`—, así que vale igual cuando el
  * valor va en la misma línea que cuando la URL cae detrás de sus fallbacks
- * `||` en las líneas siguientes. Exige **un solo** ref en la declaración: si
- * hay dos no hay una respuesta, y se lanza en vez de quedarse con la primera.
- * Sin `new RegExp` con el nombre dentro: eso pide doble escape y CodeQL lo
- * marca como escape inútil.
+ * `||` en las líneas siguientes. Exige **un solo** ref: dos no son una
+ * respuesta, y sin ninguno o sin `;` no hay declaración que leer; en los tres
+ * casos lanza en vez de devolver la primera o `null`. Sin `new RegExp` con el
+ * nombre dentro: eso pide doble escape y CodeQL lo marca como escape inútil.
  */
-const constant = (path, name) => {
-  const text = read(path);
+const constant = (text, name) => {
   const at = text.indexOf(`${name} =`);
-  if (at < 0) throw new Error(`${path}: no encuentro «${name} =»`);
+  if (at < 0) throw new Error(`no encuentro «${name} =»`);
   const end = text.indexOf(";", at);
-  if (end < 0) throw new Error(`${path}: la declaración de ${name} no acaba en «;»`);
+  if (end < 0) throw new Error(`la declaración de ${name} no acaba en «;»`);
   const refs = [
     ...new Set(
       [...text.slice(at, end).matchAll(/https:\/\/([a-z0-9]+)\.supabase\.co/g)].map(
@@ -39,13 +38,38 @@ const constant = (path, name) => {
       ),
     ),
   ];
-  if (refs.length !== 1) {
-    throw new Error(
-      `${path}: ${name} declara ${refs.length} refs (${refs.join(", ") || "ninguno"})`,
-    );
-  }
+  if (refs.length !== 1) throw new Error(`${name} declara ${refs.length} refs`);
   return refs[0];
 };
+
+describe("constant", () => {
+  it("lee el ref cuando la URL cae líneas abajo, detrás de los || de entorno", () => {
+    const text = [
+      "const AUTH_URL =",
+      ...Array.from({ length: 20 }, (_, i) => `  process.env.FALLBACK_${i} ||`),
+      `  'https://${DB_REF}.supabase.co';`,
+    ].join("\n");
+    // La URL empieza más allá de los 400 caracteres que miraba la versión
+    // anterior: con esa ventana no llegaba y devolvía `null`.
+    expect(text.indexOf("https://")).toBeGreaterThan(400);
+    expect(constant(text, "const AUTH_URL")).toBe(DB_REF);
+  });
+
+  it("lanza si la declaración tiene dos refs distintos, en vez de elegir uno", () => {
+    const text = [
+      "const AUTH_URL =",
+      "  process.env.AUTH_SUPABASE_URL ||",
+      `  "https://${DB_REF}.supabase.co" ||`,
+      `  "https://${FUNCTIONS_REF}.supabase.co";`,
+    ].join("\n");
+    expect(() => constant(text, "const AUTH_URL")).toThrow();
+  });
+
+  it("lanza si no hay URL o si falta el «;», en vez de devolver null", () => {
+    expect(() => constant("const AUTH_URL = process.env.AUTH_SUPABASE_URL;", "const AUTH_URL")).toThrow();
+    expect(() => constant(`const AUTH_URL = "https://${DB_REF}.supabase.co"\n`, "const AUTH_URL")).toThrow();
+  });
+});
 
 /** El default con el que un script despliega: `SUPABASE_PROJECT_REF` o su literal. */
 const deployRef = (path) =>
@@ -60,7 +84,7 @@ describe("ref de Supabase por trabajo", () => {
   });
 
   it("el bot llama a las funciones, que viven en el de funciones", () => {
-    expect(constant("api/telegram-webhook.ts", "const SUPABASE_URL")).toBe(FUNCTIONS_REF);
+    expect(constant(read("api/telegram-webhook.ts"), "const SUPABASE_URL")).toBe(FUNCTIONS_REF);
     // Si coincidieran, `db push` y `functions deploy` volverían a pisarse.
     expect(FUNCTIONS_REF).not.toBe(configRef);
   });
@@ -86,14 +110,14 @@ describe("ref de Supabase por trabajo", () => {
   });
 
   it("la identidad sigue en su proyecto y el cliente de funciones en el de funciones", () => {
-    const client = "src/integrations/supabase/client.ts";
+    const client = read("src/integrations/supabase/client.ts");
     // Las constantes, no los comentarios: client.ts nombra los dos refs al
     // explicarse, así que un `toContain` pasaría cambiando la de auth.
     expect(constant(client, "DATA_URL_FALLBACK")).toBe(FUNCTIONS_REF);
     // Base de datos e identidad son el mismo proyecto hoy; si se separan, este
     // literal deja de ser cierto y el test tendrá que pedir uno propio.
     expect(constant(client, "AUTH_URL_FALLBACK")).toBe(DB_REF);
-    expect(constant("api/mcp.ts", "const AUTH_URL")).toBe(DB_REF);
-    expect(constant("api/league.ts", "const AUTH_URL")).toBe(DB_REF);
+    expect(constant(read("api/mcp.ts"), "const AUTH_URL")).toBe(DB_REF);
+    expect(constant(read("api/league.ts"), "const AUTH_URL")).toBe(DB_REF);
   });
 });
