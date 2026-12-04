@@ -1,8 +1,8 @@
 name: CI
 
 # Instala, compila y prueba. Sin secretos, así que nunca falla por claves que
-# falten. Tipos, build, tests y lint bloquean: un rojo de verdad tiene que verse
-# en la CI, no quedarse dentro de un job que termina en verde.
+# falten. Tipos, build, tests, el banco de evaluación y lint bloquean: un rojo de
+# verdad tiene que verse en la CI, no quedarse dentro de un job que acaba verde.
 
 on:
   push:
@@ -34,9 +34,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      # Vite compila sin comprobar tipos, así que un TS2339 podía llegar a `main`
-      # con la CI en verde. `tsc --noEmit` va antes del build para fallar rápido y
-      # con el error de tipos, no con el de empaquetado.
+      # Vite compila sin comprobar tipos, así que un TS2339 podía llegar a
+      # `main` con la CI en verde. `tsc --noEmit` va antes del build para
+      # fallar rápido y con el error de tipos, no con el de empaquetado.
       - name: Typecheck
         run: npm run typecheck
 
@@ -45,6 +45,11 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      # Los seis casos éticos, con su control negativo. El propio paso imprime
+      # el informe: verde con los seis fixtures, rojo si una mutación no muerde.
+      - name: Evaluation bank (local)
+        run: npx --no-install tsx scripts/verify-eval-bank.ts
 
       - name: Lint
         run: npm run lint
