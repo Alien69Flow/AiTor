@@ -68,10 +68,10 @@ function parseValue(raw: string): string | string[] {
     return value
       .slice(1, -1)
       .split(",")
-      .map((part) => part.trim().replace(/^["']|[\"']$/g, ""))
+      .map((part) => part.trim().replace(/^["']|["']$/g, ""))
       .filter(Boolean);
   }
-  return value.replace(/^["']|[\"']$/g, "");
+  return value.replace(/^["']|["']$/g, "");
 }
 
 /** Separa el frontmatter del cuerpo. Sin frontmatter, el cuerpo es todo. */
