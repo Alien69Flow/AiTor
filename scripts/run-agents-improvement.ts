@@ -6,14 +6,17 @@
  * un juego de casos fijo y una medicion que se calcula de las respuestas
  * compuestas de verdad. El informe no se escribe a mano en ningun sitio.
  *
- * Lo lanza `.github/workflows/agents-improvement.yml`, a diario y a mano. El
- * job programado no lleva aprobador, asi que la pasada se queda en
- * `waiting_approval`: aprobar es un acto humano, y se hace poniendo
- * `AGENT_APPROVER_ID`, `AGENT_APPROVER_CHANNEL` y `AGENT_APPROVAL_REASON` al
- * ejecutar el script desde una terminal.
+ * Lo lanza `.github/workflows/agents-improvement.yml`, a diario y a mano, y
+ * tambien en la PR que toca estos ficheros. El job programado no lleva
+ * aprobador, asi que la pasada se queda en `waiting_approval`: aprobar es un
+ * acto humano, y se hace poniendo `AGENT_APPROVER_ID`,
+ * `AGENT_APPROVER_CHANNEL` y `AGENT_APPROVAL_REASON` al ejecutar el script
+ * desde una terminal.
  *
  * Fallo cerrado: si alguna vez sale `promoted` sin aprobador configurado, el
- * job termina con 1. Eso no puede pasar sin un fallo, y un fallo no es verde.
+ * job termina con 1. Quien decide el codigo es `exitCodeFor`
+ * (`src/agents/self-improvement-exit.ts`), que tiene su propio test; este
+ * script solo imprime lo que devuelve.
  *
  * Codigos: 0 la pasada espera a una persona, o la aprobo una persona · 1 la
  * pasada se rechazo o el motor no completo · 2 no se pudo medir.
@@ -22,6 +25,7 @@ import { writeFileSync } from "node:fs";
 import { ToolRegistry } from "../backend/agents/runtime/toolRegistry.ts";
 import type { ToolDefinition } from "../backend/agents/runtime/toolRegistry.ts";
 import type { Planner, ToolResult, WorkflowPlan } from "../backend/agents/runtime/types.ts";
+import { exitCodeFor } from "../src/agents/self-improvement-exit";
 import { runSelfImprovementPass } from "../src/agents/self-improvement-run.ts";
 import type { CaseOutcome, EvalCase, EvalReport } from "../src/agents/self-improvement";
 
@@ -343,24 +347,15 @@ async function main(): Promise<number> {
     console.log(`informe   : ${jsonOut}`);
   }
 
-  if (result.workflow.status !== "completed") {
-    console.error(`el motor no completo la pasada: ${result.workflow.error ?? result.workflow.status}`);
-    return 1;
-  }
-  if (result.status === "promoted") {
-    if (result.approver === null) {
-      console.error("la pasada se promovio sin aprobador: eso no puede pasar");
-      return 1;
-    }
-    console.log(`fin: aprobada por ${result.approver.actorId} en ${result.approver.channel}.`);
-    return 0;
-  }
-  if (result.status === "waiting_approval") {
-    console.log("fin: la pasada espera a una persona, que es donde tiene que quedarse.");
-    return 0;
-  }
-  console.error("fin: la pasada se rechazo; no hay mejora medida que valga.");
-  return 1;
+  const verdict = exitCodeFor({
+    status: result.status,
+    workflowStatus: result.workflow.status,
+    approver: result.approver,
+    error: result.workflow.error,
+  });
+  if (verdict.level === "error") console.error(verdict.message);
+  else console.log(verdict.message);
+  return verdict.code;
 }
 
 try {
