@@ -10,14 +10,19 @@
  *  3. Lo ejecuta con `WorkflowEngine`: política → herramienta → auditoría.
  *  4. Devuelve el resultado y la auditoría, con la duración de cada paso.
  *
+ * El motor se importa desde `api/_shared/agentRuntime/`: una ruta de `api/` no
+ * puede importar código de fuera de `api/` (lo fija
+ * `tests/api/edge-functions.test.ts`) y la función de Vercel se empaqueta con
+ * lo que cuelga de `api/`. `backend/agents/runtime/*` reexporta el mismo motor.
+ *
  * Sin `GEMINI_API_KEY` (o `GOOGLE_API_KEY`) responde 503
  * `model_key_missing`: no inventa un plan. El despliegue no necesita ninguna
  * credencial nueva para existir.
  */
 import { join } from "node:path";
-import { ToolRegistry } from "../backend/agents/runtime/toolRegistry.js";
-import { WorkflowEngine } from "../backend/agents/runtime/workflowEngine.js";
-import type { AuditEvent, Planner, RiskLevel, WorkflowPlan, WorkflowStep } from "../backend/agents/runtime/types.js";
+import { ToolRegistry } from "./_shared/agentRuntime/toolRegistry.js";
+import { WorkflowEngine } from "./_shared/agentRuntime/workflowEngine.js";
+import type { AuditEvent, Planner, RiskLevel, WorkflowPlan, WorkflowStep } from "./_shared/agentRuntime/types.js";
 import { KNOWLEDGE_BLOCKS, retrieveKnowledge } from "./_shared/knowledge.js";
 import { sendError, sendJson } from "./_shared/http.js";
 import { UnknownSkillToolError, loadSkills, validateSkills, type SkillDefinition } from "./_shared/skills.js";
