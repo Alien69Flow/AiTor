@@ -1,13 +1,13 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Planner } from "../backend/agents/runtime/types.js";
 import type { ApiRequest, ApiResponse } from "./_shared/types.js";
 import { KNOWLEDGE_TOOL, PlanFormatError, createAgentHandler, planFromModelText } from "./agent.js";
 
-const SKILLS_DIR = fileURLToPath(new URL("../.agents/skills", import.meta.url));
+/** Vitest arranca con la raíz del repo como directorio de trabajo. */
+const SKILLS_DIR = resolve(process.cwd(), ".agents", "skills");
 
 interface AgentBody {
   ok: boolean;
