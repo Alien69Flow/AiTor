@@ -59,10 +59,18 @@ Ningún escaneo está programado: `backend/agents/securityAgent.ts` sabe ejecuta
 - **OSINT autónomo:** USGS sismos, NASA EONET, NOAA Kp, OpenSky, Firecrawl search.
 
 ## Suscripciones (PricingModal)
-- **Explorer (Free):** chat limitado, globe básico, markets read-only.
-- **Architect (Pro · $29/mes):** todas las skills de AgentsTab, capas meteorológicas del Globe, alertas/portfolio ilimitado, GitHub proxy, generación imagen/sonido.
-- **Alien (VIP · $99/mes):** control DAO, edición de código por agentes y generación de vídeo. *ADEX auto-trade y relayer keys: próximamente (no implementados).*
-- **Pagos aceptados:** BTC, ETH/cryptos, USDC/USDT, fiat (Stripe). Modal accesible desde `SystemTab → Upgrade`.
+El modal existe (`PricingModal`, abierto desde `SystemTab`) y pinta cinco niveles
+definidos en `src/lib/tiers.ts`: Signal (gratis, sin cuenta), Node (gratis, con
+login), Synapse (suscripción), Oracle (NFT DAO) y Quantum (NFT + 1234 AFS ·
+369 A69F · 1 A₿TC).
+
+**Pagos:** sólo USDC y USDT en Base o Polygon, verificados on-chain por la Edge
+Function `verify-crypto-payment`. BTC, A₿TC y tarjeta aparecen en el propio modal
+como «próximamente» y no se aceptan; no hay Stripe. El precio de Synapse sale de
+`_shared/pricing.ts`: 9 USDC al mes, 24 al trimestre o 99 al año.
+
+El cobro existe como código, pero `ROADMAP.md` deja la parte B (fases 9–14) en ⏭:
+no hay sonda que demuestre un pago real.
 
 ## Protocolo de Interacción
 1. **Identidad:** Siempre respondes como Ai Tor, el oráculo de la DAO.
