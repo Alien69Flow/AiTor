@@ -402,12 +402,12 @@ Qué cubre la suite:
 El CI no depende del cuerpo de la PR: `.github/workflows/pgtap.yml` corre en cada push a `main` y en cada PR, levanta Postgres con `supabase db start` y ejecuta `supabase test db supabase/tests`. Después:
 
 - deja el TAP por fichero y el resumen (`Files=5`, `Tests=…`) en el log y en el `step summary`;
-- un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no puede pasar desapercibida tras un `Result: PASS` con un total más bajo;
+- un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no pueda pasar desapercibida tras un `Result: PASS` con un total más bajo;
 - cada aserción en rojo aparece como anotación del check (`::error file=…,line=…`), con el número de aserción y la descripción.
 
 Evidencia concreta: PR #87, check **supabase pgTAP** (check run `144371681129`, run `47139758397`) sobre `be6abb`, con `Files=5, Tests=116` y la anotación «5 suites declaran 116 aserciones; pg_prove ejecutó 116». Las cinco suites y sus planes: `record_game_run.sql` (30), `games_scores_guard.sql` (19), `rls_creditos.sql` (24), `crypto_payments_esquema.sql` (30) y `record_csp_reports.sql` (13).
 
-> El cuerpo de la PR dice «`Files=5, Tests=111`» y `plan(25)`: eso era el commit `e4a87e0`. Al quitar la aserción de privilegio duplicada, la suite volvió a 30 = 12 + 18 y el total a 116. El número que manda es el de la anotación del check, no el del cuerpo.
+> Las cifras «`Files=5, Tests=111`» y `plan(25)` eran las del commit `e4a87e0` y quedaron obsoletas el 2026-12-05, cuando el cuerpo de la PR se alineó con el check. Las vigentes son «`Files=5, Tests=116`» y `plan(30)`: las declara la anotación del check en el run `47341195772` (head `0fc4fddf`) y las suma los `plan()` de `supabase/tests/` (30 + 19 + 24 + 30 + 13).
 
 ---
 
