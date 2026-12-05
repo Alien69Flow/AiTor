@@ -40,6 +40,14 @@ export class MissingModelKeyError extends Error {
   }
 }
 
+/** El cliente mandó algo que no se puede usar: 400, no 502. */
+export class RequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RequestError";
+  }
+}
+
 export class PlanFormatError extends Error {
   constructor(message: string) {
     super(message);
@@ -201,7 +209,7 @@ function readBody(req: ApiRequest): Record<string, unknown> {
     try {
       body = JSON.parse(body);
     } catch {
-      throw new PlanFormatError("el cuerpo no es JSON válido");
+      throw new RequestError("el cuerpo no es JSON válido");
     }
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return {};
@@ -224,14 +232,8 @@ export function createAgentHandler(options: AgentHandlerOptions = {}) {
     try {
       const body = readBody(req);
       const task = typeof body.task === "string" ? body.task.trim() : "";
-      if (!task) {
-        sendError(res, 400, { error: "falta `task`", code: "invalid_request" });
-        return;
-      }
-      if (task.length > MAX_TASK_CHARS) {
-        sendError(res, 400, { error: `\`task\` supera ${MAX_TASK_CHARS} caracteres`, code: "invalid_request" });
-        return;
-      }
+      if (!task) throw new RequestError("falta `task`");
+      if (task.length > MAX_TASK_CHARS) throw new RequestError(`\`task\` supera ${MAX_TASK_CHARS} caracteres`);
       const actorId = typeof body.actorId === "string" && body.actorId.trim() ? body.actorId.trim() : "anonymous";
 
       const env = options.env ?? process.env;
@@ -300,6 +302,10 @@ export function createAgentHandler(options: AgentHandlerOptions = {}) {
         { cache: "no-store" },
       );
     } catch (error) {
+      if (error instanceof RequestError) {
+        sendError(res, 400, { error: error.message, code: "invalid_request" });
+        return;
+      }
       if (error instanceof MissingModelKeyError) {
         sendError(res, 503, { error: error.message, code: "model_key_missing", retryAfterSeconds: 60 });
         return;
