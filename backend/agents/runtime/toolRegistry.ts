@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ExecutionContext, RiskLevel, ToolRequest, ToolResult } from "./types.js";
+import type { ExecutionContext, RiskLevel, ToolRequest, ToolResult, ToolUsage } from "./types.js";
 
 export interface ToolDefinition<TInput = unknown> {
   readonly name: string;
@@ -10,6 +10,28 @@ export interface ToolDefinition<TInput = unknown> {
   readonly validate: (input: unknown) => input is TInput;
   readonly execute: (input: TInput, context: ExecutionContext) => Promise<unknown>;
 }
+
+/**
+ * Lo que una herramienta declara haber consumido del modelo, si lo declara.
+ * Se lee del resultado (`{ usage: { model, inputTokens, outputTokens } }`) en
+ * vez de obligar a todas las herramientas a cambiar su firma: una que no llame
+ * a un modelo no devuelve `usage` y su paso queda sin tokens, que es la verdad.
+ */
+const readUsage = (value: unknown): ToolUsage | undefined => {
+  if (typeof value !== "object" || value === null) return undefined;
+  const candidate = (value as { usage?: unknown }).usage;
+  if (typeof candidate !== "object" || candidate === null) return undefined;
+  const { model, inputTokens, outputTokens } = candidate as Record<string, unknown>;
+  const usage: ToolUsage = {
+    model: typeof model === "string" ? model : undefined,
+    inputTokens: typeof inputTokens === "number" ? inputTokens : undefined,
+    outputTokens: typeof outputTokens === "number" ? outputTokens : undefined,
+  };
+  if (usage.model === undefined && usage.inputTokens === undefined && usage.outputTokens === undefined) {
+    return undefined;
+  }
+  return usage;
+};
 
 export class ToolRegistry {
   private readonly tools = new Map<string, ToolDefinition>();
@@ -59,7 +81,7 @@ export class ToolRegistry {
           controller.signal.addEventListener("abort", () => reject(new Error("Tool timed out")), { once: true }),
         ),
       ]);
-      const completed: ToolResult = { ok: true, output: result };
+      const completed: ToolResult = { ok: true, output: result, usage: readUsage(result) };
       this.completed.set(key, completed);
       return completed;
     } catch (error) {

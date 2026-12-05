@@ -27,11 +27,23 @@ export interface ToolRequest {
   readonly idempotencyKey?: string;
 }
 
+/**
+ * Lo que una herramienta sabe del modelo que la alimentó. Un paso que no llama
+ * a un modelo (una consulta HTTP, una lectura de caché) lo deja sin rellenar en
+ * vez de inventarse un consumo.
+ */
+export interface ToolUsage {
+  readonly model?: string;
+  readonly inputTokens?: number;
+  readonly outputTokens?: number;
+}
+
 export interface ToolResult {
   readonly ok: boolean;
   readonly output?: unknown;
   readonly error?: string;
   readonly retryable?: boolean;
+  readonly usage?: ToolUsage;
 }
 
 export interface WorkflowStep {
@@ -67,8 +79,58 @@ export interface AuditEvent {
 export type AuditSink = (event: AuditEvent) => void | Promise<void>;
 
 /**
- * Quien decide los pasos. El motor solo ejecuta: cualquier agente,
- * humano o modelo que sepa devolver un WorkflowPlan encaja aquí.
+ * Telemetría del motor: una fila por ejecución y otra por paso ejecutado.
+ *
+ * El motor no sabe dónde se guardan ni cuánto cuesta un token; solo entrega lo
+ * que ve (herramienta, tokens que la herramienta declaró, latencia y
+ * resultado). El cálculo del coste vive en `src/lib/agent-telemetry.ts`, que es
+ * el lado que conoce la tabla de precios.
+ *
+ * Todos los métodos son opcionales y ningún fallo suyo puede interrumpir una
+ * ejecución: sin telemetría el motor se comporta exactamente igual que antes
+ * de existir este contrato.
+ */
+export interface WorkflowTelemetry {
+  runStarted?(event: RunTelemetryEvent): void | Promise<void>;
+  stepFinished?(event: StepTelemetryEvent): void | Promise<void>;
+  runFinished?(event: RunFinishedEvent): void | Promise<void>;
+}
+
+export interface RunTelemetryEvent {
+  readonly runId: string;
+  readonly actorId: string;
+  readonly agent: string;
+  readonly workflow: string;
+  readonly task: string;
+  readonly startedAt: Date;
+}
+
+export interface StepTelemetryEvent {
+  readonly runId: string;
+  readonly stepId: string;
+  readonly agent: string;
+  readonly workflow: string;
+  readonly tool: string;
+  readonly model?: string;
+  readonly tokensIn: number;
+  readonly tokensOut: number;
+  readonly latencyMs: number;
+  readonly ok: boolean;
+  readonly error?: string;
+  readonly createdAt: Date;
+}
+
+export interface RunFinishedEvent {
+  readonly runId: string;
+  readonly status: WorkflowRunResult["status"];
+  readonly finishedAt: Date;
+  readonly error?: string;
+}
+
+/**
+ * Quien decide los pasos.
+ * El motor solo ejecuta: cualquier agente, humano o modelo que sepa devolver
+ * un WorkflowPlan encaja aquí.
  */
 export interface Planner {
   plan(task: string, metadata: Record<string, unknown>): Promise<WorkflowPlan>;
