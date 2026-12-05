@@ -30,13 +30,23 @@ class FakeStore implements TelemetryStore {
   }
 }
 
+/**
+ * Entrada válida por herramienta: el plan tiene que traer datos que la
+ * herramienta acepte, o el registro la rechaza antes de ejecutarla y el paso
+ * falla por la entrada y no por lo que se quiere medir.
+ */
+const inputs: Record<string, unknown> = {
+  "http.fetch": { url: "https://a.test" },
+  "llm.chat": {},
+};
+
 const planOf = (...tools: string[]): Planner => ({
   plan: async (): Promise<WorkflowPlan> => ({
     goal: "objetivo del plan",
     steps: tools.map((tool, index) => ({
       id: `s${index + 1}`,
       description: `paso ${index + 1}`,
-      tool: { name: tool, input: {}, reason: "prueba", risk: "low" },
+      tool: { name: tool, input: inputs[tool] ?? {}, reason: "prueba", risk: "low" },
     })),
     risks: [],
     requiresApproval: false,
