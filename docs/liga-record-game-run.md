@@ -5,6 +5,7 @@
 Este documento fija el contrato: qué hacen las migraciones, cómo cambia la ruta, cómo se actualizan las pruebas y en qué orden se despliega. La implementación ya existe en la PR; lo de aquí es la referencia para revisarla y para no improvisar si hay que rehacerla.
 
 ## El problema, en una frase
+
 El registro eran **dos viajes**: `rpc/consume_game_run` y después `POST game_scores`. Si el insert fallaba entre medias, el nonce se gastaba y la partida se perdía; y como `consume_game_run` estaba concedida a `authenticated` y la política `players insert their own runs` seguía viva, el cliente podía hacer ambos pasos sin jugar.
 
 La solución no es «un insert más seguro», es **una sola función que hace las dos cosas**: si algo falla, el `raise` revierte también el consumo del nonce. Eso es lo que garantiza que no se queme el nonce ni se pierda la partida.
