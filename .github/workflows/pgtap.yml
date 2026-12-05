@@ -215,6 +215,63 @@ jobs:
             exit 1
           fi
 
+      # pg_prove escribe un punto por fichero mientras la suite va bien: el TAP
+      # por aserción (`ok N - descripción`) sólo sale con `--verbose`, y
+      # `supabase test db` no deja pasarle flags. Así que ese fichero se vuelve
+      # a correr con psql y los argumentos exactos que le pone el manejador
+      # pgTAP de pg_prove (`--no-psqlrc --no-align --quiet --pset pager=off
+      # --pset tuples_only=true --set ON_ERROR_STOP=1`): la salida es el TAP tal
+      # cual, `1..30` y las 30 líneas `ok`, y el log las muestra en vez de los
+      # puntos.
+      #
+      # Es un volcado, no un veredicto: quien decide sigue siendo
+      # `supabase test db` y el paso que cuadra plan(N) con lo ejecutado, así
+      # que este paso acaba en `exit 0` aunque el volcado falle. Corre también
+      # cuando la suite salió roja (`!cancelled()`), que es cuando se mira.
+      #
+      # Repetirlo no deja nada detrás: el fichero va entero entre `begin;` y
+      # `rollback;`, y pg_prove ya envuelve cada fichero en su transacción.
+      - name: TAP por aserción de record_game_run.sql
+        if: ${{ !cancelled() }}
+        run: |
+          # La URL del Postgres local: la del stack (`supabase status`) por si
+          # cambia de puerto, y si no se puede leer, el puerto publicado por
+          # defecto (54322).
+          url=$(supabase status -o env 2>/dev/null | sed -n 's/^DB_URL="\?\([^"]*\)"\?$/\1/p' | head -n1 || true)
+          [ -n "$url" ] || url=$(supabase status 2>/dev/null | grep -oE 'postgresql://[^ "|]+' | head -n1 || true)
+          [ -n "$url" ] || url="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+
+          tap="${RUNNER_TEMP}/tap-record_game_run.txt"
+          err="${RUNNER_TEMP}/tap-record_game_run.err"
+          status=0
+          psql "$url" \
+            --no-psqlrc --no-align --quiet \
+            --pset pager=off --pset tuples_only=true \
+            --set ON_ERROR_STOP=1 \
+            --file supabase/tests/record_game_run.sql \
+            > "$tap" 2> "$err" || status=$?
+
+          # Sin `::group::` a propósito: plegado, el grupo esconde justo lo que
+          # se viene a ver.
+          echo "--- TAP de supabase/tests/record_game_run.sql ---"
+          if [ -s "$tap" ]; then
+            cat "$tap"
+          else
+            echo "(psql salió con ${status} sin escribir TAP)"
+          fi
+          echo "--- fin del TAP ---"
+
+          # El recuento va además como anotación: el log del job no se puede leer
+          # entero por API (la descarga se trunca) y las anotaciones sí.
+          ok=$(grep -cE '^ok [0-9]+( |$)' "$tap" || true)
+          echo "::notice title=pgTAP record_game_run::el volcado TAP imprimió ${ok:-0} líneas ok."
+
+          if [ "$status" -ne 0 ]; then
+            echo "::warning title=pgTAP volcado::el volcado TAP de record_game_run.sql salió con ${status}; el veredicto sigue siendo el de supabase test db."
+            tail -n 15 "$err" || true
+          fi
+          exit 0
+
       - name: Los plan() declarados cuadran con lo ejecutado
         run: |
           # El paso anterior vuelca lo que pg_prove imprimió, pero no nota lo
