@@ -5,8 +5,7 @@
 -- las dos mitades:
 --
 --   · 1-12, de `main`: `start_game_run` y `consume_game_run` tal como los deja
---     20261112150000_game_league_anticheat.
-Hay nonce, es de un solo uso, no
+--     20261112150000_game_league_anticheat. Hay nonce, es de un solo uso, no
 --     cruza de juego ni de jugador, y caduca. Corre como `postgres`: desde
 --     20261113120000 `consume_game_run` ya no esta concedida al cliente, pero
 --     la funcion sigue existiendo y es la que usan las funciones del dueno.
@@ -22,8 +21,7 @@ Hay nonce, es de un solo uso, no
 -- directo. Van las dos mitades, con su recuento entero.
 --
 -- Se ejecuta como `postgres` (es lo que usa `supabase test db`) y la sesion se
--- simula con
-`request.jwt.claims`, de donde `auth.uid()` saca el `sub`. En la
+-- simula con `request.jwt.claims`, de donde `auth.uid()` saca el `sub`. En la
 -- segunda mitad los ayudantes cambian de rol a `authenticated` porque ahi lo que
 -- se prueba es el contrato del cliente: emitir si, escribir y gastar no.
 --
@@ -56,7 +54,7 @@ values
   (
     '11111111-1111-1111-1111-111111111111',
     '00000000-0000-0000-0000-000000000000',
-'authenticated', 'authenticated', 'pgtap-run-a@example.test', '',
+    'authenticated', 'authenticated', 'pgtap-run-a@example.test', '',
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}'
   ),
@@ -65,7 +63,7 @@ values
     '00000000-0000-0000-0000-000000000000',
     'authenticated', 'authenticated', 'pgtap-run-b@example.test', '',
     now(), now(), now(),
-'{"provider":"email","providers":["email"]}', '{}'
+    '{"provider":"email","providers":["email"]}', '{}'
   ),
   (
     '11111111-1111-4111-8111-111111111111',
@@ -75,7 +73,7 @@ values
     '{"provider":"email","providers":["email"]}', '{}'
   ),
   (
-'22222222-2222-4222-8222-222222222222',
+    '22222222-2222-4222-8222-222222222222',
     '00000000-0000-0000-0000-000000000000',
     'authenticated', 'authenticated', 'pgtap-run-2@example.test', '',
     now(), now(), now(),
@@ -84,7 +82,7 @@ values
   (
     '44444444-4444-4444-8444-444444444444',
     '00000000-0000-0000-0000-000000000000',
-'authenticated', 'authenticated', 'pgtap-run-3@example.test', '',
+    'authenticated', 'authenticated', 'pgtap-run-3@example.test', '',
     now(), now(), now(),
     '{"provider":"email","providers":["email"]}', '{}'
   ),
@@ -93,7 +91,7 @@ values
     '00000000-0000-0000-0000-000000000000',
     'authenticated', 'authenticated', 'pgtap-run-4@example.test', '',
     now(), now(), now(),
-'{"provider":"email","providers":["email"]}', '{}'
+    '{"provider":"email","providers":["email"]}', '{}'
   )
 on conflict (id) do nothing;
 
@@ -125,8 +123,7 @@ select ok(
 );
 
 -- 6-7: emitir devuelve exactamente una fila, fechada hoy en UTC.
-set local
-request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
 create temp table t_run as
   select * from public.start_game_run('impulse');
@@ -138,7 +135,7 @@ select is(
 select is(
   (select day from t_run),
   (now() at time zone 'utc')::date,
-'el nonce queda fechado hoy en UTC'
+  'el nonce queda fechado hoy en UTC'
 );
 
 -- 8-9: un solo uso. El segundo intento choca con `used_at is null`, y la fila
@@ -176,8 +173,7 @@ select is(
 );
 
 -- 12: caducado no autoriza nada.
-set local
-request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
 
 insert into public.game_runs (nonce, user_id, game, expires_at)
 values (
@@ -197,8 +193,7 @@ select is(
 -- 13-30: la rama. Ayudantes, privilegios, recorte, topes y la garantia
 -- transaccional de la RPC.
 --
--- La RPC lee
-`auth.uid()`, asi que hay que ponerse en `authenticated` con las
+-- La RPC lee `auth.uid()`, asi que hay que ponerse en `authenticated` con las
 -- claims del jugador, igual que haria PostgREST.
 --
 -- Van SIN `security definer` a proposito: `SET ROLE` no se puede ejecutar
@@ -226,6 +221,7 @@ begin
   );
 
   select s.nonce into v_nonce from public.start_game_run(p_game) s;
+
   reset role;
   perform set_config('request.jwt.claims', '', true);
   return v_nonce;
@@ -251,8 +247,7 @@ begin
     true
   );
 
-  select r.points, r.score,
-    r.season
+  select r.points, r.score, r.season
     into v_points, v_score, v_season
     from public.record_game_run(p_nonce, p_game, p_score, p_daily, p_handle) r;
 
@@ -334,6 +329,7 @@ select has_function(
   'existe record_game_run con la firma que llama api/league.ts'
 );
 select has_function('public', 'league_score', array['text', 'integer'], 'existe league_score');
+
 -- 15-16: quien no puede escribir ni pagar por su cuenta. El privilegio de
 -- `start_game_run` no se repite: ya esta en la seccion 1-12.
 select ok(
@@ -361,13 +357,14 @@ select ok(
   and public.pgtap_direct_insert_state('11111111-1111-4111-8111-111111111111') = '42501',
   'el 42501 del insert directo viene del grant revocado, no de una politica RLS'
 );
+
 -- ---------------------------------------------------------------------------
 -- 18-20: registrar paga lo que manda el baremo, y la temporada es de la base.
 -- ---------------------------------------------------------------------------
 create temp table t_ok as
   select *
     from public.pgtap_record_as(
-'11111111-1111-4111-8111-111111111111',
+      '11111111-1111-4111-8111-111111111111',
       public.pgtap_start_as('11111111-1111-4111-8111-111111111111', 'memory'),
       'memory', 3, null, 'probador'
     );
@@ -401,13 +398,13 @@ select is(
   (select points from t_clamp), 20000,
   'impulse: por encima del techo se pagan 20 000, ni uno mas'
 );
+
 -- ---------------------------------------------------------------------------
 -- 23: un solo uso. El segundo registro con el mismo nonce choca con
 -- `used_at is null` dentro de `consume_game_run`.
 -- ---------------------------------------------------------------------------
 create temp table t_repeat as
-  select
-public.pgtap_start_as('22222222-2222-4222-8222-222222222222', 'memory') as nonce;
+  select public.pgtap_start_as('22222222-2222-4222-8222-222222222222', 'memory') as nonce;
 
 do $do$
 begin
@@ -469,6 +466,7 @@ select is(
   '23514',
   'un nonce caducado no se consume'
 );
+
 -- ---------------------------------------------------------------------------
 -- 27: tope de 60 partidas por jugador y dia UTC.
 -- ---------------------------------------------------------------------------
