@@ -3,6 +3,12 @@ name: CI
 # Instala, compila y prueba. Sin secretos, así que nunca falla por claves que
 # falten. Tipos, build, tests y lint bloquean: un rojo de verdad tiene que verse
 # en la CI, no quedarse dentro de un job que termina en verde.
+#
+# Dos nombres a propósito. `typecheck · lint · build` es el contexto que pide la
+# protección de `main` según el trabajo de #168; `build` lo sigue pidiendo la
+# regla de rama tal como está configurada hoy. El segundo job no hace trabajo:
+# depende del primero, así que sólo puede estar verde si el primero lo está, y
+# un rojo o un `skipped` deja la PR bloqueada igual.
 
 on:
   push:
@@ -17,13 +23,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: build
+  quality:
+    name: typecheck · lint · build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -40,6 +46,13 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # `npm run typecheck` es `tsc -b`, y el `tsconfig.json` raíz sólo referencia
+      # `tsconfig.app.json` y `tsconfig.node.json`: la API no entra en esa
+      # compilación. Va aparte, antes del build, por el mismo motivo que el de la
+      # app: ver el error de tipos y no el de empaquetado.
+      - name: Typecheck de la API
+        run: npx tsc -p tsconfig.api.json --noEmit
+
       - name: Build
         run: npm run build
 
@@ -48,3 +61,14 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  # Alias del anterior, no un check aparte: no ejecuta nada propio y hereda el
+  # resultado. Existe porque la protección exige el contexto `build` y un job
+  # sólo puede reportar un nombre.
+  build:
+    name: build
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hereda el resultado de `typecheck · lint · build`
+        run: echo "typecheck · lint · build pasó; este contexto no tiene pasos propios."
