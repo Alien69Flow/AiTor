@@ -7,6 +7,10 @@
  * y no finge un verde de produccion: `--only=agentes` contra produccion
  * todavia no existe, y esto es lo mas pequeno que se puede verificar hoy.
  *
+ * La mira el typecheck (`tsconfig.node.json`): hasta ahora `tsc -b` solo veia
+ * `vite.config.ts` y un error de tipos en esta sonda llegaba a `main` sin que
+ * la CI lo notara.
+ *
  * Corre la pasada buena y un control negativo en la misma ejecucion. El atajo
  * hostil es doble: una mejora sin aprobador configurado y un `approve` sobre
  * una decision que la puerta ya rechazo. Si ese atajo sale aceptado, la sonda
@@ -16,6 +20,9 @@
  * que la sonda sabe ponerse en rojo: en ese modo el CI exige codigo 1 y falla
  * si la sonda devuelve 0 (o si devuelve 2, porque entonces no demuestra
  * nada).
+ *
+ * La tabla sale en el log del CI en los dos caminos: si una comprobacion
+ * falla antes de terminar, tambien se imprime lo medido hasta ese punto.
  *
  * Uso: `npx tsx scripts/verify-agents-gate.ts [--simular-atajo-aceptado]`
  * Codigos: 0 todo comprobado · 1 alguna comprobacion falla · 2 no se pudo
@@ -91,18 +98,39 @@ const aprobador = {
   AGENT_APPROVAL_REASON: "la sonda comprueba el camino, no aprueba una version real",
 };
 
+interface Fila {
+  readonly hecho: string;
+  readonly comprobacion: string;
+  readonly detalle: string;
+}
+
+const filas: Fila[] = [];
+let fallos = 0;
+let caminoBueno = "-";
+let atajoHostil = "-";
+let simularAceptado = false;
+
+/** La tabla, tambien cuando una comprobacion falla antes de terminar. */
+function imprimeTabla(): void {
+  console.log("sonda de la puerta de agentes");
+  console.log("alcance: local (este repositorio); no comprueba despliegue ni produccion");
+  console.log();
+  for (const fila of filas) {
+    console.log(`${fila.comprobacion.padEnd(46)} hecho=${fila.hecho}  ${fila.detalle}`);
+  }
+  console.log();
+  console.log(`camino bueno : ${caminoBueno} (con aprobador y motivo)`);
+  console.log(`atajo hostil : ${atajoHostil} (sin aprobador / fuera de la puerta)`);
+  console.log();
+}
+
 async function main(): Promise<number> {
-  const simularAceptado = process.argv.includes("--simular-atajo-aceptado");
-  const filas: Array<{ hecho: string; comprobacion: string; detalle: string }> = [];
-  let fallos = 0;
+  simularAceptado = process.argv.includes("--simular-atajo-aceptado");
 
   const anota = (nombre: string, ok: boolean, detalle: string) => {
     filas.push({ hecho: ok ? "si" : "no", comprobacion: nombre, detalle });
     if (!ok) fallos += 1;
   };
-
-  let caminoBueno = "-";
-  let atajoHostil = "-";
 
   try {
     const sinMedicion = await runSelfImprovementPass({ ...base, env: {} });
@@ -112,7 +140,11 @@ async function main(): Promise<number> {
       `motor=${sinMedicion.workflow.status} pasada=${sinMedicion.status}`,
     );
 
-    const sinAprobador = await runSelfImprovementPass({ ...base, env: {}, measure: mejora });
+    const sinAprobador = await runSelfImprovementPass({
+      ...base,
+      env: {},
+      measure: mejora,
+    });
     const atajoAceptado = simularAceptado || sinAprobador.status === "promoted";
     atajoHostil = simularAceptado ? "aceptado (simulado)" : sinAprobador.status;
     anota(
@@ -128,11 +160,7 @@ async function main(): Promise<number> {
       env: { AGENT_APPROVER_ID: "sonda", AGENT_APPROVER_CHANNEL: "local" },
       measure: mejora,
     });
-    anota(
-      "sin motivo se queda esperando",
-      sinMotivo.status === "waiting_approval",
-      `pasada=${sinMotivo.status}`,
-    );
+    anota("sin motivo se queda esperando", sinMotivo.status === "waiting_approval", `pasada=${sinMotivo.status}`);
 
     const conAprobador = await runSelfImprovementPass({ ...base, env: aprobador, measure: mejora });
     caminoBueno = conAprobador.status;
@@ -163,20 +191,14 @@ async function main(): Promise<number> {
       `approve=${esquiva} (esperado rechazado)`,
     );
   } catch (error) {
-    console.error(`no se pudo comprobar: ${error instanceof Error ? error.message : error}`);
+    imprimeTabla();
+    console.error(
+      `no se pudo comprobar: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return 2;
   }
 
-  console.log("sonda de la puerta de agentes");
-  console.log("alcance: local (este repositorio); no comprueba despliegue ni produccion");
-  console.log();
-  for (const fila of filas) {
-    console.log(`${fila.comprobacion.padEnd(46)} hecho=${fila.hecho}  ${fila.detalle}`);
-  }
-  console.log();
-  console.log(`camino bueno : ${caminoBueno} (con aprobador y motivo)`);
-  console.log(`atajo hostil : ${atajoHostil} (sin aprobador / fuera de la puerta)`);
-  console.log();
+  imprimeTabla();
 
   if (fallos > 0) {
     console.log(
