@@ -1,7 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   SkillFormatError,
@@ -13,7 +12,8 @@ import {
   validateSkills,
 } from "./skills.js";
 
-const SKILLS_DIR = fileURLToPath(new URL("../../.agents/skills", import.meta.url));
+/** Vitest arranca con la raíz del repo como directorio de trabajo. */
+const SKILLS_DIR = resolve(process.cwd(), ".agents", "skills");
 
 function caughtBy(run: () => void): unknown {
   try {
