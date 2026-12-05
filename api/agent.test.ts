@@ -113,6 +113,16 @@ describe("POST /api/agent", () => {
     expect((state.body as AgentBody).status).toBe("completed");
   });
 
+  it("responde 400 con un cuerpo que no es JSON", async () => {
+    const handler = createAgentHandler({ planner: twoStepPlanner, skillsDirectory: SKILLS_DIR, env: {} });
+    const { res, state } = makeRes();
+
+    await handler(post("{ esto no es json"), res);
+
+    expect(state.statusCode).toBe(400);
+    expect((state.body as { code: string }).code).toBe("invalid_request");
+  });
+
   it("responde 400 sin task", async () => {
     const handler = createAgentHandler({ planner: twoStepPlanner, skillsDirectory: SKILLS_DIR, env: {} });
     const { res, state } = makeRes();
