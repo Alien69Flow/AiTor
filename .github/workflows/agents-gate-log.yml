@@ -1,0 +1,42 @@
+name: agents gate log
+
+# Log pequeno y citable de la sonda de la puerta.
+#
+# El job `build` de `ci.yml` mezcla `vite build` y `npm test` en el mismo log:
+# la tabla de la sonda queda al final y no entra en la ventana de descarga del
+# job. Este job solo instala y corre la sonda, asi que su log entero se lee y
+# cada fila de la tabla sale con su marca de tiempo.
+#
+# No cambia `ci.yml`, ni `tsconfig.json`, ni `tsconfig.app.json`, ni el
+# comportamiento de ningun paso ya verde.
+
+on:
+  pull_request:
+    paths:
+      - scripts/verify-agents-gate.ts
+      - tsconfig.node.json
+      - .github/workflows/agents-gate-log.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-gate-log-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonda:
+    name: sonda de la puerta
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: sonda
+        run: npx --no-install tsx scripts/verify-agents-gate.ts
