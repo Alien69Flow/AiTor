@@ -14,6 +14,7 @@ class FakeStore implements TelemetryStore {
   readonly runs: AgentRunOpen[] = [];
   readonly closes: AgentRunClose[] = [];
   readonly steps: AgentStepRecord[] = [];
+  stepFailure: Error | undefined;
 
   async insertRun(run: AgentRunOpen): Promise<void> {
     this.runs.push(run);
@@ -24,6 +25,7 @@ class FakeStore implements TelemetryStore {
   }
 
   async insertStep(step: AgentStepRecord): Promise<void> {
+    if (this.stepFailure) throw this.stepFailure;
     this.steps.push(step);
   }
 }
@@ -41,11 +43,11 @@ const planOf = (...tools: string[]): Planner => ({
   }),
 });
 
-const registryWith = (failingTool?: string): ToolRegistry => {
-  const registry = new ToolRegistry();
-  registry.register({
+const registry = (): ToolRegistry => {
+  const tools = new ToolRegistry();
+  tools.register({
     name: "http.fetch",
-    description: "lee una URL",
+    description: "lee una URL sin modelo de por medio",
     risk: "low",
     requiresApproval: false,
     timeoutMs: 1_000,
@@ -53,22 +55,34 @@ const registryWith = (failingTool?: string): ToolRegistry => {
       typeof (input as { url?: unknown }).url === "string",
     execute: async (input: { url: string }) => ({ url: input.url, body: "ok" }),
   });
-  registry.register({
-    name: failingTool ?? "llm.chat",
-    description: "herramienta que rechaza la entrada",
+  tools.register({
+    name: "llm.chat",
+    description: "llama a un modelo y declara su consumo",
     risk: "low",
     requiresApproval: false,
     timeoutMs: 1_000,
-    validate: (input): input is Record<string, never> => false && input !== undefined,
+    validate: (): boolean => true,
+    execute: async () => ({
+      answer: "hola",
+      usage: { model: "gemini-2.5-flash", inputTokens: 1_000_000, outputTokens: 0 },
+    }),
+  });
+  tools.register({
+    name: "tool.invalido",
+    description: "rechaza cualquier entrada",
+    risk: "low",
+    requiresApproval: false,
+    timeoutMs: 1_000,
+    validate: (): boolean => false,
     execute: async () => ({ nunca: true }),
   });
-  return registry;
+  return tools;
 };
 
 describe("runtime con telemetría", () => {
-  it("emite un registro por run y otro por cada paso correcto", async () => {
+  it("emite un registro por run y otro por cada paso, con los tokens que declara la herramienta", async () => {
     const store = new FakeStore();
-    const engine = new WorkflowEngine(planOf("http.fetch", "llm.chat"), registryWith());
+    const engine = new WorkflowEngine(planOf("http.fetch", "llm.chat"), registry());
 
     const result = await engine.run("tarea de prueba", {
       actorId: "actor-1",
@@ -101,7 +115,16 @@ describe("runtime con telemetría", () => {
     });
     expect(store.steps[0].costUsd).toBeNull();
     expect(store.steps[0].latencyMs).toBeGreaterThanOrEqual(0);
-    expect(store.steps[1]).toMatchObject({ stepId: "s2", tool: "llm.chat" });
+
+    expect(store.steps[1]).toMatchObject({
+      stepId: "s2",
+      tool: "llm.chat",
+      model: "gemini-2.5-flash",
+      tokensIn: 1_000_000,
+      tokensOut: 0,
+      ok: true,
+    });
+    expect(store.steps[1].costUsd).toBeCloseTo(0.3, 6);
 
     expect(store.closes).toHaveLength(1);
     expect(store.closes[0]).toMatchObject({ runId: result.runId, status: "completed" });
@@ -109,7 +132,7 @@ describe("runtime con telemetría", () => {
 
   it("registra el fallo de herramienta y cierra el run como fallido", async () => {
     const store = new FakeStore();
-    const engine = new WorkflowEngine(planOf("http.fetch"), registryWith("http.fetch"));
+    const engine = new WorkflowEngine(planOf("tool.invalido"), registry());
 
     const result = await engine.run("tarea que falla", {
       actorId: "actor-2",
@@ -119,7 +142,7 @@ describe("runtime con telemetría", () => {
     expect(result.status).toBe("failed");
     expect(store.runs[0]).toMatchObject({ workflow: "objetivo del plan" });
     expect(store.steps).toHaveLength(1);
-    expect(store.steps[0]).toMatchObject({ tool: "http.fetch", ok: false });
+    expect(store.steps[0]).toMatchObject({ tool: "tool.invalido", ok: false });
     expect(store.steps[0].error).toContain("Invalid input for tool");
     expect(store.steps[0].costUsd).toBeNull();
     expect(store.closes[0]).toMatchObject({ status: "failed" });
@@ -127,7 +150,7 @@ describe("runtime con telemetría", () => {
   });
 
   it("sin telemetría la ejecución da exactamente el mismo resultado", async () => {
-    const engine = new WorkflowEngine(planOf("http.fetch", "llm.chat"), registryWith());
+    const engine = new WorkflowEngine(planOf("http.fetch", "llm.chat"), registry());
 
     const result = await engine.run("tarea de prueba", { actorId: "actor-3" });
 
@@ -139,10 +162,8 @@ describe("runtime con telemetría", () => {
 
   it("si el almacén falla, el agente termina igual", async () => {
     const store = new FakeStore();
-    store.insertStep = async () => {
-      throw new Error("almacén caído");
-    };
-    const engine = new WorkflowEngine(planOf("http.fetch"), registryWith());
+    store.stepFailure = new Error("almacén caído");
+    const engine = new WorkflowEngine(planOf("http.fetch"), registry());
 
     const result = await engine.run("tarea con almacén caído", {
       actorId: "actor-4",
