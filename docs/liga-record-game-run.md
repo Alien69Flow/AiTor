@@ -402,7 +402,7 @@ Qué cubre la suite:
 El CI no depende del cuerpo de la PR: `.github/workflows/pgtap.yml` corre en cada push a `main` y en cada PR, levanta Postgres con `supabase db start` y ejecuta `supabase test db supabase/tests`. Después:
 
 - deja el TAP por fichero y el resumen (`Files=5`, `Tests=…`) en el log y en el `step summary`;
-- un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no pueda pasar desapercibida tras un `Result: PASS` con un total más bajo;
+- un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no puede pasar desapercibida tras un `Result: PASS` con un total más bajo;
 - cada aserción en rojo aparece como anotación del check (`::error file=…,line=…`), con el número de aserción y la descripción.
 
 Evidencia concreta: PR #87, check **supabase pgTAP** (check run `144371681129`, run `47139758397`) sobre `be6abb`, con `Files=5, Tests=116` y la anotación «5 suites declaran 116 aserciones; pg_prove ejecutó 116». Las cinco suites y sus planes: `record_game_run.sql` (30), `games_scores_guard.sql` (19), `rls_creditos.sql` (24), `crypto_payments_esquema.sql` (30) y `record_csp_reports.sql` (13).
