@@ -405,8 +405,7 @@ El CI no depende del cuerpo de la PR: `.github/workflows/pgtap.yml` corre en cad
 - un paso compara los `plan(N)` declarados con lo que `pg_prove` ejecutó —«5 suites declaran N aserciones; pg_prove ejecutó N»— y se pone rojo si no cuadran, de modo que una suite que no llegue a correr no puede pasar desapercibida tras un `Result: PASS` con un total más bajo;
 - cada aserción en rojo aparece como anotación del check (`::error file=…,line=…`), con el número de aserción y la descripción.
 
-Evidencia concreta: PR #87, check **supabase pgTAP** (check run `145719692334`, run `47534773518`) sobre el head `316e2bf`, con `Files=5, Tests=116` y las dos anotaciones del check: «5 suites declaran 116 aserciones; pg_prove ejecutó 116» y «el volcado TAP imprimió 30 líneas ok». Las cinco suites y sus planes: `record_game_run.sql` (30), `games_scores_guard.sql` (19),
-`rls_creditos.sql` (24), `crypto_payments_esquema.sql` (30) y `record_csp_reports.sql` (13).
+Evidencia concreta: PR #87, check **supabase pgTAP** (check run `145719692334`, run `47534773518`) sobre el head `316e2bf`, con `Files=5, Tests=116` y las dos anotaciones del check: «5 suites declaran 116 aserciones; pg_prove ejecutó 116» y «el volcado TAP imprimió 30 líneas ok». Las cinco suites y sus planes: `record_game_run.sql` (30), `games_scores_guard.sql` (19), `rls_creditos.sql` (24), `crypto_payments_esquema.sql` (30) y `record_csp_reports.sql` (13).
 
 > Este bloque citaba antes las cifras del commit `e4a87e0`, ya obsoletas desde el 2026-12-05, cuando el cuerpo de la PR se alineó con el check.
 Las vigentes son «`Files=5, Tests=116`» y `plan(30)`: las declaran las anotaciones del check en el run `47534773518` (head `316e2bf`) y las suma los `plan()` de `supabase/tests/` (30 + 19 + 24 + 30 + 13).
