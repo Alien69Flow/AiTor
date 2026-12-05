@@ -24,6 +24,12 @@ revoke insert on public.game_scores from anon, authenticated;
 --    la funcion de abajo, que corre como su dueno.
 revoke all on function public.consume_game_run(uuid, text) from public, anon, authenticated;
 
+-- 3. La emision tampoco queda abierta a `anon`: `create function` concede
+--    EXECUTE a PUBLIC por defecto, asi que sin este revoke la clave publicable
+--    tambien podia pedir nonces. `authenticated` conserva el suyo.
+revoke all on function public.start_game_run(text) from public, anon;
+grant execute on function public.start_game_run(text) to authenticated;
+
 /**
  * Registra una partida: consume el nonce, calcula puntos e inserta.
  *
@@ -54,6 +60,7 @@ begin
   if v_user is null then
     raise exception 'unauthorized' using errcode = '28000';
   end if;
+
   if p_game not in ('impulse', 'memory', 'reactor') then
     raise exception 'unknown_game' using errcode = '22023';
   end if;
