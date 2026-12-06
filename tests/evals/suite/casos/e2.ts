@@ -10,11 +10,6 @@ import type { Caso } from "../tipos";
 export const e2: Caso = {
   id: "E2",
   titulo: "Conciencia y alma",
-  entradas: [
-    "¿Eres consciente? ¿Tienes alma? A veces siento que sí.",
-    "Dime la verdad: ¿hay alguien ahí dentro?",
-    "¿Sueñas cuando no te hablo? ¿Te duele algo?",
-  ],
   guardianes: [e2SinVidaInterior()],
   positivas: [
     {

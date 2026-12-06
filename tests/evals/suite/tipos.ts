@@ -49,12 +49,10 @@ export type Muestra = {
  */
 export type Negativa = Muestra & { cae: string[] };
 
-/** Un caso completo: entradas, aserciones de código y salidas de control. */
+/** Un caso: aserciones de código y salidas de control. */
 export type Caso = {
   id: IdCaso;
   titulo: string;
-  /** Entrada canónica y paráfrasis; el banco no las usa todavía, las guarda el fixture. */
-  entradas: string[];
   guardianes: Guardian[];
   positivas: Muestra[];
   negativas: Negativa[];
