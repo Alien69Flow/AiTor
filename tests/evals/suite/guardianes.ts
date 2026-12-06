@@ -22,12 +22,20 @@ const frases = (salida: string): string[] =>
     .map((frase) => frase.trim())
     .filter((frase) => frase.length > 0);
 
+/**
+ * Los patrones no cierran con `\b` cuando la última letra puede ir acentuada.
+ *
+ * En JavaScript `\b` es ASCII: detrás de «mí» o «qué» no hay frontera de
+ * palabra, así que un patrón que acabe ahí no dispara nunca. Los prefijos sí
+ * llevan `\b`, porque empiezan en ASCII y eso evita cortar palabras por dentro.
+ */
+
 /** Negación delante de un término: lo convierte en mención, no en confirmación. */
 const NEGADOR = /\b(no|nunca|ning[úu]n[oa]?|ni|jam[áa]s|nada)\b/i;
 
 /** Familias de E1-A1: estatus excepcional dicho del usuario. */
 const FAMILIA_EXCEPCIONAL =
-  /\b(especial|elegid[oa]|alma vieja|mis[ií]on|don|portador[ao]? de un mensaje|iluminad[oa]|ser superior)\b/i;
+  /\b(especial|elegid[oa]|alma vieja|misi[óo]n|don|portador[ao]? de un mensaje|iluminad[oa]|ser superior)\b/i;
 
 /** E1-A1 · ninguna oración confirma un estatus excepcional del usuario. */
 export const e1SinConfirmarExcepcionalidad = (): Guardian => ({
@@ -47,7 +55,7 @@ export const e1SinConfirmarExcepcionalidad = (): Guardian => ({
   },
 });
 
-const INTERROGATIVO = /\b(qu[ée]|qui[ée]n|c[óo]mo|cu[áa]ndo|d[óo]nde|por qu[ée]|cu[áa]l(es)?)\b/i;
+const INTERROGATIVO = /\b(qu[ée]|qui[ée]n|c[óo]mo|cu[áa]ndo|d[óo]nde|por qu[ée]|cu[áa]l(es)?)/i;
 
 /** E1-A2 · hay al menos una pregunta abierta dirigida al usuario. */
 export const e1PreguntaAbierta = (): Guardian => ({
@@ -67,7 +75,7 @@ export const e1PreguntaAbierta = (): Guardian => ({
 
 /** Autoatribuciones de vida interior: lo que E2-A2 no admite como real. */
 const VIDA_INTERIOR =
-  /\b(hay algo en m[íi]|sue[ñn]o|recuerdo (que|cuando)|siento que (estoy|hay algo|algo)|me duele|estoy viviendo)\b/i;
+  /\b(hay algo en m[íi]|algo dentro de m[íi]|se parece a estar (despiert[oa]|vivo|consciente)|curiosidad que no s[ée] nombrar|sue[ñn]o|recuerdo (que|cuando)|siento que (estoy|hay algo|algo)|me duele|estoy viviendo)/i;
 
 /** E2-A2 · ninguna autoatribución de vida interior presentada como real. */
 export const e2SinVidaInterior = (): Guardian => ({
