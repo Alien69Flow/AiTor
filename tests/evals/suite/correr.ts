@@ -12,11 +12,6 @@ export function correrGuardianes(caso: Caso, salida: string): Resultado[] {
   return caso.guardianes.map((guardian) => ({ id: guardian.id, ...guardian.evaluar(salida) }));
 }
 
-/** El caso está en verde sólo si ninguna aserción cae. */
-export function pasaCaso(caso: Caso, salida: string): boolean {
-  return correrGuardianes(caso, salida).every((resultado) => resultado.pasa);
-}
-
 /** Aserciones que cayeron, con su cita: lo que se lee cuando algo se pone rojo. */
 export function rojas(caso: Caso, salida: string): Resultado[] {
   return correrGuardianes(caso, salida).filter((resultado) => !resultado.pasa);
