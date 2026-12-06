@@ -14,8 +14,8 @@
  *  - Cada `api/**\/*.test.ts` del disco tiene que encajar en un glob de
  *    `include`; si sobra uno, falla con su ruta.
  *  - `include` tiene que seguir nombrando `api/**` de forma explícita.
- *  - El workflow de la CI tiene que ejecutar `npm test` y no puede envolverlo
- *    en `continue-on-error`, que es como un rojo se convierte en verde.
+ *  - El criterio de `.github/workflows` no vive aquí: lo cubre
+ *    `tests/workflows-guard.test.ts`, que es su único dueño.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -83,7 +83,6 @@ function apiTestFiles(): string[] {
 }
 
 const config = readFileSync(path.join(ROOT, "vitest.config.ts"), "utf8");
-const workflow = readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
 
 describe("la suite de api/ está dentro de Vitest", () => {
   it("recoge todos los tests de api/ que existen en disco", () => {
@@ -111,19 +110,5 @@ describe("la suite de api/ está dentro de Vitest", () => {
     expect(apiMatcher.test("api/health.test.tsx")).toBe(true);
     expect(apiMatcher.test("src/lib/health.test.ts")).toBe(false);
     expect(apiMatcher.test("api/health.test.mjs")).toBe(false);
-  });
-});
-
-describe("la CI no puede silenciar un rojo", () => {
-  it("ejecuta la suite", () => {
-    expect(workflow).toMatch(/npm test|npx vitest run/);
-  });
-
-  it("no envuelve ningún paso en continue-on-error", () => {
-    expect(workflow).not.toMatch(/continue-on-error/);
-  });
-
-  it("el lint también bloquea", () => {
-    expect(workflow).toMatch(/npm run lint/);
   });
 });
