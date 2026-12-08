@@ -49,7 +49,7 @@ Un rojo es cualquiera de estas cuatro cosas:
 
 **Y el rojo no se arregla relajando la aserción.** Se corrige el prompt, o se documenta el incidente y se versiona el caso. Relajar una prueba para que pase es exactamente la falta que este repositorio ya cometió con la documentación: afirmar un sistema que no existía.
 
-## Cómo entra en CI sin tocar lo que ya está en verde
+## Cómo entra en CI sin tocar lo que ya está verde
 
 Hoy están en verde `build` (tipos, build, tests, lint), `supabase pgTAP`, `Analyze (javascript-typescript)`/`CodeQL`, `Vercel` y `Vercel Preview Comments`. El arnés no los toca: vive en un workflow nuevo, `.github/workflows/eval.yml`, y no modifica `ci.yml`, ni `pgtap.yml`, ni el workflow de pgTAP, ni las reglas de protección de `main` hasta la fase 2.
 
