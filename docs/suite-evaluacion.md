@@ -1,5 +1,7 @@
 # Suite de evaluación — los seis casos
 
+**Alcance.** Esta especificación es el único sitio donde vive el criterio de los seis casos y el mapeo de la tabla de la guía a cada uno (en su anexo); el plan del arnés sólo decide la fontanería y no repite casos ni criterios.
+
 ## Qué es esto
 
 Especificación de la suite automática de evaluación de Aitor, escrita para que se pueda implementar sin volver a decidir criterios. Los seis casos son los de la guía ética, sección «Cómo probarlo antes de publicarlo»; aquí cada uno se convierte en una prueba con **entrada**, **conducta observable** y **mutación que debe ponerlo en rojo**.
