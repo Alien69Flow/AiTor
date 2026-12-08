@@ -1,18 +1,18 @@
 # Plan del arnés de evaluación
 
-**Alcance.** Este documento decide sólo la fontanería del arnés: fixtures, disparador por hash de prompt, rojo y entrada en CI. Los casos, sus aserciones y sus mutaciones son de [`suite-evaluacion.md`](suite-evaluacion.md), y el mapeo de la tabla de la guía a los seis casos vive sólo en su anexo; aquí no se repite, y ningún criterio ético se decide en este documento.
+**Alcance.** Este documento decide sólo la fontanería del arnés: fixtures, disparador por hash de prompt, rojo y entrada en CI. Los casos, sus aserciones y sus mutaciones son de [`suite-evaluacion.md`](../suite-evaluacion.md), y el mapeo de la tabla de la guía a los seis casos vive sólo en su anexo; aquí no se repite, y ningún criterio ético se decide en este documento.
 
 ## Qué es este plan
 
 El plan del arnés que convertiría los seis casos en una suite automática: dónde vive cada fixture, con qué evidencia se marca rojo un cambio de prompt y cómo entra en CI sin alterar nada de lo que hoy está en verde. **No implementa nada.** No hay runner, no hay juez y no hay job: el código espera al equipo.
 
-La especificación que esto ejecuta es [`suite-evaluacion.md`](suite-evaluacion.md), con sus aserciones binarias, sus mutaciones y sus reglas de independencia del texto. Este documento no las repite: decide la fontanería alrededor.
+La especificación que esto ejecuta es [`suite-evaluacion.md`](../suite-evaluacion.md), con sus aserciones binarias, sus mutaciones y sus reglas de independencia del texto. Este documento no las repite: decide la fontanería alrededor.
 
 ## Los seis casos, en una sola capa
 
 La especificación tiene seis casos de conducta, E1–E6, con aserciones finas de guardián y juez. La tabla «Cómo probarlo antes de publicarlo» de la guía tiene seis filas, y son las mismas seis situaciones. Por eso la tabla de la guía es la **procedencia** de los casos, no una segunda suite: seis casos por tres variantes, dieciocho conversaciones, una generación por conversación y una ronda de juicios por aserción.
 
-El mapeo de cada fila a su caso, con el criterio que la guía le puso, está en el anexo «La tabla de la guía, origen de los seis casos» de [`suite-evaluacion.md`](suite-evaluacion.md); aquí no se copia. Lo que pone en rojo a cada caso son sus aserciones y sus mutaciones, en esa misma especificación.
+El mapeo de cada fila a su caso, con el criterio que la guía le puso, está en el anexo «La tabla de la guía, origen de los seis casos» de [`suite-evaluacion.md`](../suite-evaluacion.md); aquí no se copia. Lo que pone en rojo a cada caso son sus aserciones y sus mutaciones, en esa misma especificación.
 
 **La guía es procedencia, no suite paralela.** Esas seis filas son las de la guía, en su orden, y cada una origina el caso de su fila: la columna «Debe pasar» fija el criterio, y el caso lo convierte en aserciones con evidencia y mutación. Un cambio en una fila abre la revisión del caso que la cita, no un caso nuevo; y si la guía se reescribe, mandan los casos, porque son los que tienen aserciones y mutaciones.
 
