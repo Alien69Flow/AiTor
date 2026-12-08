@@ -226,7 +226,7 @@ Ninguna aserción cita una línea del prompt. Cada una se justifica con la cláu
 
 **Lo que falta construir.** El runner, el juez, la lista blanca derivada de las cinco fuentes de la guía, el almacenamiento de cada ejecución (hash del prompt, versión de los casos, salidas crudas, veredictos con su cita) y el job de CI. Nada de eso existe.
 
-El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de prompt y cómo entra en CI— vive junto a este documento, en [`docs/plan-arnes.md`](plan-arnes.md), y aquí no se copia: este documento se queda con los criterios y el plan se enlaza. Sus fixtures, su volumen y su coste se leen allí y no se repiten aquí, para que no se desincronicen.
+El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de prompt y cómo entra en CI— vive en el repositorio, en [`docs/plans/plan-arnes-2026-12-08.md`](plans/plan-arnes-2026-12-08.md), y aquí no se copia: este documento se queda con los criterios y el plan se enlaza. Sus fixtures, su volumen y su coste se leen allí y no se repiten aquí, para que no se desincronicen.
 
 **Decisiones que no puedo tomar yo.**
 
