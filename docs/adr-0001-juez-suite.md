@@ -2,7 +2,7 @@
 
 - **Estado:** propuesta, lista para aprobar.
 - **Fecha:** 2026-12-04.
-- **Alcance:** quién emite los veredictos de tipo *juez* en la suite de evaluación de Aitor. No decide los casos, las aserciones ni las mutaciones; eso vive en [`docs/suite-evaluacion.md`](suite-evaluacion.md) (PR #223). El razonamiento completo, con coste por opción y privacidad, está en [`docs/decision-juez-suite.md`](decision-juez-suite.md) (PR #224); este ADR es el resumen que se cita y no se reescribe.
+- **Alcance:** quién emite los veredictos de tipo *juez* en la suite de evaluación de Aitor. No decide los casos, las aserciones ni las mutaciones; eso vive en [`docs/suite-evaluacion.md`](suite-evaluacion.md) (#223, ya en `main`). El razonamiento completo, con coste por opción y privacidad, está en `docs/decision-juez-suite.md`, que entra con la PR #224 y todavía no está en `main`: por eso se cita por su ruta y no con un enlace; este ADR es el resumen que se cita y no se reescribe.
 
 ## Contexto
 
