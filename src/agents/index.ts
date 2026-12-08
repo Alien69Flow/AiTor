@@ -2,12 +2,13 @@ import { createKnowledgeBase } from "./knowledge";
 import { runAgentWorkflow } from "./orchestrator";
 import { loadProjectDocuments } from "./project-docs";
 import { createSkillRegistry } from "./registry";
+import { evaluationBankSkill } from "./skills/evaluation-bank";
 import { projectKnowledgeSkill } from "./skills/project-knowledge";
 import { createSubAgentRegistry, PROJECT_SUBAGENTS } from "./subagents";
 import type { KnowledgeBase, SkillRegistry, SubAgentRegistry, WorkflowResult } from "./types";
 
 /**
- * El corte ensamblado: registro con la skill dentro, sub-agentes y base de
+ * El corte ensamblado: registro con las skills dentro, sub-agentes y base de
  * conocimiento sobre los ficheros reales del repositorio.
  *
  * Cada pieza se construye fuera del orquestador para poder sustituirla en un
@@ -17,6 +18,7 @@ import type { KnowledgeBase, SkillRegistry, SubAgentRegistry, WorkflowResult } f
 export function createProjectSkillRegistry(): SkillRegistry {
   const registry = createSkillRegistry();
   registry.register(projectKnowledgeSkill);
+  registry.register(evaluationBankSkill);
   return registry;
 }
 
