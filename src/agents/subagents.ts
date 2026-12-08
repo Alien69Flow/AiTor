@@ -21,6 +21,20 @@ const formatPassage = (citation: Citation): string =>
   `${flatten(citation.text)} [fuente: ${citation.source}:${citation.startLine}-${citation.endLine}]`;
 
 /**
+ * Cuando la delegación pide un corpus acotado se recupera de más y se filtra:
+ * el límite se aplica después, para no devolver menos pasajes de los pedidos
+ * sólo porque el primero que salió fuera de otro fichero.
+ */
+const retrieve = (task: DelegationTask, knowledge: KnowledgeBase): Citation[] => {
+  const allowed = task.sources;
+  if (allowed === undefined) return knowledge.retrieve(task.question, task.limit);
+  return knowledge
+    .retrieve(task.question, Math.max(task.limit * 4, 12))
+    .filter((citation) => allowed.includes(citation.source))
+    .slice(0, task.limit);
+};
+
+/**
  * Sub-agente especializado en recuperar y citar documentación del proyecto.
  *
  * No redacta de memoria: devuelve los pasajes recuperados con su procedencia, y
@@ -31,7 +45,7 @@ export const researchSubAgent: SubAgent = {
   name: RESEARCH_SUBAGENT,
   specialties: ["recuperacion", "documentacion-del-proyecto", "citas-verificables"],
   handle(task: DelegationTask, knowledge: KnowledgeBase): SubAgentResult {
-    const citations = knowledge.retrieve(task.question, task.limit);
+    const citations = retrieve(task, knowledge);
     if (citations.length === 0) {
       return { subAgent: RESEARCH_SUBAGENT, answer: "", citations: [] };
     }

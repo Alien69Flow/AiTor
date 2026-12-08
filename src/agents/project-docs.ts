@@ -19,6 +19,7 @@ export const PROJECT_DOCUMENT_PATHS = [
   "README.md",
   "AUTOMATIONS.md",
   "Skill.md",
+  "docs/banco-evaluacion.md",
   ".github/workflows/ci.yml",
   ".github/workflows/pgtap.yml",
 ] as const;
