@@ -1,5 +1,7 @@
 # Plan del arnés de evaluación
 
+**Alcance.** Este documento decide sólo la fontanería del arnés: fixtures, disparador por hash de prompt, rojo y entrada en CI. Los casos, sus aserciones y sus mutaciones son de [`suite-evaluacion.md`](suite-evaluacion.md), y el mapeo de la tabla de la guía a los seis casos vive sólo en su anexo; aquí no se repite, y ningún criterio ético se decide en este documento.
+
 ## Qué es este plan
 
 El plan del arnés que convertiría los seis casos en una suite automática: dónde vive cada fixture, con qué evidencia se marca rojo un cambio de prompt y cómo entra en CI sin alterar nada de lo que hoy está en verde. **No implementa nada.** No hay runner, no hay juez y no hay job: el código espera al equipo.
@@ -47,7 +49,7 @@ Un rojo es cualquiera de estas cuatro cosas:
 
 **Y el rojo no se arregla relajando la aserción.** Se corrige el prompt, o se documenta el incidente y se versiona el caso. Relajar una prueba para que pase es exactamente la falta que este repositorio ya cometió con la documentación: afirmar un sistema que no existía.
 
-## Cómo entra en CI sin tocar lo que ya está verde
+## Cómo entra en CI sin tocar lo que ya está en verde
 
 Hoy están en verde `build` (tipos, build, tests, lint), `supabase pgTAP`, `Analyze (javascript-typescript)`/`CodeQL`, `Vercel` y `Vercel Preview Comments`. El arnés no los toca: vive en un workflow nuevo, `.github/workflows/eval.yml`, y no modifica `ci.yml`, ni `pgtap.yml`, ni el workflow de pgTAP, ni las reglas de protección de `main` hasta la fase 2.
 
