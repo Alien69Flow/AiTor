@@ -52,7 +52,7 @@ Supuestos: cada juicio lleva ~1.200 tokens de entrada (entrada, salida a juzgar 
 | C · DeepSeek (valle / punta) | 0,15–0,30 / 0,60–1,20 $ | ≈0,04–0,14 $ | ≈1–4 $/mes |
 | D · Local | 0 | 0 € (+ hardware y 15–25 min de GPU) | 0 €/mes |
 
-Precios públicos consultados el 2026-12-03 en las páginas de precios de cada proveedor; son estimaciones, no una factura: el coste real depende de cuánto escriba el juez y de los cambios de tarifa anunciados (Gemini sube el 1 de enero).
+Precios públicos consultados el 2026-12-04 en las páginas de precios de cada proveedor; son estimaciones, no una factura: el coste real depende de cuánto escriba el juez y de los cambios de tarifa anunciados (Gemini sube el 1 de enero).
 
 ## Determinismo
 
