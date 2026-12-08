@@ -1,3 +1,4 @@
+import { chooseSkill } from "./routing";
 import type { Skill, SkillRegistry } from "./types";
 
 /**
@@ -17,7 +18,7 @@ export function createSkillRegistry(skills: readonly Skill[] = []): SkillRegistr
       return [...byId.values()];
     },
     resolve(question: string): Skill | null {
-      return [...byId.values()].find((skill) => skill.matches(question)) ?? null;
+      return chooseSkill([...byId.values()], question);
     },
   };
 

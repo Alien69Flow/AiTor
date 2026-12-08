@@ -40,6 +40,8 @@ export interface DelegationTask {
   skillId: string;
   question: string;
   limit: number;
+  /** Si se indica, la delegación sólo cita pasajes de estos ficheros. */
+  sources?: readonly string[];
 }
 
 export interface SubAgentResult {
@@ -86,7 +88,7 @@ export interface Skill {
 export interface SkillRegistry {
   register(skill: Skill): void;
   list(): Skill[];
-  /** Primera skill que reconoce la pregunta; null si ninguna lo hace. */
+  /** La skill que mejor encaja entre las que reconocen la pregunta; null si ninguna. */
   resolve(question: string): Skill | null;
 }
 
