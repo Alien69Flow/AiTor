@@ -40,6 +40,14 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # `npm run typecheck` es `tsc -b`, y `tsc -b` solo recorre las referencias
+      # de `tsconfig.json` (`tsconfig.app.json` con `src`, y `tsconfig.node.json`).
+      # La API se compila con su propio tsconfig, que no está referenciado: sin
+      # este paso, `api/agent.ts` y el runtime podian romper tipos con la CI en
+      # verde.
+      - name: Typecheck API
+        run: npx tsc -p tsconfig.api.json
+
       - name: Build
         run: npm run build
 

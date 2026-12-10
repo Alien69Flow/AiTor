@@ -13,6 +13,7 @@
   },
   "include": [
     "api/_shared/**/*.ts",
+    "api/agent.ts",
     "api/health.ts",
     "api/gdelt.ts",
     "api/traffic.ts",
