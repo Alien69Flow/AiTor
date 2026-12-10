@@ -1,6 +1,6 @@
 # Plan de superinteligencia: automejora recursiva y expansión de agentes
 
-> **Estado: diseño, no implementación.** Este documento no cambia el estado de nada: la única fuente de verdad sigue siendo [ROADMAP.md](../ROADMAP.md), y ninguna de las fases de aquí está hecha. Fija qué significa «superinteligencia» en este repositorio, en qué orden se construye y con qué límites.
+> **Estado: diseño, no implementación.** Este documento no cambia el estado de nada: la única fuente de verdad sigue siendo [ROADMAP.md](../ROADMAP.md), y ninguna de las etapas de aquí está hecha. Fija qué significa «superinteligencia» en este repositorio, en qué orden se construye y con qué límites.
 
 ## 1. Qué significa «superinteligencia» aquí
 
@@ -119,17 +119,17 @@ El bucle de la sección 3 operando sobre las capas anteriores. El proponente sol
 
 ## 12. Orden de ejecución
 
-| Fase | Depende de | Entrega | Se cierra cuando |
+| Etapa | Depende de | Entrega | Se cierra cuando |
 |---|---|---|---|
-| F1 Telemetría | — | Tablas de ejecuciones y eventos, coste por paso, sonda nueva en `npm run verify:prod` | Una ejecución deja coste no nulo y la sonda responde que sí |
-| F2 Delegación (§4) | F1 | Registro multi-subagente, encargos con presupuesto y plazo | Tests por subagente y de concurrencia en verde |
-| F3 Skills (§5) | F1, F2 | Skills versionadas con herramientas permitidas | Una skill con herramienta no permitida no carga |
-| F4 RAG medido (§6) | F1 | Preguntas de control y métricas de recuperación | El comando publica recall, precisión y citas |
-| F5 Workflows durables (§7) | F1 | Cola en Postgres, reintentos y fallidos | Reanudar no duplica efectos |
-| F6 Escala y coste (§8) | F1, F5 | Enrutado por coste, caché y concurrencia por actor | Dos ejecuciones idénticas, una llamada |
-| F7 Rentabilización (§9) | F1, F6 | Cuentas y libro de asientos | El cierre diario cuadra |
-| F8 Tokenización (§10) | F7 y revisión legal | Acceso, dominios y tesorería verificados | El paywall solo muestra lo verificado |
-| F9 Automejora (§11) | F1–F4 | Proponente, evaluador y promotor con presupuesto | Un ciclo con mejora positiva y PR revisado |
+| H1 Telemetría | — | Tablas de ejecuciones y eventos, coste por paso, sonda nueva en `npm run verify:prod` | Una ejecución deja coste no nulo y la sonda responde que sí |
+| H2 Delegación (§4) | H1 | Registro multi-subagente, encargos con presupuesto y plazo | Tests por subagente y de concurrencia en verde |
+| H3 Skills (§5) | H1, H2 | Skills versionadas con herramientas permitidas | Una skill con herramienta no permitida no carga |
+| H4 RAG medido (§6) | H1 | Preguntas de control y métricas de recuperación | El comando publica recall, precisión y citas |
+| H5 Workflows durables (§7) | H1 | Cola en Postgres, reintentos y fallidos | Reanudar no duplica efectos |
+| H6 Escala y coste (§8) | H1, H5 | Enrutado por coste, caché y concurrencia por actor | Dos ejecuciones idénticas, una llamada |
+| H7 Rentabilización (§9) | H1, H6 | Cuentas y libro de asientos | El cierre diario cuadra |
+| H8 Tokenización (§10) | H7 y revisión legal | Acceso, dominios y tesorería verificados | El paywall solo muestra lo verificado |
+| H9 Automejora (§11) | H1–H4 | Proponente, evaluador y promotor con presupuesto | Un ciclo con mejora positiva y PR revisado |
 
 ## 13. Guardarraíles
 
@@ -159,20 +159,20 @@ El bucle de la sección 3 operando sobre las capas anteriores. El proponente sol
 | Optimizar la métrica equivocada | Varios jueces, preguntas de control y decisión humana: el bucle propone, no sentencia. |
 | Coste descontrolado | Presupuesto por ciclo y por mes, con parada automática (guardarraíl 4). |
 | Seguridad | Permisos mínimos, aprobación por riesgo y cero credenciales nuevas. |
-| Deriva entre documentos y código | Cada fase actualiza `ROADMAP.md` en el mismo PR; este documento no duplica su estado. |
+| Deriva entre documentos y código | Cada etapa actualiza `ROADMAP.md` en el mismo PR; este documento no duplica su estado. |
 | Dependencia de un proveedor | El gateway enruta por coste y capacidad, y el arnés mide, no supone. |
-| Legal en tokenización | F8 no empieza sin revisión legal y de seguridad. |
+| Legal en tokenización | H8 no empieza sin revisión legal y de seguridad. |
 
 ## 16. Qué no hace este plan
 
 - No promete conciencia ni capacidad general: define un bucle de mejora medible.
 - No entrena modelos propios: se apoya en modelos externos a través del gateway.
 - No modifica producción de forma autónoma ni despliega nada.
-- No incluye cobro real hasta que el libro de asientos cuadre (F7).
-- No resuelve la legalidad de tokens: la bloquea como puerta en F8.
+- No incluye cobro real hasta que el libro de asientos cuadre (H7).
+- No resuelve la legalidad de tokens: la bloquea como puerta en H8.
 
 ## 17. Primer paso
 
-F1, telemetría. No toca agentes, no arranca nada nuevo en producción y es lo único que vuelve medible todo lo demás. Sin coste real por ejecución, las fases 6 a 9 no se pueden ni comprobar.
+H1, telemetría. No toca agentes, no arranca nada nuevo en producción y es lo único que vuelve medible todo lo demás. Sin coste real por ejecución, las etapas 6 a 9 no se pueden ni comprobar.
 
 > El plan del arnés vive en el PR #236 (`docs/plan-arnes.md`). Cuando esté en `main`, la cita de este documento pasará a enlace relativo.
