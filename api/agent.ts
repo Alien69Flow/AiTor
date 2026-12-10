@@ -16,19 +16,20 @@
  *    hoy no hay nada que decidir.
  *  - Fuera de dominio no se inventa contexto: `answer` sale `null`.
  *
- * Límite dicho: la ruta no se ha desplegado ni ejecutado desde esta sesión.
- * Lo que la prueba es el test `tests/api/agent.test.ts` en la CI.
+ * Los imports al runtime van sin extensión: el empaquetador de funciones de
+ * Vercel resuelve `backend/**/*.ts` por nombre, y con `.js` no encontraba el
+ * fichero (el build del preview falló así).
  */
 import type { ApiRequest, ApiResponse } from "./_shared/types.js";
 import { sendError, sendJson, withApi } from "./_shared/http.js";
 import { retrieveKnowledge } from "./_shared/knowledge.js";
-import { ToolRegistry } from "../backend/agents/runtime/toolRegistry.js";
-import { WorkflowEngine } from "../backend/agents/runtime/workflowEngine.js";
+import { ToolRegistry } from "../backend/agents/runtime/toolRegistry";
+import { WorkflowEngine } from "../backend/agents/runtime/workflowEngine";
 import type {
   Planner,
   WorkflowPlan,
   WorkflowRunResult,
-} from "../backend/agents/runtime/types.js";
+} from "../backend/agents/runtime/types";
 
 export const maxDuration = 10;
 
