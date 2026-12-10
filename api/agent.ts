@@ -1,9 +1,14 @@
 /**
  * `POST /api/agent` — el runtime de agentes, expuesto en una ruta.
  *
- * Es la primera capa conectada: `ToolRegistry` y `WorkflowEngine` ya existían
- * en `backend/agents/runtime/`, pero ningún proceso los arrancaba. Aquí hay
- * una sola herramienta, `knowledge.lookup`, que lee el corpus curado de
+ * `ToolRegistry` y `WorkflowEngine` ya existían, pero ningún proceso los
+ * arrancaba: el backend no se despliega. Ahora viven en `api/_shared/agent/`
+ * —junto a esta ruta, no en `backend/`— porque cada ruta de `api/` se publica
+ * como una función suelta y no puede importar código de fuera de `api/`
+ * (lo fija `tests/api/edge-functions.test.ts`, y el preview de Vercel falla si
+ * se salta).
+ *
+ * Una sola herramienta, `knowledge.lookup`, que lee el corpus curado de
  * `api/_shared/knowledge.ts`. Una cosa a la vez, para que el primer paso sea
  * medible.
  *
@@ -15,21 +20,17 @@
  *    se devuelve el bloque, o `null`. Un paso falso con modelo escondería que
  *    hoy no hay nada que decidir.
  *  - Fuera de dominio no se inventa contexto: `answer` sale `null`.
- *
- * Los imports al runtime van sin extensión: el empaquetador de funciones de
- * Vercel resuelve `backend/**/*.ts` por nombre, y con `.js` no encontraba el
- * fichero (el build del preview falló así).
  */
 import type { ApiRequest, ApiResponse } from "./_shared/types.js";
 import { sendError, sendJson, withApi } from "./_shared/http.js";
 import { retrieveKnowledge } from "./_shared/knowledge.js";
-import { ToolRegistry } from "../backend/agents/runtime/toolRegistry";
-import { WorkflowEngine } from "../backend/agents/runtime/workflowEngine";
+import { ToolRegistry } from "./_shared/agent/toolRegistry.js";
+import { WorkflowEngine } from "./_shared/agent/workflowEngine.js";
 import type {
   Planner,
   WorkflowPlan,
   WorkflowRunResult,
-} from "../backend/agents/runtime/types";
+} from "./_shared/agent/types.js";
 
 export const maxDuration = 10;
 
@@ -59,7 +60,8 @@ export function createRegistry(): ToolRegistry {
   const registry = new ToolRegistry();
   registry.register<LookupInput>({
     name: KNOWLEDGE_TOOL,
-    description: "Busca en el conocimiento curado del proyecto y devuelve el bloque que responde, o null.",
+    description:
+      "Busca en el conocimiento curado del proyecto y devuelve el bloque que responde, o null.",
     risk: "low",
     requiresApproval: false,
     timeoutMs: 2_000,
