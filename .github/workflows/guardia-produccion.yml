@@ -20,13 +20,19 @@ permissions:
 jobs:
   sonda:
     name: sonda semanal
-    runs-on: ubuntu-latest
+    # Fijado a propósito: `ubuntu-latest` ya resuelve a 26.04 aquí, igual que en
+    # `ci.yml`, así que los dos gates corren sobre la misma imagen y el próximo
+    # salto de LTS es un commit, no un cambio que aparece solo.
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
+          # La guardia no corre `npm ci`: la caché de `setup-node` sólo añadiría
+          # un `restore` y una clave que nadie lee.
+          package-manager-cache: false
 
       # Sin `npm ci`: `verify-production.mjs` sólo importa módulos `node:`, así
       # que la guardia no depende de que el árbol de dependencias instale.
