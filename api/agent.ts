@@ -1,21 +1,17 @@
 /**
  * `POST /api/agent` — el runtime de agentes, expuesto en una ruta.
  *
- * `ToolRegistry` y `WorkflowEngine` ya existían, pero ningún proceso los
- * arrancaba: el backend no se despliega. Ahora viven en `api/_shared/agent/`
- * —junto a esta ruta, no en `backend/`— porque cada ruta de `api/` se publica
- * como una función suelta y no puede importar código de fuera de `api/`
- * (lo fija `tests/api/edge-functions.test.ts`, y el preview de Vercel falla si
- * se salta).
+ * `ToolRegistry` y `WorkflowEngine` viven en `api/_shared/agent/` porque cada
+ * ruta de `api/` se publica como una función suelta y no puede importar código
+ * de fuera de `api/` (lo fija `tests/api/edge-functions.test.ts`).
  *
  * Una sola herramienta, `knowledge.lookup`, que lee el corpus curado de
  * `api/_shared/knowledge.ts`. Una cosa a la vez, para que el primer paso sea
  * medible.
  *
  * Reglas:
- *  - La política es la del runtime, sin excepciones: riesgo `low`, sin
- *    aprobación y con razón escrita. Si algún día entra una herramienta de
- *    riesgo medio o alto, pasa por `PolicyEngine` como cualquier otra.
+ *  - La política es la del runtime: riesgo `low`, sin aprobación y con razón
+ *    escrita. Una herramienta de riesgo medio o alto pasa por `PolicyEngine`.
  *  - Sin modelo. El plan es un paso fijo: la pregunta se busca en el corpus y
  *    se devuelve el bloque, o `null`. Un paso falso con modelo escondería que
  *    hoy no hay nada que decidir.
@@ -25,12 +21,9 @@ import type { ApiRequest, ApiResponse } from "./_shared/types.js";
 import { sendError, sendJson, withApi } from "./_shared/http.js";
 import { retrieveKnowledge } from "./_shared/knowledge.js";
 import { ToolRegistry } from "./_shared/agent/toolRegistry.js";
+import type { ToolDefinition } from "./_shared/agent/toolRegistry.js";
 import { WorkflowEngine } from "./_shared/agent/workflowEngine.js";
-import type {
-  Planner,
-  WorkflowPlan,
-  WorkflowRunResult,
-} from "./_shared/agent/types.js";
+import type { Planner, WorkflowPlan, WorkflowRunResult } from "./_shared/agent/types.js";
 
 export const maxDuration = 10;
 
@@ -51,26 +44,32 @@ export interface LookupOutput {
 
 function isLookupInput(input: unknown): input is LookupInput {
   if (typeof input !== "object" || input === null) return false;
-  const question = (input as { question?: unknown }).question;
+  const { question } = input as { question?: unknown };
   return typeof question === "string" && question.trim().length > 0;
 }
+
+/**
+ * La definición vive aquí y en ningún otro sitio: el registro la registra y el
+ * plan lee nombre y riesgo de este mismo objeto, así que no pueden discrepar.
+ */
+const KNOWLEDGE: ToolDefinition<LookupInput> = {
+  name: KNOWLEDGE_TOOL,
+  description:
+    "Busca en el conocimiento curado del proyecto y devuelve el bloque que responde, o null.",
+  risk: "low",
+  requiresApproval: false,
+  timeoutMs: 2_000,
+  validate: isLookupInput,
+  execute: async (input: LookupInput): Promise<LookupOutput> => ({
+    question: input.question,
+    context: retrieveKnowledge(input.question),
+  }),
+};
 
 /** Registro con una sola herramienta: leer el corpus curado. */
 export function createRegistry(): ToolRegistry {
   const registry = new ToolRegistry();
-  registry.register<LookupInput>({
-    name: KNOWLEDGE_TOOL,
-    description:
-      "Busca en el conocimiento curado del proyecto y devuelve el bloque que responde, o null.",
-    risk: "low",
-    requiresApproval: false,
-    timeoutMs: 2_000,
-    validate: isLookupInput,
-    execute: async (input): Promise<LookupOutput> => ({
-      question: input.question,
-      context: retrieveKnowledge(input.question),
-    }),
-  });
+  registry.register(KNOWLEDGE);
   return registry;
 }
 
@@ -87,10 +86,10 @@ export const knowledgePlanner: Planner = {
           id: "lookup",
           description: "Buscar la pregunta en el conocimiento curado",
           tool: {
-            name: KNOWLEDGE_TOOL,
+            name: KNOWLEDGE.name,
             input: { question: task },
             reason: "responder con el corpus curado del proyecto",
-            risk: "low",
+            risk: KNOWLEDGE.risk,
           },
         },
       ],
@@ -100,11 +99,6 @@ export const knowledgePlanner: Planner = {
   },
 };
 
-/** Motor con el plan fijo y el registro de una herramienta. */
-export function createEngine(): WorkflowEngine {
-  return new WorkflowEngine(knowledgePlanner, createRegistry());
-}
-
 /**
  * Ejecuta una pregunta por el runtime y devuelve el resultado entero: estado,
  * pasos y salidas. La ruta recorta después lo que enseña.
@@ -113,14 +107,15 @@ export async function runAgent(
   question: string,
   actorId = "api/agent",
 ): Promise<WorkflowRunResult> {
-  return createEngine().run(question.trim(), { actorId, maxSteps: 1 });
+  const engine = new WorkflowEngine(knowledgePlanner, createRegistry());
+  return engine.run(question.trim(), { actorId, maxSteps: 1 });
 }
 
 /** El bloque citado del primer paso, o `null` si no había nada que devolver. */
 export function answerFrom(run: WorkflowRunResult): string | null {
   const output = run.outputs[0]?.output;
   if (typeof output !== "object" || output === null) return null;
-  const context = (output as { context?: unknown }).context;
+  const { context } = output as { context?: unknown };
   return typeof context === "string" ? context : null;
 }
 
@@ -140,6 +135,7 @@ export function readQuestion(body: unknown): QuestionRead {
   return { question };
 }
 
+/** Cuerpo crudo (Vercel entrega JSON ya parseado; si no, texto). */
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text);
