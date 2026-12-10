@@ -48,9 +48,17 @@ export function readDescription(markdown: string): string {
   return "";
 }
 
-/** `- knowledge.lookup - busca` deja `knowledge.lookup`. */
+/**
+ * Un nombre de herramienta de una celda suelta: quita comillas invertidas,
+ * corchetes y comas, y se queda con el primer testigo.
+ */
 export function toolName(raw: string): string {
-  return raw.replace(/`/g, "").split(" ")[0].trim();
+  const limpio = raw
+    .replace(/`/g, "")
+    .replace(/\[|\]/g, "")
+    .replace(/,/g, " ")
+    .trim();
+  return limpio.split(/ +/)[0] ?? "";
 }
 
 /** Herramientas declaradas, sin repetir. */
@@ -58,7 +66,7 @@ export function declaredTools(markdown: string): string[] {
   const found: string[] = [];
   const all = lines(markdown);
   const add = (raw: string) => {
-    const name = toolName(raw.replace(/^[-*+]\s+/, ""));
+    const name = toolName(raw.replace(/^[-*+] +/, ""));
     if (name && !found.includes(name)) found.push(name);
   };
 
@@ -66,7 +74,11 @@ export function declaredTools(markdown: string): string[] {
   for (let i = 1; i < (fin > 0 ? fin : 1); i += 1) {
     const linea = all[i];
     if (!linea.startsWith("tools:")) continue;
-    const valor = linea.slice(6).trim().replace(/^\[|\]$/g, "");
+    const valor = linea.slice(6).trim();
+    if (valor === "") {
+      for (let j = i + 1; j < fin && all[j].startsWith("-"); j += 1) add(all[j]);
+      continue;
+    }
     for (const item of valor.split(",")) add(item);
   }
 
@@ -83,7 +95,12 @@ export function declaredTools(markdown: string): string[] {
 
 export function parseSkill(id: string, markdown: string): Skill {
   const title = readTitle(markdown);
-  return { id, title: title || id, description: readDescription(markdown), tools: declaredTools(markdown) };
+  return {
+    id,
+    title: title || id,
+    description: readDescription(markdown),
+    tools: declaredTools(markdown),
+  };
 }
 
 export function loadSkills(files: readonly SkillFile[]): Skill[] {
