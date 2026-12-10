@@ -13,10 +13,17 @@
   },
   "include": [
     "api/_shared/**/*.ts",
-    "api/health.ts",
+"api/health.ts",
     "api/gdelt.ts",
     "api/traffic.ts",
     "api/bitnodes.ts",
-    "api/github.ts"
+    "api/github.ts",
+    "api/league.ts",
+    "api/mcp.ts",
+    "api/telegram-webhook.ts",
+    "api/manus-callback.ts",
+    "api/predictions.ts",
+    "api/_venues.ts",
+    "api/cron/price-alerts.ts"
   ]
 }
