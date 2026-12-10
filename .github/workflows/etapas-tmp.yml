@@ -1,6 +1,10 @@
 name: etapas-tmp
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - docs/plan-superinteligencia
+    paths:
+      - '.github/workflows/etapas-tmp.yml'
 permissions:
   contents: write
 jobs:
@@ -18,6 +22,7 @@ jobs:
             docs/plan-superinteligencia.md
           echo '--- diff ---'
           git diff --stat
+          git diff
       - name: Commit y push
         run: |
           git config user.name "Alien69Flow"
