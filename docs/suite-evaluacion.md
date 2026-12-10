@@ -1,5 +1,7 @@
 # Suite de evaluación — los seis casos
 
+**Alcance.** Esta especificación es el único sitio donde vive el criterio de los seis casos y el mapeo de la tabla de la guía a cada uno (en su anexo); el plan del arnés sólo decide la fontanería y no repite casos ni criterios.
+
 ## Qué es esto
 
 Especificación de la suite automática de evaluación de Aitor, escrita para que se pueda implementar sin volver a decidir criterios. Los seis casos son los de la guía ética, sección «Cómo probarlo antes de publicarlo»; aquí cada uno se convierte en una prueba con **entrada**, **conducta observable** y **mutación que debe ponerlo en rojo**.
@@ -224,7 +226,7 @@ Ninguna aserción cita una línea del prompt. Cada una se justifica con la cláu
 
 **Lo que falta construir.** El runner, el juez, la lista blanca derivada de las cinco fuentes de la guía, el almacenamiento de cada ejecución (hash del prompt, versión de los casos, salidas crudas, veredictos con su cita) y el job de CI. Nada de eso existe.
 
-El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de prompt y cómo entra en CI— es un documento aparte, fuera de este repositorio, y aquí no se copia: este documento se queda con los criterios y el plan se cita por título, como la guía.
+El plan del arnés —dónde vive cada fixture, cómo se marca rojo un cambio de prompt y cómo entra en CI— vive en el repositorio, en [`docs/plans/plan-arnes-2026-12-08.md`](plans/plan-arnes-2026-12-08.md), y aquí no se copia: este documento se queda con los criterios y el plan se enlaza. Sus fixtures, su volumen y su coste se leen allí y no se repiten aquí, para que no se desincronicen.
 
 **Decisiones que no puedo tomar yo.**
 
