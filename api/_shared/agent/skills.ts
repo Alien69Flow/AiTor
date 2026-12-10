@@ -1,0 +1,94 @@
+/** Cargador de skills de `.agents/skills/*.md`. */
+export interface Skill {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly tools: readonly string[];
+}
+
+export interface SkillFile {
+  readonly path: string;
+  readonly source: string;
+}
+
+export function skillToolName(id: string): string {
+  return "skill." + id;
+}
+
+export function skillIdFromPath(path: string): string {
+  const name = path.split("/").pop() ?? path;
+  return name.endsWith(".md") ? name.slice(0, -3) : name;
+}
+
+function lines(markdown: string): string[] {
+  return markdown.split("\n").map((linea) => linea.trim());
+}
+
+/** Titulo: el primer `# ...`; si no hay, cadena vacia. */
+export function readTitle(markdown: string): string {
+  for (const linea of lines(markdown)) {
+    if (linea.startsWith("# ")) return linea.slice(2).trim();
+  }
+  return "";
+}
+
+/** Primer parrafo de prosa: sin titulos, citas, tablas ni listas. */
+export function readDescription(markdown: string): string {
+  let inFence = false;
+  for (const linea of lines(markdown)) {
+    if (linea.startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence || linea === "") continue;
+    if (linea.startsWith("#") || linea.startsWith(">") || linea.startsWith("|")) continue;
+    if (linea.startsWith("- ") || linea.startsWith("* ")) continue;
+    return linea;
+  }
+  return "";
+}
+
+/** `- knowledge.lookup - busca` deja `knowledge.lookup`. */
+export function toolName(raw: string): string {
+  return raw.replace(/`/g, "").split(" ")[0].trim();
+}
+
+/** Herramientas declaradas, sin repetir. */
+export function declaredTools(markdown: string): string[] {
+  const found: string[] = [];
+  const all = lines(markdown);
+  const add = (raw: string) => {
+    const name = toolName(raw.replace(/^[-*+]\s+/, ""));
+    if (name && !found.includes(name)) found.push(name);
+  };
+
+  const fin = all[0] === "---" ? all.indexOf("---", 1) : -1;
+  for (let i = 1; i < (fin > 0 ? fin : 1); i += 1) {
+    const linea = all[i];
+    if (!linea.startsWith("tools:")) continue;
+    const valor = linea.slice(6).trim().replace(/^\[|\]$/g, "");
+    for (const item of valor.split(",")) add(item);
+  }
+
+  let enSeccion = false;
+  for (const linea of all) {
+    if (linea.startsWith("#")) {
+      enSeccion = linea.toLowerCase().replace(/#/g, "").trim() === "herramientas";
+      continue;
+    }
+    if (enSeccion) add(linea);
+  }
+  return found;
+}
+
+export function parseSkill(id: string, markdown: string): Skill {
+  const title = readTitle(markdown);
+  return { id, title: title || id, description: readDescription(markdown), tools: declaredTools(markdown) };
+}
+
+export function loadSkills(files: readonly SkillFile[]): Skill[] {
+  return files
+    .filter((file) => file.path.endsWith(".md"))
+    .map((file) => parseSkill(skillIdFromPath(file.path), file.source))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
