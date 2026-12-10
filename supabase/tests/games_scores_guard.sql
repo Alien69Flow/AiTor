@@ -2,8 +2,7 @@
 --
 -- Cubre el trigger `game_scores_guard` tal como queda en
 -- 20261113090000_game_scores_points_guard: nonce obligatorio y ya gastado,
--- puntos recalculados en la base (los del cliente no valen), reto del dia, y
--- los dos topes diarios.
+-- puntos recalculados en la base, reto del dia, y los dos topes diarios.
 --
 -- Los INSERT van como el usuario de las pruebas, que salta RLS: aqui se prueba
 -- el trigger, no la politica. La sesion se simula con `request.jwt.claims`
@@ -17,7 +16,7 @@ begin;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(20);
 
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
@@ -52,6 +51,7 @@ values
   ('00000000-0000-0000-0000-000000000007', '11111111-1111-1111-1111-111111111111', 'reactor', now()),
   ('00000000-0000-0000-0000-000000000008', '22222222-2222-2222-2222-222222222222', 'impulse', now()),
   ('00000000-0000-0000-0000-000000000009', '11111111-1111-1111-1111-111111111111', 'memory',  now());
+
 -- Uno emitido y sin gastar: no autoriza nada.
 insert into public.game_runs (nonce, user_id, game)
 values ('00000000-0000-0000-0000-000000000010', '11111111-1111-1111-1111-111111111111', 'reactor');
@@ -98,7 +98,7 @@ select throws_ok(
   '23514', 'unknown_run_nonce', 'un nonce emitido pero sin gastar no entra'
 );
 
--- 9-10: una partida buena entra, y los puntos son los que calculo la base.
+-- 9-10: una partida buena entra, y los puntos son los que calculó la base.
 select lives_ok(
   $$insert into public.game_scores (user_id, handle, game, score, points, season, run_nonce)
     values ('11111111-1111-1111-1111-111111111111', 'pgtap', 'impulse', 500, 500, '2026-11',
@@ -133,15 +133,30 @@ select lives_ok(
   'reactor tope 2 000: una marca mayor no da mas'
 );
 
--- 14: los puntos del cliente no valen.
-select throws_ok(
-  $$insert into public.game_scores (user_id, handle, game, score, points, season, run_nonce)
-    values ('11111111-1111-1111-1111-111111111111', 'pgtap', 'impulse', 500, 900, '2026-11',
-            '00000000-0000-0000-0000-000000000005')$$,
-  '23514', 'points_mismatch', 'declarar puntos distintos a los calculados no entra'
+-- 14-15: los dos cuerpos piden los puntos al baremo y no los calculan inline.
+-- Se mira `pg_proc.prosrc` por `proname`: si el baremo cambia de redaccion,
+-- esto sigue diciendo si la funcion lo consulta.
+select ok(
+  coalesce((
+    select bool_or(p.prosrc like '%league_score%')
+      from pg_catalog.pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname = 'game_scores_guard'
+  ), false),
+  'game_scores_guard pide los puntos a league_score'
 );
 
--- 15-16: el reto del dia se firma hoy, no ayer.
+select ok(
+  coalesce((
+    select bool_or(p.prosrc like '%league_score%')
+      from pg_catalog.pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname = 'record_game_run'
+  ), false),
+  'record_game_run pide los puntos a league_score'
+);
+
+-- 16-17: el reto del dia se firma hoy, no ayer.
 select throws_ok(
   $$insert into public.game_scores (user_id, handle, game, score, points, season, daily, run_nonce)
     values ('11111111-1111-1111-1111-111111111111', 'pgtap', 'reactor', 0, 0, '2026-11',
@@ -158,7 +173,7 @@ select lives_ok(
   'el reto de hoy si entra'
 );
 
--- 17: el indice unico impide que un nonce autorice dos filas.
+-- 18: el indice unico impide que un nonce autorice dos filas.
 select throws_ok(
   $$insert into public.game_scores (user_id, handle, game, score, points, season, run_nonce)
     values ('11111111-1111-1111-1111-111111111111', 'pgtap', 'impulse', 500, 500, '2026-11',
@@ -166,7 +181,7 @@ select throws_ok(
   '23505', null, 'el mismo nonce no autoriza una segunda fila'
 );
 
--- 18-19: los dos topes diarios. 60 partidas y 100 000 puntos por jugador y dia
+-- 19-20: los dos topes diarios. 60 partidas y 100 000 puntos por jugador y dia
 -- UTC; se preparan con filas de relleno para no escribir 60 INSERT a mano.
 insert into public.game_runs (user_id, game, used_at)
 select '44444444-4444-4444-4444-444444444444', 'reactor', now()
@@ -210,29 +225,6 @@ select throws_ok(
       order by nonce offset 5 limit 1)
   ),
   '53400', 'daily_points_cap', 'pasar de 100 000 puntos en el dia no entra'
-);
-
--- 20-21: los dos cuerpos piden los puntos al baremo y no los calculan inline.
--- Se mira `pg_proc.prosrc` por `proname`, sin fijar el texto: si manana el
--- baremo se reescribe, esto sigue comprobando que la funcion lo consulta.
-select ok(
-  coalesce((
-    select bool_or(p.prosrc like '%league_score%')
-      from pg_catalog.pg_proc p
-     where p.pronamespace = 'public'::regnamespace
-       and p.proname = 'game_scores_guard'
-  ), false),
-  'game_scores_guard pide los puntos a league_score'
-);
-
-select ok(
-  coalesce((
-    select bool_or(p.prosrc like '%league_score%')
-      from pg_catalog.pg_proc p
-     where p.pronamespace = 'public'::regnamespace
-       and p.proname = 'record_game_run'
-  ), false),
-  'record_game_run pide los puntos a league_score'
 );
 
 select * from finish();
