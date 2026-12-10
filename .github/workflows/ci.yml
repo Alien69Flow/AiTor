@@ -51,6 +51,28 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # El camino de la puerta de automejora se recorre en local, no contra
+      # producción: la sonda ejecuta la pasada buena y un control negativo en la
+      # misma pasada, y falla si el atajo hostil (mejorar sin aprobador o
+      # aprobar fuera de la puerta) sale aceptado. Un rojo aquí es un fallo del
+      # camino, no un despliegue que falte. `--no-install` para no bajar nada.
+      - name: Agents gate (local)
+        run: npx --no-install tsx scripts/verify-agents-gate.ts
+
+      # El control negativo de la sonda sólo demuestra algo si la sonda sabe
+      # ponerse en rojo. Este paso simula que el atajo hostil se acepta y pasa
+      # únicamente si la sonda sale con 1: si devolviera 0 el paso falla, y si
+      # devolviera 2 (no demostrar nada) también. Así el rojo se ve en la
+      # conclusión del paso, no se supone leyendo un log que pide autenticación.
+      - name: Agents gate (control negativo en rojo)
+        run: |
+          set +e
+          npx --no-install tsx scripts/verify-agents-gate.ts --simular-atajo-aceptado
+          code=$?
+          set -e
+          echo "sonda con atajo aceptado: código $code (se exige 1)"
+          test "$code" -eq 1
+
       - name: Lint
         run: npm run lint
 

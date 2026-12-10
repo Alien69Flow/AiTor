@@ -1,0 +1,98 @@
+name: agents improvement
+
+# Job del bucle de automejora: ejecuta `runSelfImprovementPass` con un juego de
+# casos medido de verdad (scripts/run-agents-improvement.ts) y prueba la guarda
+# del codigo de salida (src/agents/self-improvement-exit.test.ts).
+#
+# No lleva aprobador a proposito: sin `AGENT_APPROVER_ID` ni
+# `AGENT_APPROVER_CHANNEL` la pasada se queda en `waiting_approval` y el job
+# termina en 0, que es lo que se espera de una puerta que no se aprueba sola.
+# Aprobar es un acto humano y se hace desde una terminal, con env.
+#
+# Tambien corre en la PR que toca estos ficheros: `schedule` y
+# `workflow_dispatch` solo existen desde `main`, asi que sin esto la pasada no
+# se ejecutaba nunca sobre el head. La salida queda en el log, en el step
+# summary y en una anotacion con campeona, retadora, decision y codigo.
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/run-agents-improvement.ts
+      - src/agents/self-improvement-exit.ts
+      - src/agents/self-improvement-exit.test.ts
+      - .github/workflows/agents-improvement.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agents-improvement-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pasada:
+    name: pasada de la puerta
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: medir y pasar la puerta
+        id: pasada
+        run: |
+          set +e
+          npx --no-install tsx scripts/run-agents-improvement.ts --json-out agents-improvement.json
+          code=$?
+          set -e
+          echo "codigo de salida: $code"
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+      - name: guarda del codigo de salida (test)
+        run: npx --no-install vitest run src/agents/self-improvement-exit.test.ts --reporter=verbose
+      - name: resumen
+        if: always()
+        env:
+          PASADA_EXIT: ${{ steps.pasada.outputs.exit }}
+        run: |
+          {
+            echo "## pasada de la puerta de agentes"
+            echo
+            echo "- codigo de salida: ${PASADA_EXIT:-sin codigo}"
+            echo
+            echo '```'
+            cat agents-improvement.json 2>/dev/null || echo "sin informe"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            let report = null;
+            try {
+              report = JSON.parse(readFileSync("agents-improvement.json", "utf8"));
+            } catch {
+              report = null;
+            }
+            if (report === null) {
+              console.log("::warning::la pasada no dejo informe");
+              process.exit(0);
+            }
+            const usage = report.decision === null ? null : report.decision.usage;
+            const pareja =
+              usage === null
+                ? "campeona=sin medir retadora=sin medir"
+                : `campeona=${usage.champion.passed}/${usage.champion.cases} retadora=${usage.challenger.passed}/${usage.challenger.cases}`;
+            console.log(`::notice title=agentes-puerta::${pareja} decision=${report.status} salida=${process.env.PASADA_EXIT}`);
+          '
+      - name: guardar el informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agents-improvement
+          path: agents-improvement.json
+          if-no-files-found: ignore
