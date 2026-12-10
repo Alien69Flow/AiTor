@@ -7,6 +7,10 @@
  * Telegram → chat → sendMessage) y mira el texto que llega al chat.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { deriveWebhookSecret } from "./_shared/webhook-secret";
+
+/** La firma que manda Telegram con el token de prueba: el mismo cálculo que el handler. */
+const FIRMA = deriveWebhookSecret("123:token-de-prueba");
 
 type Handler = (req: unknown, res: unknown) => Promise<unknown>;
 
@@ -41,7 +45,6 @@ const response = (status: number, text: string) => ({
 
 const ENV_KEYS = [
   "TELEGRAM_BOT_TOKEN",
-  "TELEGRAM_WEBHOOK_SECRET",
   "MANUS_API_KEY",
   "SUPABASE_URL",
   "VITE_SUPABASE_URL",
@@ -58,7 +61,6 @@ function clearEnv(): void {
 beforeEach(() => {
   clearEnv();
   process.env.TELEGRAM_BOT_TOKEN = "123:token-de-prueba";
-  process.env.TELEGRAM_WEBHOOK_SECRET = "secreto-de-prueba";
   process.env.SUPABASE_URL = "https://proyecto.supabase.co";
   process.env.VITE_SUPABASE_ANON_KEY = "anon-de-prueba";
   vi.resetModules();
@@ -83,7 +85,7 @@ const req = () =>
   ({
     method: "POST",
     body: update,
-    headers: { host: "localhost", "x-telegram-bot-api-secret-token": "secreto-de-prueba" },
+    headers: { host: "localhost", "x-telegram-bot-api-secret-token": FIRMA },
     socket: { remoteAddress: "203.0.113.5" },
   }) as never;
 

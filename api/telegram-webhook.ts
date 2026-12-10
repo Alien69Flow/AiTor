@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHmac, timingSafeEqual } from 'crypto';
+import { webhookSecretFor } from "./_shared/webhook-secret.js";
 import { chatFailureMessage, classifyChatFailure } from "./_shared/chat-failure.js";
 import { pickSupabaseKey, supabaseAuthHeaders } from "./_shared/supabase-key.js";
 import { KNOWLEDGE_BLOCKS, retrieveKnowledge } from "./_shared/knowledge.js";
@@ -44,17 +45,16 @@ const MANUS_API_KEY = process.env.MANUS_API_KEY!;
 /**
  * Secreto compartido con Telegram (su `secret_token` al registrar el webhook).
  *
- * Obligatorio: sin un valor válido el endpoint no procesa ninguna actualización
- * (401). Es público y gasta cuota de IA y de Manus. Telegram sólo acepta
- * `A-Za-z0-9_-` de 1 a 256 caracteres en `secret_token`, así que un valor fuera
- * de ese alfabeto se trata como ausente en vez de aceptar lo que llegue.
+ * Una sola fuente: se deriva del token del bot con HMAC-SHA256
+ * (`api/_shared/webhook-secret.ts`). No hay variable aparte que poner ni
+ * precedencia que decidir, y `scripts/telegram-webhook.mjs` repite el mismo
+ * cálculo al registrar, así que registro y verificación no pueden discrepar.
+ *
+ * Sin token no hay secreto y el endpoint no procesa ninguna actualización
+ * (401): es público y gasta cuota de IA y de Manus.
  */
-const TELEGRAM_WEBHOOK_SECRET = (process.env.TELEGRAM_WEBHOOK_SECRET ?? "").trim();
-const WEBHOOK_SECRET_PATTERN = /^[A-Za-z0-9_-]{1,256}$/;
-
-/** El secreto con el que se firma y se registra, o `null` si no sirve. */
 function webhookSecret(): string | null {
-  return WEBHOOK_SECRET_PATTERN.test(TELEGRAM_WEBHOOK_SECRET) ? TELEGRAM_WEBHOOK_SECRET : null;
+  return webhookSecretFor(TELEGRAM_BOT_TOKEN);
 }
 
 // Supabase de AiTor (función de chat existente). SUPABASE_URL manda cuando
@@ -132,9 +132,9 @@ async function telegramApi<T>(method: string, payload?: unknown): Promise<T | nu
  * función desplegada tiene el token, así que es el único sitio donde el
  * registro se puede hacer (y comprobar) sin sacar secretos de Vercel.
  *
- * Se registra con `secret_token` cuando el secreto está configurado; si aún no
- * lo está, se registra la URL correcta sin secreto para que el bot siga vivo
- * (el endpoint acepta entonces actualizaciones sin firmar con cuota por IP).
+ * Se registra con el `secret_token` derivado del token del bot: registro y
+ * verificación salen del mismo cálculo, así que no hay dos mitades que puedan
+ * discrepar ni una variable que alguien olvide poner.
  * En preview no se toca: un despliegue de preview robaría el webhook de
  * producción.
  */
@@ -153,10 +153,10 @@ async function registerWebhook(): Promise<RegistrationState> {
   const info = await telegramApi<TelegramWebhookInfo>("getWebhookInfo");
   const secret = webhookSecret();
 
-  // Con secreto se re-registra siempre (una vez por instancia): `getWebhookInfo`
-  // no dice con qué `secret_token` se dio de alta, así que la única forma de que
-  // un webhook antiguo, registrado sin firma, empiece a firmar tras definir la
-  // variable es volver a registrarlo.
+  // Se re-registra siempre (una vez por instancia): `getWebhookInfo` no dice con
+  // qué `secret_token` se dio de alta, así que la única forma de que un webhook
+  // viejo —registrado sin firma, o firmado con otro token— pase a firmar con el
+  // actual es volver a registrarlo.
   if (!secret) return info?.url === WEBHOOK_URL ? "ya-registrado" : "sin-secreto";
 
   const payload: Record<string, unknown> = {
@@ -554,7 +554,7 @@ function keyKind(key: string): KeyKind {
 /** Tapa cualquier credencial que aparezca en un texto de error. */
 function scrub(text: string): string {
   let out = text;
-  for (const secret of [SUPABASE_ANON_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET]) {
+  for (const secret of [SUPABASE_ANON_KEY, TELEGRAM_BOT_TOKEN]) {
     if (secret && secret.length >= 8) out = out.split(secret).join("[clave]");
   }
   return out.slice(0, 200);
@@ -812,25 +812,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   //
   // El endpoint es público y gasta cuota de IA y de Manus: cualquier petición
   // sin `X-Telegram-Bot-Api-Secret-Token` válido se rechaza aquí, antes de
-  // mirar el cuerpo. Si la variable no está en Vercel también se rechaza: un
-  // bot mudo es preferible a uno que gasta cuota a quien conozca la URL, y
-  // `getWebhookInfo` deja el fallo a la vista.
+  // mirar el cuerpo. Sin token del bot no hay secreto que derivar y también se
+  // rechaza: un bot mudo es preferible a uno que gasta cuota a quien conozca la
+  // URL, y `getWebhookInfo` deja el fallo a la vista.
   //
   // El diagnóstico GET sigue abierto con `x-api-key: OPERATOR_KEY` (ver más
-  // arriba), que es donde se ve `secretConfigured: false` y qué re-registrar.
+  // arriba), que es donde se ve `secretConfigured` y qué re-registrar.
   const expectedSecret = webhookSecret();
   const providedSecret = String(req.headers["x-telegram-bot-api-secret-token"] ?? "");
 
   if (!expectedSecret) {
     console.error(
-      "[telegram] rechazado: TELEGRAM_WEBHOOK_SECRET no está definido o no es válido (A-Za-z0-9_-). Defínelo en Vercel y redespliega.",
+      "[telegram] rechazado: sin TELEGRAM_BOT_TOKEN no hay secreto que derivar. Define el token del bot en Vercel y redespliega.",
     );
     return res.status(401).send("Unauthorized");
   }
 
   if (!providedSecret || !safeEqual(providedSecret, expectedSecret)) {
     console.error(
-      "[telegram] rechazado: falta x-telegram-bot-api-secret-token o no coincide con TELEGRAM_WEBHOOK_SECRET. Re-registra: node scripts/telegram-webhook.mjs --set",
+      "[telegram] rechazado: falta x-telegram-bot-api-secret-token o no coincide con el secreto derivado del token. Re-registra: node scripts/telegram-webhook.mjs --set",
     );
     return res.status(401).send("Unauthorized");
   }

@@ -16,9 +16,12 @@
  */
 import { createHmac } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deriveWebhookSecret } from "../../api/_shared/webhook-secret";
 
 const CHAT = 4242;
 const TOKEN = "test-token";
+/** La firma que manda Telegram con ese token: el mismo cálculo que el handler. */
+const FIRMA = { "x-telegram-bot-api-secret-token": deriveWebhookSecret(TOKEN) };
 const ALERTS_KEY = "aitor:alerts";
 
 interface FakeRedis {
@@ -72,7 +75,6 @@ const threadToken = (chatId = CHAT) =>
 async function load(token: string = TOKEN) {
   vi.resetModules();
   process.env.TELEGRAM_BOT_TOKEN = token;
-  process.env.TELEGRAM_WEBHOOK_SECRET = "secreto-de-prueba";
   delete process.env.VERCEL_ENV;
   const module = await import("../../api/telegram-webhook");
   return module.default as unknown as (req: unknown, res: unknown) => Promise<unknown>;
@@ -98,7 +100,7 @@ function invoke(handler: (req: unknown, res: unknown) => Promise<unknown>, text:
     const req = {
       method: "POST",
       body,
-      headers: { "x-telegram-bot-api-secret-token": "secreto-de-prueba" },
+      headers: FIRMA,
       socket: { remoteAddress: "198.51.100.4" },
     };
     const res = {

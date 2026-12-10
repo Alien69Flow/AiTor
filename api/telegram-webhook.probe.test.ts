@@ -63,7 +63,6 @@ const PUBLISHABLE = "sb_publishable_no_debe_salir";
 
 const ENV_KEYS = [
   "TELEGRAM_BOT_TOKEN",
-  "TELEGRAM_WEBHOOK_SECRET",
   "MANUS_API_KEY",
   "OPERATOR_KEY",
   "SUPABASE_URL",

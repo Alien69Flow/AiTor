@@ -1,19 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deriveWebhookSecret } from "../../api/_shared/webhook-secret";
 import { splitForTelegram, toTelegramHtml } from "../../api/telegram-webhook";
 
 /**
  * Contrato del webhook, cerrado por defecto:
  *
- *   - sin `TELEGRAM_WEBHOOK_SECRET` válido → 401 y no se gasta nada
- *   - con el secreto → sólo pasa `x-telegram-bot-api-secret-token` exacto
- *   - con secreto se re-registra el webhook (una vez por instancia) para que
- *     un alta antigua sin firma empiece a firmar
+ *   - sin token del bot no hay secreto derivado → 401 y no se gasta nada
+ *   - con token → sólo pasa `x-telegram-bot-api-secret-token` exacto, que es
+ *     el HMAC del token: `TELEGRAM_WEBHOOK_SECRET` ya no existe
+ *   - en cada arranque se re-registra el webhook (una vez por instancia) para
+ *     que un alta antigua sin firma empiece a firmar
  *   - la respuesta del modelo llega al chat como mensaje de Telegram
  *
  * Antes se atendía sin secreto «para que el bot no quedara mudo»; el precio era
  * que cualquiera con la URL gastaba cuota de IA y de Manus.
  */
-const SECRET = "s3cr3t";
+const SECRET = deriveWebhookSecret("test-token");
 const FIRMA = { "x-telegram-bot-api-secret-token": SECRET };
 
 const SSE = [
@@ -32,7 +34,9 @@ interface Call {
 async function load(env: Record<string, string>) {
   vi.resetModules();
   process.env.TELEGRAM_BOT_TOKEN = env.TELEGRAM_BOT_TOKEN ?? "";
-  process.env.TELEGRAM_WEBHOOK_SECRET = env.TELEGRAM_WEBHOOK_SECRET ?? "";
+  // La variable que antes había que poner ya no se lee: se deja borrada para
+  // que ninguna prueba pueda pasar por haberla definido.
+  delete process.env.TELEGRAM_WEBHOOK_SECRET;
   if (env.VERCEL_ENV) process.env.VERCEL_ENV = env.VERCEL_ENV;
   else delete process.env.VERCEL_ENV;
   const module = await import("../../api/telegram-webhook");
@@ -125,6 +129,7 @@ function stubNetwork(
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  delete process.env.TELEGRAM_WEBHOOK_SECRET;
 });
 
 describe("formato de los mensajes", () => {
@@ -161,7 +166,7 @@ describe("webhook de Telegram", () => {
       "",
     ].join("\n");
     const fetchMock = stubNetwork(undefined, sse);
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: SECRET });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
     await invoke(handler, update("hola"), FIRMA);
 
@@ -175,20 +180,35 @@ describe("webhook de Telegram", () => {
     expect(payload.text).not.toContain("**");
   });
 
-  it("sin secreto configurado no se procesa ninguna entrega", async () => {
+  it("sin `TELEGRAM_WEBHOOK_SECRET` el bot sigue verificando con el derivado", async () => {
+    // El caso de #175 fijaba «sin variable → 401». Con una sola fuente ya no hay
+    // variable que falte: el secreto sale del token, así que la misma entrega
+    // que antes se rechazaba ahora se atiende. Y si alguien deja la variable en
+    // el entorno, no cambia nada: el handler no la lee.
     const fetchMock = stubNetwork();
+    process.env.TELEGRAM_WEBHOOK_SECRET = "variable-que-ya-no-se-lee";
     const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
-    // Aunque llegue una firma, sin secreto configurado no hay con qué compararla.
-    const { status } = await invoke(handler, update("hola"), { "x-telegram-bot-api-secret-token": "" });
+    const { status } = await invoke(handler, update("hola"), FIRMA);
+
+    expect(status).toBe(200);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/sendMessage"))).toBe(true);
+  });
+
+  it("sin token del bot no hay secreto: no se procesa ninguna entrega", async () => {
+    const fetchMock = stubNetwork();
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "" });
+
+    // Aunque llegue una firma, sin token no hay con qué compararla.
+    const { status } = await invoke(handler, update("hola"), FIRMA);
 
     expect(status).toBe(401);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("con secreto configurado, una entrega sin firma se rechaza sin gastar cuota", async () => {
+  it("una entrega sin firma se rechaza sin gastar cuota", async () => {
     const fetchMock = stubNetwork();
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: "s3cr3t" });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
     const { status } = await invoke(handler, update("hola"));
 
@@ -196,9 +216,9 @@ describe("webhook de Telegram", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("con secreto configurado, una firma distinta también se rechaza", async () => {
+  it("una firma distinta también se rechaza", async () => {
     stubNetwork();
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: "s3cr3t" });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
     const { status } = await invoke(handler, update("hola"), {
       "x-telegram-bot-api-secret-token": "otro",
@@ -207,13 +227,11 @@ describe("webhook de Telegram", () => {
     expect(status).toBe(401);
   });
 
-  it("con la firma correcta el mensaje se contesta", async () => {
+  it("con la firma derivada el mensaje se contesta", async () => {
     const fetchMock = stubNetwork();
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: "s3cr3t" });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
-    const { status } = await invoke(handler, update("hola"), {
-      "x-telegram-bot-api-secret-token": "s3cr3t",
-    });
+    const { status } = await invoke(handler, update("hola"), FIRMA);
 
     expect(status).toBe(200);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/sendMessage"))).toBe(true);
@@ -221,7 +239,7 @@ describe("webhook de Telegram", () => {
 
   it("/start contesta sin llamar al modelo", async () => {
     const fetchMock = stubNetwork();
-    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: SECRET });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
     const { status } = await invoke(handler, update("/start"), FIRMA);
 
@@ -233,33 +251,37 @@ describe("webhook de Telegram", () => {
 
   it("el diagnóstico GET devuelve el estado real del webhook sin exponer secretos", async () => {
     stubNetwork();
-    const handler = await load({
-      TELEGRAM_BOT_TOKEN: "test-token",
-      TELEGRAM_WEBHOOK_SECRET: "s3cr3t",
-      VERCEL_ENV: "production",
-    });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", VERCEL_ENV: "production" });
 
     const { status, body } = await invoke(handler, null, {}, "GET");
 
     expect(status).toBe(200);
     const payload = JSON.parse(body);
     expect(payload.bot.username).toBe("Alien69Bot");
+    // El campo del GET sigue siendo el mismo: dice si hay secreto con el que
+    // verificar, y ahora eso es «hay token».
     expect(payload.secretConfigured).toBe(true);
     expect(payload.webhook.matchesExpected).toBe(true);
     // Con secreto se vuelve a registrar a propósito: `getWebhookInfo` no dice
     // con qué `secret_token` se dio de alta.
     expect(payload.registration).toBe("registrado-con-secreto");
     expect(body).not.toContain("test-token");
-    expect(body).not.toContain("s3cr3t");
+    expect(body).not.toContain(SECRET);
   });
 
-  it("si la URL registrada no es la buena, el diagnóstico la corrige con el secreto", async () => {
+  it("sin token el diagnóstico explica que falta el token, no hay secreto", async () => {
+    stubNetwork();
+    const handler = await load({});
+
+    const { status, body } = await invoke(handler, null, {}, "GET");
+
+    expect(status).toBe(500);
+    expect(JSON.parse(body).error).toContain("TELEGRAM_BOT_TOKEN");
+  });
+
+  it("si la URL registrada no es la buena, el diagnóstico la corrige con el secreto derivado", async () => {
     const fetchMock = stubNetwork("https://viejo.example/hook");
-    const handler = await load({
-      TELEGRAM_BOT_TOKEN: "test-token",
-      TELEGRAM_WEBHOOK_SECRET: "s3cr3t",
-      VERCEL_ENV: "production",
-    });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", VERCEL_ENV: "production" });
 
     const { status, body } = await invoke(handler, null, {}, "GET");
 
@@ -269,7 +291,9 @@ describe("webhook de Telegram", () => {
     expect(set).toBeDefined();
     const sent = JSON.parse(String((set![1] as RequestInit).body));
     expect(sent.url).toBe("https://aitor.alienflow.space/api/telegram-webhook");
-    expect(sent.secret_token).toBe("s3cr3t");
+    // Registro y verificación salen del mismo cálculo: lo que se registra es
+    // exactamente lo que luego se compara en la cabecera.
+    expect(sent.secret_token).toBe(SECRET);
   });
 
   it("informa el estado de esa petición aunque el alta esté cacheada", async () => {
@@ -302,11 +326,7 @@ describe("webhook de Telegram", () => {
 
   it("un despliegue de preview no roba el webhook de producción", async () => {
     const fetchMock = stubNetwork("https://viejo.example/hook");
-    const handler = await load({
-      TELEGRAM_BOT_TOKEN: "test-token",
-      TELEGRAM_WEBHOOK_SECRET: "s3cr3t",
-      VERCEL_ENV: "preview",
-    });
+    const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token", VERCEL_ENV: "preview" });
 
     const { status, body } = await invoke(handler, null, {}, "GET");
 

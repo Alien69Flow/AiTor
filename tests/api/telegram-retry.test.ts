@@ -12,6 +12,10 @@
  * dos veces → un solo mensaje; `update_id` nuevo → se contesta.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { deriveWebhookSecret } from "../../api/_shared/webhook-secret";
+
+/** La firma que manda Telegram con el token de prueba: el mismo cálculo que el handler. */
+const FIRMA = { "x-telegram-bot-api-secret-token": deriveWebhookSecret("test-token") };
 
 const SSE = [
   'data: {"choices":[{"delta":{"content":"hola desde el núcleo"}}]}',
@@ -29,7 +33,6 @@ interface Call {
 async function load() {
   vi.resetModules();
   process.env.TELEGRAM_BOT_TOKEN = "test-token";
-  process.env.TELEGRAM_WEBHOOK_SECRET = "secreto-de-prueba";
   delete process.env.VERCEL_ENV;
   const module = await import("../../api/telegram-webhook");
   return module.default as unknown as (req: unknown, res: unknown) => Promise<unknown>;
@@ -40,7 +43,7 @@ function invoke(handler: (req: unknown, res: unknown) => Promise<unknown>, body:
     const req = {
       method: "POST",
       body,
-      headers: { "x-telegram-bot-api-secret-token": "secreto-de-prueba" },
+      headers: FIRMA,
       socket: { remoteAddress: "198.51.100.4" },
     };
     const res = {
