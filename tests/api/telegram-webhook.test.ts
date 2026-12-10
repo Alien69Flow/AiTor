@@ -296,11 +296,15 @@ describe("webhook de Telegram", () => {
     expect(sent.secret_token).toBe(SECRET);
   });
 
-  it("informa el estado de esa petición aunque el alta esté cacheada", async () => {
-    // Sin secreto: el alta no se repite y su resultado queda memoizado.
+  it("el alta con secreto no depende de lo que diga `getWebhookInfo`", async () => {
+    // Con token hay secreto derivado, así que el alta se hace con firma y su
+    // resultado queda memoizado. `getWebhookInfo` no dice con qué `secret_token`
+    // se registró, así que el memo es la única fuente posible: antes este caso
+    // esperaba «sin-secreto» y «ya-registrado», que describían el mundo en el
+    // que el secreto era una variable opcional.
     const handler = await load({ TELEGRAM_BOT_TOKEN: "test-token" });
 
-    // Primera lectura: `getWebhookInfo` falla, así que el memo dice «sin-secreto».
+    // Primera lectura: `getWebhookInfo` cae, así que no hay URL que comparar.
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -314,14 +318,14 @@ describe("webhook de Telegram", () => {
       }),
     );
     const first = JSON.parse((await invoke(handler, null, {}, "GET")).body);
-    expect(first.registration).toBe("sin-secreto");
+    expect(first.registration).toBe("registrado-con-secreto");
     expect(first.webhook).toBeNull();
 
-    // Segunda: Telegram ya informa la URL buena; el memo sigue igual.
+    // Segunda: Telegram ya informa la URL buena; el memo no cambia el veredicto.
     stubNetwork();
     const second = JSON.parse((await invoke(handler, null, {}, "GET")).body);
     expect(second.webhook.matchesExpected).toBe(true);
-    expect(second.registration).toBe("ya-registrado");
+    expect(second.registration).toBe("registrado-con-secreto");
   });
 
   it("un despliegue de preview no roba el webhook de producción", async () => {
