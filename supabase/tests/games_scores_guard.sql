@@ -17,7 +17,7 @@ begin;
 set local search_path = public, extensions;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 insert into auth.users (
   id, instance_id, aud, role, email, encrypted_password,
@@ -52,7 +52,6 @@ values
   ('00000000-0000-0000-0000-000000000007', '11111111-1111-1111-1111-111111111111', 'reactor', now()),
   ('00000000-0000-0000-0000-000000000008', '22222222-2222-2222-2222-222222222222', 'impulse', now()),
   ('00000000-0000-0000-0000-000000000009', '11111111-1111-1111-1111-111111111111', 'memory',  now());
-
 -- Uno emitido y sin gastar: no autoriza nada.
 insert into public.game_runs (nonce, user_id, game)
 values ('00000000-0000-0000-0000-000000000010', '11111111-1111-1111-1111-111111111111', 'reactor');
@@ -99,7 +98,7 @@ select throws_ok(
   '23514', 'unknown_run_nonce', 'un nonce emitido pero sin gastar no entra'
 );
 
--- 9-10: una partida buena entra, y los puntos son los que calculó la base.
+-- 9-10: una partida buena entra, y los puntos son los que calculo la base.
 select lives_ok(
   $$insert into public.game_scores (user_id, handle, game, score, points, season, run_nonce)
     values ('11111111-1111-1111-1111-111111111111', 'pgtap', 'impulse', 500, 500, '2026-11',
@@ -211,6 +210,29 @@ select throws_ok(
       order by nonce offset 5 limit 1)
   ),
   '53400', 'daily_points_cap', 'pasar de 100 000 puntos en el dia no entra'
+);
+
+-- 20-21: los dos cuerpos piden los puntos al baremo y no los calculan inline.
+-- Se mira `pg_proc.prosrc` por `proname`, sin fijar el texto: si manana el
+-- baremo se reescribe, esto sigue comprobando que la funcion lo consulta.
+select ok(
+  coalesce((
+    select bool_or(p.prosrc like '%league_score%')
+      from pg_catalog.pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname = 'game_scores_guard'
+  ), false),
+  'game_scores_guard pide los puntos a league_score'
+);
+
+select ok(
+  coalesce((
+    select bool_or(p.prosrc like '%league_score%')
+      from pg_catalog.pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and p.proname = 'record_game_run'
+  ), false),
+  'record_game_run pide los puntos a league_score'
 );
 
 select * from finish();
