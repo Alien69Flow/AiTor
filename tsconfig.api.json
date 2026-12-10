@@ -6,7 +6,11 @@
     "lib": ["ES2022", "DOM"],
     "types": ["node"],
     "strict": true,
-    "noEmit": true,
+    "composite": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "node_modules/.cache/tsconfig-api",
+    "tsBuildInfoFile": "node_modules/.cache/tsconfig-api/tsconfig.api.tsbuildinfo",
     "skipLibCheck": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
