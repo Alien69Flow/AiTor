@@ -26,6 +26,7 @@ export type Database = {
           user_id: string
           wallet_address: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_usd: number
           chain: string
@@ -57,19 +58,20 @@ export type Database = {
           created_at: string
           embedding: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           source: string | null
           title: string
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           content: string
           created_at?: string
           embedding?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source?: string | null
           title: string
           updated_at?: string
@@ -81,7 +83,7 @@ export type Database = {
           created_at?: string
           embedding?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           source?: string | null
           title?: string
           updated_at?: string
@@ -104,6 +106,7 @@ export type Database = {
           source_url: string | null
           type: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -142,6 +145,7 @@ export type Database = {
           used: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           paid_tier?: Database["public"]["Enums"]["credit_tier"]
           reset_at?: string
@@ -165,6 +169,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
