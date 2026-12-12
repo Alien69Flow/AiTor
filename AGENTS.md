@@ -1,5 +1,7 @@
 # AiTor v.69 - Neural Intelligence Core
 
+- Knowledge documents default to private; clients read only explicitly published rows, and trusted services manage publication to prevent unintended disclosure.
+
 ## Arquitectura de Agentes
 
 > **Ojo:** los agentes de `backend/` están escritos, pero hoy **nada los

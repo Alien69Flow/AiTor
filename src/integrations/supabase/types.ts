@@ -58,6 +58,7 @@ export type Database = {
           created_at: string
           embedding: string | null
           id: string
+          is_public: boolean
           metadata: NonNullable<Json>
           source: string | null
           title: string
@@ -71,6 +72,7 @@ export type Database = {
           created_at?: string
           embedding?: string | null
           id?: string
+          is_public?: boolean
           metadata?: NonNullable<Json>
           source?: string | null
           title: string
@@ -83,6 +85,7 @@ export type Database = {
           created_at?: string
           embedding?: string | null
           id?: string
+          is_public?: boolean
           metadata?: NonNullable<Json>
           source?: string | null
           title?: string
