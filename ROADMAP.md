@@ -18,6 +18,13 @@ La comparación de las tres políticas CSP —#193, #194 y #198— origen por or
 qué absorbe cada una y por qué la política viva es la de #198 está en
 [`docs/csp-tres-politicas.md`](docs/csp-tres-politicas.md).
 
+## Trabajos abiertos (2026-12-18)
+
+| Trabajo | Estado | Qué lo desbloquea y cómo se comprueba |
+|---|---|---|
+| Unificar infraestructura en el Supabase del propietario | ⏭ | Elegir el proyecto destino, exportar y restaurar, desplegar funciones y secretos; una preview debe superar acceso, datos, pagos, funciones y bot antes del cambio final. Guía: [`docs/lovable-supabase-migration.md`](docs/lovable-supabase-migration.md). |
+| App nativa Android y iPhone | ⏭ | Confirmar la migración de la web a TanStack Start; después añadir y probar la app móvil en este mismo proyecto. |
+
 ## Qué significa cada estado
 
 | Estado | Significa |

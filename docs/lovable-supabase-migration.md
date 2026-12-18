@@ -4,6 +4,62 @@ No existe un mecanismo seguro para extraer el valor de un secreto ya guardado en
 Cloud o Supabase. Los valores deben rotarse en el proveedor original y configurarse de nuevo
 en el destino. No pegues claves en GitHub ni en el chat.
 
+## Traslado completo a infraestructura del propietario (actualizado 2026-12-18)
+
+Esta sección manda sobre los estados históricos de más abajo. El objetivo es unificar
+identidad, datos y funciones en el Supabase elegido por el propietario, mantener las rutas
+`api/` en Vercel y usar GitHub Actions sólo para automatización. El backend activo no se
+cambia hasta completar una copia y una prueba en el destino.
+
+### Orden obligatorio
+
+1. Elegir un único proyecto Supabase destino y anotar su URL y clave publicable. No hace
+   falta compartir la clave privada en el chat.
+2. En Lovable, abrir **More → Database → Manage → Settings → Export project data**, pulsar
+   **Export data → Database → Export → Start export** y descargar el archivo. La exportación
+   contiene estructura, datos, cuentas y hashes de contraseña; no contiene archivos de
+   Storage, funciones, secretos ni la configuración de proveedores de acceso.
+3. Restaurar primero en un proyecto de prueba. El archivo es una copia PostgreSQL comprimida,
+   no un SQL para pegar en el editor. Después aplicar en orden las migraciones de
+   `supabase/migrations/` que falten y comprobar las políticas de acceso.
+4. Desplegar las funciones de `supabase/functions/` en el destino y recrear los trabajos
+   programados. Revisar la autorización función por función; no desactivar JWT para ocultar
+   errores de configuración.
+5. Configurar de nuevo los proveedores de acceso y sus URLs de retorno. Las sesiones actuales
+   no se trasladan: cada usuario tendrá que iniciar sesión otra vez.
+6. Crear las claves nuevas en cada proveedor y guardarlas directamente en el destino que
+   corresponda. No se copian valores desde Lovable ni se escriben en el repositorio.
+7. Apuntar una preview de Vercel al destino y probar acceso, lecturas, escrituras, pagos,
+   funciones y bot. Después hacer una exportación final y repetir el traslado de cambios.
+8. Sólo cuando producción esté verificada, retirar la conexión antigua. **Remove database**
+   en Lovable Cloud borra permanentemente base de datos, copias, cuentas y archivos; no es
+   un paso de migración ni se ejecuta como limpieza previa.
+
+A 2026-12-18 no hay buckets de Storage en el backend de origen, por lo que no hay archivos
+de Storage que trasladar. Si se crean después, sus ficheros se descargan y suben aparte: ni
+las copias diarias ni la exportación de base de datos los incluyen.
+
+### Dónde va cada tipo de configuración
+
+| Destino | Contenido |
+| --- | --- |
+| Supabase → Edge Function Secrets | Claves usadas por `supabase/functions/`: modelos, OpenWeather, Firecrawl, NASA FIRMS, OpenSky, Cesium, VesselFinder, GitHub PAT y secretos de webhook. |
+| Supabase → Authentication | Credenciales OAuth de Google, Apple y demás proveedores; Site URL y Redirect URLs. |
+| Vercel → Environment Variables | Claves usadas por `api/`: Telegram, Manus, Gemini, GitHub, Upstash/Redis y protección de cron. Separar Production, Preview y Development. |
+| GitHub → Actions secrets/variables | Sólo credenciales que necesite CI o despliegue, como el token de acceso de Supabase. Ninguna clave privada en archivos, commits, issues o pull requests. |
+| Vercel/Lovable → variables `VITE_*` | URL y clave **publicable** de Supabase. Son valores visibles en el navegador; la seguridad depende de RLS. Nunca usar `VITE_` para una clave privada. |
+
+Las variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` deben ser las
+del proyecto destino. La de servicio sólo vive en servidor. `LOVABLE_API_KEY` no es una clave
+trasladable a infraestructura propia: para eliminar esa dependencia hay que configurar
+proveedores de IA directos y cambiar el modelo predeterminado y el respaldo antes de retirarla.
+Las claves administradas por conectores, como Firecrawl, tampoco se exportan: se crea una
+credencial propia en el proveedor y se guarda directamente en el destino.
+
+Configuración dinámica que también hay que revisar, aunque no sea secreta:
+`DAO_NFT_CONTRACTS`, `AFS_TOKEN`, `A69F_TOKEN`, `ABTC_TOKEN`, `PAYOUT_WALLET_ADDRESS`,
+`GITHUB_REPO_ALLOWLIST`, `ALLOWED_ORIGINS` y `PUBLIC_URL`.
+
 ## Modo en curso: dos proyectos a la vez (medido 2026-10-29)
 
 El proyecto heredado no se puede reconfigurar (no hay acceso al panel) y su proveedor de
