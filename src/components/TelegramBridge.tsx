@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Send, Globe, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import {

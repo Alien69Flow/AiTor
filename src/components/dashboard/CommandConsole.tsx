@@ -169,7 +169,7 @@ export function CommandConsole() {
             <select
               value={targetId}
               onChange={(event) => setTargetId(event.target.value)}
-              className="h-9 w-full rounded-md border border-border/40 bg-muted/20 px-2 text-[11px] text-foreground outline-none focus:border-primary/50"
+              className="h-9 w-full rounded-md border border-border/40 bg-muted/20 px-2 text-[11px] text-foreground outline-hidden focus:border-primary/50"
             >
               {targets.map((item) => (
                 <option key={item.id} value={item.id} className="bg-background">

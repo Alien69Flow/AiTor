@@ -920,12 +920,12 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
 
       {/* Readout */}
       <div className="pointer-events-none absolute bottom-4 left-3 right-3 flex items-end justify-between gap-3 md:bottom-6 md:left-6 md:right-6">
-        <div className="rounded-sm border border-primary/25 bg-black/60 px-3 py-2 backdrop-blur-md">
+        <div className="rounded-xs border border-primary/25 bg-black/60 px-3 py-2 backdrop-blur-md">
           <div className="text-[9px] uppercase tracking-[0.22em] text-primary/70">Escala</div>
           <div className="font-mono text-lg text-primary md:text-2xl">{format(scale)}</div>
           <div className="font-mono text-[10px] text-primary/50">10^{exponent} m</div>
         </div>
-        <div className="hidden max-w-[46ch] rounded-sm border border-border/40 bg-black/60 px-3 py-2 text-right backdrop-blur-md sm:block">
+        <div className="hidden max-w-[46ch] rounded-xs border border-border/40 bg-black/60 px-3 py-2 text-right backdrop-blur-md sm:block">
           <div className="text-[11px] uppercase tracking-[0.18em] text-foreground/90">{activeStage.label}</div>
           <div className="text-[10px] text-muted-foreground">{activeStage.caption}</div>
         </div>
@@ -937,7 +937,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
         tamaños, número de galaxias) para que lo dibujado se pueda contrastar.
       */}
       {stageFacts && (
-        <div className="pointer-events-none absolute right-3 top-16 w-[15rem] rounded-sm border border-primary/25 bg-black/65 p-2 backdrop-blur-md md:right-6 md:top-20">
+        <div className="pointer-events-none absolute right-3 top-16 w-[15rem] rounded-xs border border-primary/25 bg-black/65 p-2 backdrop-blur-md md:right-6 md:top-20">
           <div className="mb-1 text-[8px] uppercase tracking-[0.18em] text-primary/70">
             {stageFacts.title}
           </div>
@@ -964,7 +964,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
         que se vea que el tamaño dibujado es simbólico y no una mentira oculta.
       */}
       {activeStage.id === "solar" && (
-        <div className="pointer-events-none absolute right-3 top-16 w-[15rem] rounded-sm border border-primary/25 bg-black/65 p-2 backdrop-blur-md md:right-6 md:top-20">
+        <div className="pointer-events-none absolute right-3 top-16 w-[15rem] rounded-xs border border-primary/25 bg-black/65 p-2 backdrop-blur-md md:right-6 md:top-20">
           <div className="mb-1 text-[8px] uppercase tracking-[0.18em] text-primary/70">
             Sistema solar · {solarDateLabel}
           </div>
@@ -993,12 +993,12 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
 
       {/* Controls */}
       <div className="absolute right-3 top-3 flex items-center gap-1.5 md:right-6 md:top-6">
-        <div className="hidden items-center gap-2 rounded-sm border border-border/40 bg-black/60 px-2.5 py-1.5 text-[9px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-md sm:flex">
+        <div className="hidden items-center gap-2 rounded-xs border border-border/40 bg-black/60 px-2.5 py-1.5 text-[9px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-md sm:flex">
           <MousePointer2 className="h-3 w-3 text-primary" /> rueda para alejar · arrastra para orbitar
         </div>
         <button
           onClick={onExit}
-          className="flex h-8 items-center gap-1.5 rounded-sm border border-primary/30 bg-black/60 px-2.5 text-[9px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15"
+          className="flex h-8 items-center gap-1.5 rounded-xs border border-primary/30 bg-black/60 px-2.5 text-[9px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15"
           aria-label="Volver al globo"
         >
           <X className="h-3.5 w-3.5" /> Volver al globo
@@ -1015,7 +1015,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
           disabled={!canZoomOut}
           aria-label="Alejar"
           title={`Alejar · hasta ${formatScale(SCALE_MAX)}`}
-          className="flex items-center gap-1 rounded-sm border border-primary/30 bg-black/60 px-2 py-1 text-[8px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15 disabled:cursor-default disabled:border-border/20 disabled:text-primary/25"
+          className="flex items-center gap-1 rounded-xs border border-primary/30 bg-black/60 px-2 py-1 text-[8px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15 disabled:cursor-default disabled:border-border/20 disabled:text-primary/25"
         >
           <ArrowDown className="h-3 w-3" aria-hidden="true" /> alejar
         </button>
@@ -1025,7 +1025,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
           onPointerDown={(event) => event.stopPropagation()}
           aria-label="Acercar"
           title={`Acercar · al llegar a ${formatScale(SCALE_MIN)} vuelve al globo`}
-          className="flex items-center gap-1 rounded-sm border border-primary/30 bg-black/60 px-2 py-1 text-[8px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15"
+          className="flex items-center gap-1 rounded-xs border border-primary/30 bg-black/60 px-2 py-1 text-[8px] uppercase tracking-[0.16em] text-primary backdrop-blur-md transition-colors hover:bg-primary/15"
         >
           <ArrowUp className="h-3 w-3" aria-hidden="true" /> acercar
         </button>

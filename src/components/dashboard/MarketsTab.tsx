@@ -69,7 +69,7 @@ function SectionHeader({
 
 function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-xl border border-border/35 bg-card/30 p-3 backdrop-blur-sm ${className}`}>{children}</div>
+    <div className={`rounded-xl border border-border/35 bg-card/30 p-3 backdrop-blur-xs ${className}`}>{children}</div>
   );
 }
 

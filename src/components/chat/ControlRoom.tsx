@@ -28,7 +28,7 @@ export function ControlRoom({ isOpen }: ControlRoomProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="w-64 border-l border-border bg-card/40 backdrop-blur-sm flex flex-col overflow-y-auto shrink-0">
+    <div className="w-64 border-l border-border bg-card/40 backdrop-blur-xs flex flex-col overflow-y-auto shrink-0">
       <div className="p-3 border-b border-border">
         <h3 className="text-[10px] font-mono font-bold text-foreground/70 tracking-widest uppercase flex items-center gap-2">
           <Activity className="w-3 h-3 text-secondary" />

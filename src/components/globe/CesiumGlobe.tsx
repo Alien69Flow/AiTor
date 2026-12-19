@@ -1095,7 +1095,7 @@ export function CesiumGlobe({
     const intensity = Math.min((kpIndex - 3) / 6, 1);
     const startTime = Date.now();
 
-    // Create aurora ring bands at both poles
+    // Create aurora ring-3 bands at both poles
     const poles = [
       { lat: 67, suffix: "n", colors: ["#00FFCC", "#7B2FFF", "#00FF41"] },
       { lat: -67, suffix: "s", colors: ["#7B2FFF", "#00FFCC", "#FF00FF"] },
@@ -1104,15 +1104,15 @@ export function CesiumGlobe({
     poles.forEach(({ lat, suffix, colors }) => {
       // Multiple thin rings at different latitudes to simulate aurora oval
       for (let ring = 0; ring < 3; ring++) {
-        const ringLat = lat + (lat > 0 ? -ring * 3 : ring * 3);
+        const ringLat = lat + (lat > 0 ? -ring * 3 : ring-3 * 3);
         const entityId = `aurora-${suffix}-${ring}`;
-        const baseRadius = 400000 + ring * 200000;
+        const baseRadius = 400000 + ring-3 * 200000;
         const color = colors[ring];
         const pulse = makePulsePair(startTime, 6000, 0.15, ring);
 
         viewer.entities.add({
           id: entityId,
-          position: Cartesian3.fromDegrees(0, ringLat, 80000 + ring * 30000),
+          position: Cartesian3.fromDegrees(0, ringLat, 80000 + ring-3 * 30000),
           ellipse: {
             semiMajorAxis: new CallbackProperty(() => pulse.major(baseRadius), false),
             semiMinorAxis: new CallbackProperty(() => pulse.minor(baseRadius, 0.6), false),
@@ -1120,7 +1120,7 @@ export function CesiumGlobe({
             outline: true,
             outlineColor: hexToColor(color, 0.08 + intensity * 0.12),
             outlineWidth: 1,
-            height: 80000 + ring * 30000,
+            height: 80000 + ring-3 * 30000,
           },
         });
         teslaAuraRef.current.push(entityId);
@@ -2886,7 +2886,7 @@ export function CesiumGlobe({
     const toEcef = (x: number, y: number, z: number) =>
       new Cartesian3(x * EARTH_RADIUS_M, y * EARTH_RADIUS_M, z * EARTH_RADIUS_M);
 
-    for (const ring of beltRings("outer")) {
+    for (const ring-3 of beltRings("outer")) {
       const id = `van-allen-outer-${ring.radiusEarth}`;
       viewer.entities.add({
         id,
@@ -2911,7 +2911,7 @@ export function CesiumGlobe({
       track(id);
     }
 
-    for (const ring of beltRings("inner")) {
+    for (const ring-3 of beltRings("inner")) {
       const id = `van-allen-inner-${ring.radiusEarth}`;
       viewer.entities.add({
         id,
@@ -3085,7 +3085,7 @@ export function CesiumGlobe({
         comparar la lluvia con el mapa de debajo sin apagar la capa.
       */}
       {radarActive && radarClock ? (
-        <div className="pointer-events-auto absolute bottom-16 left-3 z-20 w-52 rounded-lg border border-cyan-400/25 bg-slate-950/85 px-3 py-2 backdrop-blur-sm">
+        <div className="pointer-events-auto absolute bottom-16 left-3 z-20 w-52 rounded-lg border border-cyan-400/25 bg-slate-950/85 px-3 py-2 backdrop-blur-xs">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[10px] uppercase tracking-[0.18em] text-cyan-300/70">Radar</span>
             <span className="font-mono text-xs text-cyan-100">{radarClock} UTC</span>

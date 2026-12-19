@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { authClient } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { SpaceBackground } from "@/components/SpaceBackground";

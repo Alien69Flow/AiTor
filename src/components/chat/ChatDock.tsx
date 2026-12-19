@@ -139,7 +139,7 @@ export function ChatDock({ onOpenAgents }: ChatDockProps) {
           onClick={openWith}
           aria-label="Abrir el chat de AI Tor"
           aria-expanded={false}
-          className="pointer-events-auto group relative flex h-14 w-14 items-center justify-center rounded-full border border-primary/45 bg-card/90 shadow-[0_0_28px_hsl(var(--primary)/0.28)] backdrop-blur-xl transition-transform duration-200 hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          className="pointer-events-auto group relative flex h-14 w-14 items-center justify-center rounded-full border border-primary/45 bg-card/90 shadow-[0_0_28px_hsl(var(--primary)/0.28)] backdrop-blur-xl transition-transform duration-200 hover:scale-[1.06] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
         >
           {isLoading && (
             <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-secondary [animation-duration:3s]" aria-hidden="true" />
@@ -301,7 +301,7 @@ export function ChatDock({ onOpenAgents }: ChatDockProps) {
             disabled={isLoading}
             placeholder="Escribe al oráculo…"
             aria-label="Mensaje para AI Tor"
-            className="max-h-[120px] min-h-[28px] flex-1 resize-none bg-transparent font-mono text-[11px] leading-5 text-foreground placeholder:text-muted-foreground/40 focus:outline-none disabled:opacity-50"
+            className="max-h-[120px] min-h-[28px] flex-1 resize-none bg-transparent font-mono text-[11px] leading-5 text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden disabled:opacity-50"
           />
           <button
             type="submit"

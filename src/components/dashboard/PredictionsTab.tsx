@@ -130,7 +130,7 @@ function OutcomeRow({ outcome }: { outcome: PredictionOutcome }) {
             <button
               type="button"
               onClick={() => setShowChart((v) => !v)}
-              className={`p-1 rounded transition-colors ${showChart ? "text-primary" : "text-muted-foreground/40 hover:text-foreground/70"}`}
+              className={`p-1 rounded-sm transition-colors ${showChart ? "text-primary" : "text-muted-foreground/40 hover:text-foreground/70"}`}
               title="Show traded price history"
             >
               <LineChart className="w-3 h-3" />
@@ -230,7 +230,7 @@ function EventCard({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-border/40 bg-card/30 backdrop-blur-sm transition-colors hover:border-primary/25">
+    <div className="flex flex-col rounded-xl border border-border/40 bg-card/30 backdrop-blur-xs transition-colors hover:border-primary/25">
       <div className="flex items-start gap-3 p-3.5 pb-2.5">
         <div className="relative shrink-0">
           {event.image ? (
@@ -614,7 +614,7 @@ export function PredictionsTab() {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortKey)}
-          className="h-8 rounded-md border border-border/30 bg-muted/20 px-2 text-[10px] text-foreground/80 outline-none"
+          className="h-8 rounded-md border border-border/30 bg-muted/20 px-2 text-[10px] text-foreground/80 outline-hidden"
         >
           {SORTS.map((s) => (
             <option key={s.id} value={s.id} className="bg-background">

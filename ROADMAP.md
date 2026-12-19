@@ -22,8 +22,8 @@ qué absorbe cada una y por qué la política viva es la de #198 está en
 
 | Trabajo | Estado | Qué lo desbloquea y cómo se comprueba |
 |---|---|---|
-| Unificar infraestructura en el Supabase del propietario | ⏭ | Elegir el proyecto destino, exportar y restaurar, desplegar funciones y secretos; una preview debe superar acceso, datos, pagos, funciones y bot antes del cambio final. Guía: [`docs/lovable-supabase-migration.md`](docs/lovable-supabase-migration.md). |
-| App nativa Android y iPhone | ⏭ | Confirmar la migración de la web a TanStack Start; después añadir y probar la app móvil en este mismo proyecto. |
+| Unificar infraestructura en el Supabase del propietario | ⏭ | Destino elegido: el proyecto de inicio de sesión del propietario. Exportar y restaurar, desplegar funciones y secretos; una preview debe superar acceso, datos, pagos, funciones y bot antes del cambio final. Guía: [`docs/lovable-supabase-migration.md`](docs/lovable-supabase-migration.md). |
+| App nativa Android y iPhone | ⏭ | Migración de la web a TanStack Start aprobada y en curso; después añadir y probar la app móvil en este mismo proyecto. |
 
 ## Qué significa cada estado
 

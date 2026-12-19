@@ -98,9 +98,9 @@ export const MOBILE_UI_SWAPS: MobileUiSwap[] = [
   {
     file: "src/components/dashboard/TopNavBar.tsx",
     label: "botón de pestaña",
-    find: "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
+    find: "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60",
     replace:
-      "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md text-[10px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 lg:px-3 lg:text-[11px]",
+      "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md text-[10px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60 lg:px-3 lg:text-[11px]",
   },
 ];
 

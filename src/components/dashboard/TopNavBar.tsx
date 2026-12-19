@@ -5,7 +5,7 @@ import { PricingModal } from "./PricingModal";
 import { useTier } from "@/hooks/useTier";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import alienflowLogo from "@/assets/alienflow-logo.webp";
 import type { TabId } from "@/pages/Index";
@@ -59,7 +59,7 @@ export function TopNavBar({ activeTab, onTabChange, onOpenPalette }: TopNavBarPr
                 key={section.id}
                 onClick={() => onTabChange(section.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md text-[10px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 lg:px-3 lg:text-[11px] ${
+                className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-1.5 rounded-md text-[10px] font-heading tracking-wider uppercase transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60 lg:px-3 lg:text-[11px] ${
                   isActive
                     ? "bg-primary/15 text-primary shadow-[0_0_8px_hsl(var(--primary)/0.2)]"
                     : "text-muted-foreground/60 hover:text-foreground hover:bg-muted/30"
@@ -84,7 +84,7 @@ export function TopNavBar({ activeTab, onTabChange, onOpenPalette }: TopNavBarPr
               className="hidden h-7 items-center gap-1.5 border-border/50 px-2 font-mono text-[9px] text-muted-foreground/70 hover:text-primary sm:flex"
             >
               <Search className="h-3 w-3" />
-              <kbd className="rounded border border-border/60 px-1 text-[8px]">⌘K</kbd>
+              <kbd className="rounded-sm border border-border/60 px-1 text-[8px]">⌘K</kbd>
             </Button>
           )}
           <Button

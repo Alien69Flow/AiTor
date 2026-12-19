@@ -57,7 +57,7 @@ export function PartyGame({
 					return (
 						<div
 							key={tile}
-							className={`flex h-10 flex-col items-center justify-center rounded border font-mono text-[8px] ${
+							className={`flex h-10 flex-col items-center justify-center rounded-sm border font-mono text-[8px] ${
 								star
 									? "border-accent/60 bg-accent/10 text-accent"
 									: coin
@@ -91,7 +91,7 @@ export function PartyGame({
 				</span>
 			</div>
 
-			<div className="mb-3 min-h-10 rounded border border-border/40 bg-muted/10 p-2 font-mono text-[9px] leading-relaxed text-muted-foreground/60">
+			<div className="mb-3 min-h-10 rounded-sm border border-border/40 bg-muted/10 p-2 font-mono text-[9px] leading-relaxed text-muted-foreground/60">
 				{state.log.map((entry, index) => (
 					<p key={`${entry}-${index}`} className={index === 0 ? "text-foreground/75" : ""}>
 						{entry}
@@ -103,13 +103,13 @@ export function PartyGame({
 				<button
 					onClick={() => setState((current) => partyRoll(current))}
 					disabled={state.over || state.turn !== 0}
-					className="rounded border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20 disabled:opacity-40"
+					className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20 disabled:opacity-40"
 				>
 					Tirar dado
 				</button>
 				<button
 					onClick={restart}
-					className="flex items-center gap-1 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
+					className="flex items-center gap-1 rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
 				>
 					<RotateCcw className="h-3 w-3" /> Otra partida
 				</button>

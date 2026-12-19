@@ -214,7 +214,7 @@ export function ConnectionsPanel() {
             type="button"
             onClick={() => void checkMcp()}
             disabled={mcp.loading}
-            className="flex items-center gap-1 rounded border border-border/60 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            className="flex items-center gap-1 rounded-sm border border-border/60 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
           >
             <RefreshCw className={cn("h-2.5 w-2.5", mcp.loading && "animate-spin")} aria-hidden="true" />
             MCP
@@ -223,7 +223,7 @@ export function ConnectionsPanel() {
             type="button"
             onClick={() => void probeSkills()}
             disabled={probing}
-            className="flex items-center gap-1 rounded border border-secondary/40 bg-secondary/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-secondary transition-colors hover:bg-secondary/20 disabled:opacity-50"
+            className="flex items-center gap-1 rounded-sm border border-secondary/40 bg-secondary/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-secondary transition-colors hover:bg-secondary/20 disabled:opacity-50"
           >
             <RefreshCw className={cn("h-2.5 w-2.5", probing && "animate-spin")} aria-hidden="true" />
             Probar skills

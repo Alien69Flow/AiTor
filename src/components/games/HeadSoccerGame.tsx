@@ -85,7 +85,7 @@ export function HeadSoccerGame({
 			best={marca}
 		>
 			<div className="mb-3 flex items-center gap-2 font-mono text-[9px] text-muted-foreground/60">
-				<span className="rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
+				<span className="rounded-sm border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
 					{state.score[0]}–{state.score[1]}
 				</span>
 				<span>{Math.ceil(state.clock)} s</span>
@@ -103,7 +103,7 @@ export function HeadSoccerGame({
 			</div>
 
 			<div
-				className="relative mb-3 h-40 overflow-hidden rounded border border-border/60 bg-muted/15"
+				className="relative mb-3 h-40 overflow-hidden rounded-sm border border-border/60 bg-muted/15"
 				aria-label="Campo de head soccer"
 				role="img"
 			>
@@ -131,7 +131,7 @@ export function HeadSoccerGame({
 					onPointerUp={() => press("left", false)}
 					onPointerLeave={() => press("left", false)}
 					disabled={!running}
-					className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+					className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
 				>
 					←
 				</button>
@@ -140,7 +140,7 @@ export function HeadSoccerGame({
 					onPointerUp={() => press("jump", false)}
 					onPointerLeave={() => press("jump", false)}
 					disabled={!running}
-					className="rounded border border-secondary/60 px-3 py-1.5 font-mono text-[10px] text-secondary disabled:opacity-40"
+					className="rounded-sm border border-secondary/60 px-3 py-1.5 font-mono text-[10px] text-secondary disabled:opacity-40"
 				>
 					saltar
 				</button>
@@ -149,13 +149,13 @@ export function HeadSoccerGame({
 					onPointerUp={() => press("right", false)}
 					onPointerLeave={() => press("right", false)}
 					disabled={!running}
-					className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+					className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
 				>
 					→
 				</button>
 				<button
 					onClick={start}
-					className="ml-auto flex items-center gap-1 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
+					className="ml-auto flex items-center gap-1 rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
 				>
 					<RotateCcw className="h-3 w-3" /> {running ? "Reiniciar" : "Salir al campo"}
 				</button>

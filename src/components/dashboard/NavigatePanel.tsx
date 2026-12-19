@@ -32,7 +32,7 @@ const REGIONS: Region[] = [
   { label: "Oceania", flag: "🇦🇺", lat: -25, lng: 135, altitude: 2.2 },
 ];
 
-const glass = "bg-card/75 backdrop-blur-xl border border-border/70 rounded-sm";
+const glass = "bg-card/75 backdrop-blur-xl border border-border/70 rounded-xs";
 
 interface NavigatePanelProps {
   onNavigate?: (lat: number, lng: number, altitude: number) => void;
@@ -62,7 +62,7 @@ export function NavigatePanel({ onNavigate, forceOpen, onClose }: NavigatePanelP
                 size="icon"
                 key={r.label}
                 onClick={() => onNavigate?.(r.lat, r.lng, r.altitude)}
-                className="text-base h-7 w-7 rounded-sm hover:scale-110 transition-transform"
+                className="text-base h-7 w-7 rounded-xs hover:scale-110 transition-transform"
                 title={r.label}
               >
                 {r.flag}

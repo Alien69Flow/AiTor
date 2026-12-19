@@ -591,7 +591,7 @@ export function AuthMethods({
             <button
               type="button"
               onClick={() => setShowDisabledProviders((shown) => !shown)}
-              className="w-full rounded border border-dashed border-border/40 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/70 transition-colors hover:border-primary/30 hover:text-foreground/80"
+              className="w-full rounded-sm border border-dashed border-border/40 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/70 transition-colors hover:border-primary/30 hover:text-foreground/80"
               aria-expanded={showDisabledProviders}
             >
               {showDisabledProviders
@@ -703,7 +703,7 @@ export function AuthMethods({
                   setSentTo(null);
                   setCode("");
                 }}
-                className={`h-7 rounded font-mono text-[9px] uppercase tracking-wider transition-colors ${
+                className={`h-7 rounded-sm font-mono text-[9px] uppercase tracking-wider transition-colors ${
                   directMode === option.id
                     ? "bg-primary/15 text-primary"
                     : "text-muted-foreground/60 hover:text-foreground/80"

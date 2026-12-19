@@ -199,7 +199,7 @@ function CountryPopup({
 
   return (
     <div className="absolute top-3 right-3 z-50 w-[min(340px,calc(100vw-24px))] animate-in fade-in slide-in-from-right-4 duration-300">
-      <GlassPanel className="overflow-hidden rounded-sm" glowBorder glowColor={typeColor}>
+      <GlassPanel className="overflow-hidden rounded-xs" glowBorder glowColor={typeColor}>
         <div className="-mt-4 -mx-4">
           {/* Header */}
           <div
@@ -229,7 +229,7 @@ function CountryPopup({
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="h-8 w-8 rounded-sm"
+              className="h-8 w-8 rounded-xs"
               aria-label="Cerrar análisis"
             >
               <X className="w-4 h-4 text-slate-400" />
@@ -288,7 +288,7 @@ function CountryPopup({
             <div className="px-4 pb-3">
               <Button
                 onClick={() => onOpenCamera(hotspot.cameraId as string)}
-                className="h-8 w-full rounded-sm text-[10px] uppercase tracking-wider"
+                className="h-8 w-full rounded-xs text-[10px] uppercase tracking-wider"
               >
                 <Video className="w-3.5 h-3.5" /> Abrir directo de la cámara
               </Button>

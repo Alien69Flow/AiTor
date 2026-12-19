@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { SpaceBackground } from "@/components/SpaceBackground";
 
@@ -67,7 +67,7 @@ export function LegalPage({ path, title, description, updated, intro, sections, 
             </span>
           </div>
 
-          <article className="rounded-sm border border-primary/20 bg-card/70 p-5 backdrop-blur-md md:p-8">
+          <article className="rounded-xs border border-primary/20 bg-card/70 p-5 backdrop-blur-md md:p-8">
             <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-primary/70">Documento legal</p>
             <h1 className="mt-2 font-heading text-2xl tracking-wider text-foreground md:text-3xl">{title}</h1>
             <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">

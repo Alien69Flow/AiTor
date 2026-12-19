@@ -110,7 +110,7 @@ export function ChatInput({ onSend, isLoading, supportsVision }: ChatInputProps)
             placeholder="Pregunta a AI Tor cualquier cosa..."
             disabled={isLoading}
             rows={1}
-            className="flex-1 min-h-[32px] max-h-[200px] resize-none bg-transparent border-none p-0 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-0 disabled:opacity-50 leading-relaxed"
+            className="flex-1 min-h-[32px] max-h-[200px] resize-none bg-transparent border-none p-0 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-hidden focus:ring-0 disabled:opacity-50 leading-relaxed"
           />
         </div>
 

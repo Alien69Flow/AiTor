@@ -66,7 +66,7 @@ export function FlappyGame({ seed = 7 }: { seed?: number }) {
 				type="button"
 				onPointerDown={aletear}
 				onClick={aletear}
-				className="relative mb-3 h-40 overflow-hidden rounded border border-border/60 bg-muted/15"
+				className="relative mb-3 h-40 overflow-hidden rounded-sm border border-border/60 bg-muted/15"
 				aria-label="Aletear"
 			>
 				{run.pipes.map((pipe, index) => {
@@ -98,7 +98,7 @@ export function FlappyGame({ seed = 7 }: { seed?: number }) {
 			<div className="mt-auto flex flex-wrap items-center gap-2">
 				<button
 					onClick={start}
-					className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+					className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 				>
 					{run.elapsed > 0 || !run.alive ? "Otra vez" : "Empezar"}
 				</button>

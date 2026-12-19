@@ -115,7 +115,7 @@ export function McpToolsButton() {
             ref={panelRef}
             role="dialog"
             aria-label="Herramientas MCP"
-            className="absolute right-0 top-9 z-50 w-[min(380px,calc(100vw-16px))] rounded-sm border border-border/60 bg-card/95 p-3 shadow-lg backdrop-blur-md"
+            className="absolute right-0 top-9 z-50 w-[min(380px,calc(100vw-16px))] rounded-xs border border-border/60 bg-card/95 p-3 shadow-lg backdrop-blur-md"
           >
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-2">

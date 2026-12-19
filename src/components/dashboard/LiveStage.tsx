@@ -217,7 +217,7 @@ export function LiveStage({ signal, blockedReason, onUnavailable, onLive }: Live
                 src={signalThumb(signal)}
                 alt=""
                 aria-hidden="true"
-                className={`h-full w-full object-cover ${showFallback ? "opacity-25 blur-sm" : "opacity-45"}`}
+                className={`h-full w-full object-cover ${showFallback ? "opacity-25 blur-xs" : "opacity-45"}`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
             </div>

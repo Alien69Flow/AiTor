@@ -74,7 +74,7 @@ export function SignalsTab() {
           <span className="text-[9px] font-mono text-muted-foreground/50">Trending · CoinGecko</span>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={() => setView(view === "list" ? "grid" : "list")} className="p-1.5 rounded text-muted-foreground/40 hover:text-foreground/60 transition-colors">
+          <button onClick={() => setView(view === "list" ? "grid" : "list")} className="p-1.5 rounded-sm text-muted-foreground/40 hover:text-foreground/60 transition-colors">
             {view === "list" ? <LayoutGrid className="w-3.5 h-3.5" /> : <LayoutList className="w-3.5 h-3.5" />}
           </button>
           <Button variant="outline" size="sm" onClick={fetchData} disabled={loading} className="h-7 text-[10px]">
@@ -101,7 +101,7 @@ export function SignalsTab() {
             const positive = coin.priceChange24h >= 0;
             const impact = getImpactLevel(coin.priceChange24h ?? 0);
             return (
-              <div key={coin.id} className="flex items-center gap-3 p-3 rounded-xl border border-border/40 bg-card/30 backdrop-blur-sm hover:bg-card/50 transition-all">
+              <div key={coin.id} className="flex items-center gap-3 p-3 rounded-xl border border-border/40 bg-card/30 backdrop-blur-xs hover:bg-card/50 transition-all">
                 {coin.image && <img src={coin.image} alt="" className="w-7 h-7 rounded-full shrink-0" />}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">

@@ -84,7 +84,7 @@ export function PricingModal({ open, onClose, reason, currentTier = "signal" }: 
   return createPortal(
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-background/90 p-2 backdrop-blur-md sm:p-4" onClick={onClose}>
       <div
-        className="relative flex max-h-[calc(100dvh-16px)] w-full max-w-6xl flex-col overflow-hidden rounded-sm border border-primary/35 bg-card/95 shadow-[0_0_70px_hsl(var(--primary)/0.18)] sm:max-h-[calc(100dvh-32px)]"
+        className="relative flex max-h-[calc(100dvh-16px)] w-full max-w-6xl flex-col overflow-hidden rounded-xs border border-primary/35 bg-card/95 shadow-[0_0_70px_hsl(var(--primary)/0.18)] sm:max-h-[calc(100dvh-32px)]"
         onClick={(e) => e.stopPropagation()}
         style={{ fontFamily: "'Nasalization', monospace" }}
       >
@@ -92,7 +92,7 @@ export function PricingModal({ open, onClose, reason, currentTier = "signal" }: 
           <div className="text-[9px] uppercase text-primary">Sovereign Nexus · Access Tiers</div>
           <h2 className="mt-0.5 text-lg font-bold text-foreground sm:text-2xl">Los 5 niveles del Oráculo</h2>
           {reason && <p className="mt-1 text-[10px] text-muted-foreground">{reason}</p>}
-          <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-2 top-2 h-9 w-9 rounded-sm text-muted-foreground" aria-label="Cerrar"><X className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-2 top-2 h-9 w-9 rounded-xs text-muted-foreground" aria-label="Cerrar"><X className="h-5 w-5" /></Button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
@@ -117,7 +117,7 @@ export function PricingModal({ open, onClose, reason, currentTier = "signal" }: 
             return (
               <div
                 key={plan.id}
-                className={`relative flex min-h-[292px] flex-col rounded-sm border bg-background/35 p-4 transition-all hover:-translate-y-0.5 ${
+                className={`relative flex min-h-[292px] flex-col rounded-xs border bg-background/35 p-4 transition-all hover:-translate-y-0.5 ${
                   plan.highlight ? "border-accent/55 shadow-[0_0_28px_hsl(var(--accent)/0.14)]" : "border-border/70"
                 }`}
               >
@@ -147,7 +147,7 @@ export function PricingModal({ open, onClose, reason, currentTier = "signal" }: 
                   size="sm"
                   disabled={busy || verifying || walletBusy || active}
                   onClick={() => handleAction(plan.id)}
-                  className={`mt-4 w-full rounded-sm text-[9px] font-bold uppercase transition-all ${
+                  className={`mt-4 w-full rounded-xs text-[9px] font-bold uppercase transition-all ${
                     active || busy || verifying
                       ? "cursor-default border-border bg-muted/20 text-muted-foreground"
                       : "border-primary/35 bg-primary/10 text-primary hover:bg-primary/20"
@@ -210,7 +210,7 @@ function Segment({ label, options, value, onChange }: {
           size="sm"
           key={o.key}
           onClick={() => onChange(o.key)}
-          className={`h-7 rounded-sm px-2.5 text-[9px] uppercase transition-all ${
+          className={`h-7 rounded-xs px-2.5 text-[9px] uppercase transition-all ${
             value === o.key ? "border-primary/60 bg-primary/15 text-primary" : "border-border text-muted-foreground hover:text-foreground"
           }`}
         >

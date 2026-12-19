@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           role="alert"
           className={cn(
             "w-full max-w-lg rounded-xl border border-destructive/30 bg-card/70 p-5 shadow-[0_0_40px_hsl(var(--destructive)/0.12)]",
-            inline && "backdrop-blur-sm",
+            inline && "backdrop-blur-xs",
           )}
         >
           <div className="mb-3 flex items-center gap-2">
@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={inline ? this.retry : () => window.location.reload()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 font-mono text-[10px] uppercase tracking-wider text-primary transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 font-mono text-[10px] uppercase tracking-wider text-primary transition-colors hover:bg-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               {inline ? (
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -89,7 +89,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <a
               href="/"
               onClick={() => this.setState({ error: null })}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border/50 px-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border/50 px-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
             >
               <Home className="h-3.5 w-3.5" aria-hidden="true" /> Ir al inicio
             </a>

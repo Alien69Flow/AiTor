@@ -116,7 +116,7 @@ export function AuthProvidersPanel() {
             onClick={refresh}
             disabled={!checked}
             title="Volver a preguntar a Supabase"
-            className="inline-flex items-center gap-1 rounded border border-border/40 px-1.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-sm border border-border/40 px-1.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/60 transition-colors hover:text-primary disabled:opacity-40"
           >
             <RefreshCw className={`h-2.5 w-2.5 ${checked ? "" : "animate-spin"}`} />
             revisar
@@ -125,7 +125,7 @@ export function AuthProvidersPanel() {
             type="button"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1 rounded border border-primary/35 bg-primary/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-primary transition-colors hover:bg-primary/20"
+            className="inline-flex items-center gap-1 rounded-sm border border-primary/35 bg-primary/10 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-primary transition-colors hover:bg-primary/20"
           >
             {open ? "ocultar" : "cómo activarlos"}
             <ChevronDown className={`h-2.5 w-2.5 transition-transform ${open ? "rotate-180" : ""}`} />
@@ -135,7 +135,7 @@ export function AuthProvidersPanel() {
 
       {open && (
         <div className="space-y-2 border-t border-border/25 px-3 py-2.5">
-          <div className="flex flex-wrap items-center gap-2 rounded border border-border/40 bg-background/40 px-2 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 rounded-sm border border-border/40 bg-background/40 px-2 py-1.5">
             <span className="font-mono text-[8px] uppercase tracking-widest text-muted-foreground/50">
               URL de retorno (una para todos)
             </span>
@@ -176,7 +176,7 @@ export function AuthProvidersPanel() {
                     {state === "ready" && <Check className="mr-0.5 inline h-2 w-2" />}
                     {STATE_TEXT[state]}
                   </span>
-                  <span className={`shrink-0 rounded border px-1 py-0.5 font-mono text-[8px] ${EFFORT_TONE[setup.effort]}`}>
+                  <span className={`shrink-0 rounded-sm border px-1 py-0.5 font-mono text-[8px] ${EFFORT_TONE[setup.effort]}`}>
                     {EFFORT_LABEL[setup.effort]}
                   </span>
                   <span className="min-w-0 flex-1 text-[9px] leading-4 text-muted-foreground/60">

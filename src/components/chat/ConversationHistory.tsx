@@ -63,7 +63,7 @@ export function ConversationHistory({ conversations, currentId, onSelect, onDele
                   </div>
                   <button
                     onClick={(e) => { e.stopPropagation(); onDelete(conv.id); }}
-                    className="opacity-0 group-hover:opacity-100 p-1 rounded text-muted-foreground/30 hover:text-destructive transition-all"
+                    className="opacity-0 group-hover:opacity-100 p-1 rounded-sm text-muted-foreground/30 hover:text-destructive transition-all"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>

@@ -72,7 +72,7 @@ export function ChatMessage({ message, streaming = false }: ChatMessageProps) {
                   key={skill.label}
                   title={skill.ok ? "Datos consultados en este turno" : `Sin datos: ${skill.error ?? "fuente no disponible"}`}
                   className={cn(
-                    "flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider",
+                    "flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[9px] font-mono uppercase tracking-wider",
                     skill.ok
                       ? "border-secondary/40 bg-secondary/10 text-secondary"
                       : "border-accent/50 bg-accent/10 text-accent",
@@ -109,7 +109,7 @@ export function ChatMessage({ message, streaming = false }: ChatMessageProps) {
                     const isInline = !className;
                     const lang = className?.replace("language-", "") || "";
                     return isInline ? (
-                      <code className="px-1.5 py-0.5 rounded bg-muted/50 border border-border text-secondary text-xs font-mono" {...props}>{children}</code>
+                      <code className="px-1.5 py-0.5 rounded-sm bg-muted/50 border border-border text-secondary text-xs font-mono" {...props}>{children}</code>
                     ) : (
                       <div className="relative mb-3 group/code">
                         {lang && (

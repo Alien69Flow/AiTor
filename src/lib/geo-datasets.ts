@@ -364,7 +364,7 @@ export const UNDERSEA_CABLES: GeoLine[] = [
   { id: "2africa", name: "2Africa", detail: "Ring around Africa and back via Suez · 45 000 km · 180 Tbps", path: [[32.30, 31.26], [43.05, 11.59], [39.72, -4.03], [39.28, -6.82], [18.44, -33.72], [14.53, -22.68], [13.23, -8.79], [11.86, -4.78], [9.43, 0.42], [3.39, 6.44], [-0.19, 5.55], [-4.02, 5.30], [-17.47, 14.72], [-15.98, 18.09], [-5.80, 35.77], [5.37, 43.30], [15.08, 37.50]] },
   { id: "eig", name: "Europe India Gateway", detail: "Bude ↔ Gibraltar ↔ Suez ↔ Mumbai · 15 000 km", path: [[-4.55, 50.83], [-9.13, 37.55], [-5.60, 36.00], [5.37, 43.30], [23.73, 37.98], [29.92, 31.20], [39.18, 21.49], [43.05, 11.59], [58.41, 23.59], [72.88, 19.08]] },
   { id: "mainone", name: "MainOne", detail: "Lagos ↔ Accra ↔ Casablanca ↔ Seixal · 14 000 km · 10 Tbps", path: [[3.39, 6.44], [-0.19, 5.55], [-7.59, 33.57], [-9.10, 38.64]] },
-  { id: "wacs", name: "WACS", detail: "Melkbosstrand ↔ Sines · 14 500 km · west coast ring", path: [[18.44, -33.72], [11.00, -18.00], [-5.00, 5.00], [-8.87, 37.95]] },
+  { id: "wacs", name: "WACS", detail: "Melkbosstrand ↔ Sines · 14 500 km · west coast ring-3", path: [[18.44, -33.72], [11.00, -18.00], [-5.00, 5.00], [-8.87, 37.95]] },
   { id: "sam1", name: "SAm-1", detail: "Santos ↔ Fortaleza ↔ San Juan ↔ Boca Raton · 25 000 km", path: [[-46.32, -24.00], [-40, -15], [-38.52, -3.72], [-60, 10], [-66.10, 18.43], [-80.09, 26.35]] },
   { id: "curie", name: "Curie", detail: "Valparaíso ↔ El Segundo · 10 500 km", path: [[-71.63, -33.03], [-80, -20], [-100, -5], [-118.42, 33.92]] },
   { id: "monet", name: "MONET", detail: "Miami ↔ Fortaleza ↔ Santos · 10 560 km", path: [[-80.13, 25.77], [-60, 15], [-38.52, -3.72], [-46.32, -24.00]] },

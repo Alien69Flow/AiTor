@@ -195,8 +195,8 @@ export function GlobeDiagnostics() {
           <ol className="text-slate-300 text-xs space-y-1 list-decimal list-inside">
             <li>Go to <a href="https://openweathermap.org/api" target="_blank" className="text-cyan-400 underline">OpenWeatherMap</a> and get a free API key</li>
             <li>Go to Supabase Dashboard → Settings → Edge Functions → Secrets</li>
-            <li>Add secret: <code className="bg-slate-800 px-1 rounded">OPENWEATHER_API_KEY</code> = your_key</li>
-            <li>Redeploy edge functions: <code className="bg-slate-800 px-1 rounded">supabase functions deploy</code></li>
+            <li>Add secret: <code className="bg-slate-800 px-1 rounded-sm">OPENWEATHER_API_KEY</code> = your_key</li>
+            <li>Redeploy edge functions: <code className="bg-slate-800 px-1 rounded-sm">supabase functions deploy</code></li>
             <li>Refresh this page</li>
           </ol>
         </div>
@@ -204,7 +204,7 @@ export function GlobeDiagnostics() {
 
       <button
         onClick={runDiagnostics}
-        className="mt-3 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 rounded text-xs text-white"
+        className="mt-3 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 rounded-sm text-xs text-white"
       >
         🔄 Re-run Diagnostics
       </button>

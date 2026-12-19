@@ -43,7 +43,7 @@ export function GlobeCommandBar({ activeSignals, layerStatus, layersCount }: Glo
   const uplink: UplinkState = errored > 0 ? "degraded" : loading > 0 ? "syncing" : "online";
   const uplinkStyle = UPLINK_STYLE[uplink];
 
-  const chip = "flex items-center gap-1.5 rounded-sm border px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em]";
+  const chip = "flex items-center gap-1.5 rounded-xs border px-2 py-1 text-[9px] font-bold uppercase tracking-[0.14em]";
 
   return (
     <header className="relative z-30 shrink-0 border-b border-primary/25 bg-card/80 backdrop-blur-xl">
@@ -53,7 +53,7 @@ export function GlobeCommandBar({ activeSignals, layerStatus, layersCount }: Glo
       <div className="flex h-11 items-center justify-between gap-2 px-3 md:px-5">
         {/* Identity */}
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-primary/35 bg-primary/10">
+          <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-xs border border-primary/35 bg-primary/10">
             <Radar className="h-3.5 w-3.5 text-primary" />
           </span>
           <div className="flex min-w-0 items-baseline gap-1.5">

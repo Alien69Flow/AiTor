@@ -224,11 +224,11 @@ export function GamesTab() {
 				<div className="flex flex-wrap items-center gap-2">
 					<Gamepad2 className="h-4 w-4 text-primary" />
 					<h1 className="font-heading text-sm uppercase tracking-widest text-primary">Juegos</h1>
-					<span className="rounded border border-border/50 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/60">
+					<span className="rounded-sm border border-border/50 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted-foreground/60">
 						Temporada {seasonOf(today)}
 					</span>
 					{dailyDone && (
-						<span className="flex items-center gap-1 rounded border border-secondary/40 bg-secondary/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-secondary">
+						<span className="flex items-center gap-1 rounded-sm border border-secondary/40 bg-secondary/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-secondary">
 							<Flame className="h-2.5 w-2.5" /> reto hecho
 						</span>
 					)}
@@ -259,7 +259,7 @@ export function GamesTab() {
 							key={id}
 							onClick={() => setSection(id)}
 							aria-current={section === id ? "page" : undefined}
-							className={`flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+							className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
 								section === id
 									? "border-primary/50 bg-primary/10 text-primary"
 									: "border-border/40 text-muted-foreground/60 hover:border-secondary/40 hover:text-foreground/80"
@@ -343,13 +343,13 @@ export function GamesTab() {
 							</p>
 							<div className="mt-3 flex items-center gap-2">
 								{dailyDone ? (
-									<span className="flex items-center gap-1 rounded border border-secondary/40 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary">
+									<span className="flex items-center gap-1 rounded-sm border border-secondary/40 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary">
 										<Flame className="h-3 w-3" /> Completado hoy
 									</span>
 								) : (
 									<button
 										onClick={playDaily}
-										className="rounded border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20"
+										className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20"
 									>
 										Jugar el reto
 									</button>
@@ -402,7 +402,7 @@ export function GamesTab() {
 							{league.status === "missing" && (
 								<p className="px-3 py-3 font-mono text-[9px] leading-relaxed text-accent">
 									La tabla existe en código pero no en la base: falta aplicar
-									<code className="mx-1 rounded bg-muted/40 px-1">
+									<code className="mx-1 rounded-sm bg-muted/40 px-1">
 										supabase/migrations/20261107210000_game_league.sql
 									</code>
 									. Mientras tanto se juega igual y manda la liga local de abajo.
@@ -567,7 +567,7 @@ export function GamesTab() {
 								{DAOS.map((org) => (
 									<li key={org.id} className="flex flex-wrap items-center gap-2 font-mono text-[9px]">
 										<span className="text-foreground/75">{org.name}</span>
-										<code className="rounded bg-muted/40 px-1 py-0.5 text-[8px] text-muted-foreground/70">
+										<code className="rounded-sm bg-muted/40 px-1 py-0.5 text-[8px] text-muted-foreground/70">
 											{org.address.slice(0, 6)}…{org.address.slice(-4)}
 										</code>
 										<a
@@ -588,7 +588,7 @@ export function GamesTab() {
 										href={nft.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="rounded border border-border/50 px-1.5 py-0.5 font-mono text-[8px] text-muted-foreground/70 transition-colors hover:border-secondary/40 hover:text-secondary"
+										className="rounded-sm border border-border/50 px-1.5 py-0.5 font-mono text-[8px] text-muted-foreground/70 transition-colors hover:border-secondary/40 hover:text-secondary"
 									>
 										{nft.name} · OpenSea
 									</a>
@@ -599,7 +599,7 @@ export function GamesTab() {
 										href={domain.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="rounded border border-border/50 px-1.5 py-0.5 font-mono text-[8px] text-muted-foreground/70 transition-colors hover:border-secondary/40 hover:text-secondary"
+										className="rounded-sm border border-border/50 px-1.5 py-0.5 font-mono text-[8px] text-muted-foreground/70 transition-colors hover:border-secondary/40 hover:text-secondary"
 									>
 										{domain.domain}
 									</a>
@@ -617,7 +617,7 @@ export function GamesTab() {
 									href={docs.url}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="flex items-center gap-1 rounded border border-accent/40 px-2 py-1 font-mono text-[9px] text-accent transition-colors hover:bg-accent/10"
+									className="flex items-center gap-1 rounded-sm border border-accent/40 px-2 py-1 font-mono text-[9px] text-accent transition-colors hover:bg-accent/10"
 								>
 									Tokenomics <ExternalLink className="h-2.5 w-2.5" />
 								</a>
@@ -650,7 +650,7 @@ export function GamesTab() {
 										<h3 className="font-heading text-[10px] uppercase tracking-widest text-foreground/85">
 											{app.name}
 										</h3>
-										<span className="rounded border border-border/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-muted-foreground/60">
+										<span className="rounded-sm border border-border/50 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-muted-foreground/60">
 											{KIND_LABEL[app.kind]}
 										</span>
 										<span

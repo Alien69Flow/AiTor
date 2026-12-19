@@ -66,7 +66,7 @@ function GameCard({
 					<h2 className="flex items-center gap-2 font-heading text-[11px] uppercase tracking-widest text-foreground/90">
 						{title}
 						{badge && (
-							<span className="rounded bg-accent/15 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-accent">
+							<span className="rounded-sm bg-accent/15 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-wider text-accent">
 								{badge}
 							</span>
 						)}
@@ -185,7 +185,7 @@ export function ImpulseGame({
 			badge={badge}
 			best={best}
 		>
-			<div className="relative mb-3 h-10 overflow-hidden rounded border border-border/60 bg-muted/20">
+			<div className="relative mb-3 h-10 overflow-hidden rounded-sm border border-border/60 bg-muted/20">
 				{/* Ventana de acierto, y dentro la franja perfecta. */}
 				<div
 					className="absolute inset-y-0 bg-primary/15"
@@ -221,14 +221,14 @@ export function ImpulseGame({
 				{!running ? (
 					<button
 						onClick={start}
-						className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+						className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 					>
 						{lives <= 0 || score > 0 ? "Otra vez" : "Empezar"}
 					</button>
 				) : (
 					<button
 						onClick={strike}
-						className="rounded border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20"
+						className="rounded-sm border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20"
 					>
 						Pulso (espacio)
 					</button>
@@ -338,7 +338,7 @@ export function MemoryGame({
 						onClick={() => press(node)}
 						disabled={status !== "input"}
 						aria-label={`Nodo ${node + 1}`}
-						className={`h-11 rounded border font-mono text-[11px] transition-colors ${
+						className={`h-11 rounded-sm border font-mono text-[11px] transition-colors ${
 							active === node
 								? "border-primary bg-primary/40 text-foreground"
 								: "border-border/60 bg-muted/20 text-muted-foreground/70 hover:border-secondary/50"
@@ -370,7 +370,7 @@ export function MemoryGame({
 				</span>
 				<button
 					onClick={start}
-					className="ml-auto flex items-center gap-1 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 text-[10px] text-primary transition-colors hover:bg-primary/20"
+					className="ml-auto flex items-center gap-1 rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 text-[10px] text-primary transition-colors hover:bg-primary/20"
 				>
 					<RotateCcw className="h-3 w-3" />
 					{status === "idle" ? "Empezar" : "Reiniciar"}
@@ -546,7 +546,7 @@ export function ReactorGame({
         {phase !== "playing" ? (
           <button
             onClick={start}
-            className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+            className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
           >
             {phase === "done" ? "Otra vez" : "Empezar"}
           </button>
@@ -592,7 +592,7 @@ export const VEINTIUNA_HANDS = 3;
 function PlayingCard({ card, hidden }: { card?: Card; hidden?: boolean }) {
 	if (hidden || !card) {
 		return (
-			<div className="flex h-14 w-10 items-center justify-center rounded border border-border/60 bg-muted/25 font-mono text-[12px] text-muted-foreground/35">
+			<div className="flex h-14 w-10 items-center justify-center rounded-sm border border-border/60 bg-muted/25 font-mono text-[12px] text-muted-foreground/35">
 				?
 			</div>
 		);
@@ -600,7 +600,7 @@ function PlayingCard({ card, hidden }: { card?: Card; hidden?: boolean }) {
 	const red = card.suit === "♥" || card.suit === "♦";
 	return (
 		<div
-			className={`flex h-14 w-10 flex-col items-center justify-center rounded border bg-card/60 font-mono ${
+			className={`flex h-14 w-10 flex-col items-center justify-center rounded-sm border bg-card/60 font-mono ${
 				red ? "border-destructive/40 text-destructive" : "border-border/60 text-foreground/85"
 			}`}
 		>
@@ -772,7 +772,7 @@ export function VeintiunaGame({
 				{phase === "idle" && (
 					<button
 						onClick={start}
-						className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+						className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 					>
 						Repartir
 					</button>
@@ -781,13 +781,13 @@ export function VeintiunaGame({
 					<>
 						<button
 							onClick={hit}
-							className="rounded border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20"
+							className="rounded-sm border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20"
 						>
 							Pedir
 						</button>
 						<button
 							onClick={stand}
-							className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
+							className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] text-foreground/80 transition-colors hover:border-primary/40 hover:text-primary"
 						>
 							Plantarse
 						</button>
@@ -796,7 +796,7 @@ export function VeintiunaGame({
 				{phase === "settled" && (
 					<button
 						onClick={nextHand}
-						className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+						className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 					>
 						Siguiente mano
 					</button>
@@ -805,7 +805,7 @@ export function VeintiunaGame({
 					<>
 						<button
 							onClick={start}
-							className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+							className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 						>
 							Otra vez
 						</button>

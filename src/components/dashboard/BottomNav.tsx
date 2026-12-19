@@ -44,7 +44,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
               onClick={() => onTabChange(section.id)}
               aria-current={isActive ? "page" : undefined}
               aria-label={section.label}
-              className={`relative flex min-w-[2.75rem] flex-1 flex-col items-center justify-center gap-1 px-0.5 pt-1.5 pb-1 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 ${
+              className={`relative flex min-w-[2.75rem] flex-1 flex-col items-center justify-center gap-1 px-0.5 pt-1.5 pb-1 transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60 ${
                 isActive ? "text-primary" : "text-muted-foreground/55 active:text-foreground"
               }`}
             >

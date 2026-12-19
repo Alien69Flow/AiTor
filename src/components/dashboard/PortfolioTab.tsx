@@ -150,7 +150,7 @@ export function PortfolioTab() {
                     {h.pnlPercent >= 0 ? "+" : ""}{h.pnlPercent.toFixed(1)}%
                   </Badge>
                 </div>
-                <button onClick={() => removeAsset(h.id)} className="p-1 hover:bg-destructive/10 rounded transition-colors">
+                <button onClick={() => removeAsset(h.id)} className="p-1 hover:bg-destructive/10 rounded-sm transition-colors">
                   <Trash2 className="w-3 h-3 text-destructive/40" />
                 </button>
               </div>

@@ -24,7 +24,7 @@ const SUB_TABS = [
 export function MarketsSection() {
   return (
     <Tabs defaultValue="markets" className="flex h-full min-h-0 w-full flex-col">
-      <div className="shrink-0 border-b border-border/30 bg-card/60 backdrop-blur-sm px-2 md:px-4">
+      <div className="shrink-0 border-b border-border/30 bg-card/60 backdrop-blur-xs px-2 md:px-4">
         <TabsList className="bg-transparent h-9 gap-0 p-0 overflow-x-auto no-scrollbar">
           {SUB_TABS.map((tab) => (
             <TabsTrigger

@@ -171,7 +171,7 @@ export function EmptyState({ onPromptClick }: EmptyStateProps) {
             <button
               key={cap.title}
               onClick={() => onPromptClick?.(cap.prompt)}
-              className={`relative flex items-start gap-3 rounded-xl border border-border/60 bg-card/30 backdrop-blur-sm hover:bg-card/60 hover:border-secondary/50 hover:shadow-[0_0_30px_hsl(var(--secondary)/0.12)] transition-all duration-300 text-left group animate-in fade-in slide-in-from-bottom-3 overflow-hidden ${
+              className={`relative flex items-start gap-3 rounded-xl border border-border/60 bg-card/30 backdrop-blur-xs hover:bg-card/60 hover:border-secondary/50 hover:shadow-[0_0_30px_hsl(var(--secondary)/0.12)] transition-all duration-300 text-left group animate-in fade-in slide-in-from-bottom-3 overflow-hidden ${
                 isCompact ? "p-3 gap-2.5" : "p-4"
               }`}
               style={{ animationDelay: `${i * 100}ms`, animationFillMode: "both" }}

@@ -361,7 +361,7 @@ export function LegendPanel({
             Capas del globo
           </span>
         </button>
-        <span className="ml-auto shrink-0 rounded-sm border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] tabular-nums text-primary">
+        <span className="ml-auto shrink-0 rounded-xs border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] tabular-nums text-primary">
           {enabledCount}/{GLOBE_LAYERS.length}
         </span>
         {onClose && (
@@ -369,7 +369,7 @@ export function LegendPanel({
             type="button"
             onClick={onClose}
             aria-label="Cerrar panel"
-            className="shrink-0 rounded-sm p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+            className="shrink-0 rounded-xs p-0.5 text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -378,14 +378,14 @@ export function LegendPanel({
 
       {/* Buscador y acciones: con 53 capas, la lista sin filtro no se recorre. */}
       <div className="border-b border-border/40 px-2.5 py-2">
-        <label className="flex items-center gap-1.5 rounded-sm border border-border/60 bg-muted/20 px-2 py-1 focus-within:border-primary/50">
+        <label className="flex items-center gap-1.5 rounded-xs border border-border/60 bg-muted/20 px-2 py-1 focus-within:border-primary/50">
           <Search className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar capa, fuente o variable…"
             aria-label="Buscar capas"
-            className="w-full bg-transparent text-[10px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+            className="w-full bg-transparent text-[10px] text-foreground placeholder:text-muted-foreground/60 focus:outline-hidden"
           />
           {query && (
             <button
@@ -402,7 +402,7 @@ export function LegendPanel({
         <div className="mt-1.5 flex items-center gap-1.5">
           {/* Una sola pieza para encender o apagar todo: dos botones sueltos se
               leían como acciones distintas y no como el mismo interruptor. */}
-          <span className="inline-flex overflow-hidden rounded-sm border border-border/60">
+          <span className="inline-flex overflow-hidden rounded-xs border border-border/60">
             <button
               type="button"
               onClick={() => bulk(everyLayer, true)}
@@ -425,7 +425,7 @@ export function LegendPanel({
             onClick={() => setOnlyActive((value) => !value)}
             aria-pressed={onlyActive}
             className={[
-              "flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[8px] uppercase tracking-wider transition-colors",
+              "flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-[8px] uppercase tracking-wider transition-colors",
               onlyActive
                 ? "border-primary/60 bg-primary/15 text-primary"
                 : "border-border/60 text-muted-foreground hover:text-foreground",
@@ -472,7 +472,7 @@ export function LegendPanel({
                       onClick={() => onToggleLayer(category.key)}
                       aria-pressed={on}
                       className={[
-                        "flex items-center gap-1.5 rounded-sm border px-1.5 py-1 text-left transition-colors",
+                        "flex items-center gap-1.5 rounded-xs border px-1.5 py-1 text-left transition-colors",
                         on
                           ? "border-primary/45 bg-primary/10"
                           : "border-border/45 bg-muted/10 hover:border-border",
@@ -520,7 +520,7 @@ export function LegendPanel({
                       onClick={() => bulk(available.map((def) => def.key), groupOff)}
                       title={groupOff ? "Encender todo el grupo" : "Apagar todo el grupo"}
                       aria-label={`${groupOff ? "Encender" : "Apagar"} ${GROUP_LABEL[group]}`}
-                      className="shrink-0 rounded-sm border border-border/50 p-0.5 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                      className="shrink-0 rounded-xs border border-border/50 p-0.5 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                     >
                       {groupOff ? <Plus className="h-2.5 w-2.5" /> : <Minus className="h-2.5 w-2.5" />}
                     </button>
@@ -557,7 +557,7 @@ export function LegendPanel({
                             .filter(Boolean)
                             .join(" · ")}
                           className={[
-                            "flex w-full items-center gap-2 rounded-sm px-1.5 py-1 text-left transition-colors",
+                            "flex w-full items-center gap-2 rounded-xs px-1.5 py-1 text-left transition-colors",
                             locked
                               ? "cursor-default opacity-55"
                               : "hover:bg-muted/25",
@@ -578,7 +578,7 @@ export function LegendPanel({
                           </span>
                           {overscan && (
                             <span
-                              className="shrink-0 rounded-sm border border-amber-500/30 bg-amber-500/10 px-1 font-mono text-[7px] uppercase tracking-wider text-amber-400"
+                              className="shrink-0 rounded-xs border border-amber-500/30 bg-amber-500/10 px-1 font-mono text-[7px] uppercase tracking-wider text-amber-400"
                               aria-label={`Interpolada, ${overscanLabel(overscan)}`}
                             >
                               {overscanLabel(overscan)}
@@ -629,7 +629,7 @@ export function LegendPanel({
                 {[...ALTITUDE_BANDS, UNKNOWN_BAND].map((band) => (
                   <span
                     key={band.id}
-                    className="flex items-center gap-1.5 rounded-sm border border-border/40 bg-muted/10 px-1.5 py-0.5"
+                    className="flex items-center gap-1.5 rounded-xs border border-border/40 bg-muted/10 px-1.5 py-0.5"
                     title={`Color de los contactos entre ${band.label}`}
                   >
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: band.color }} />
@@ -683,7 +683,7 @@ export function LegendPanel({
                       onClick={() => def && onToggleEnvLayer(def.key)}
                       aria-pressed={on}
                       title={[shell.range, shell.source, shell.note].filter(Boolean).join(" · ")}
-                      className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-1 text-left transition-colors enabled:hover:bg-muted/25 disabled:cursor-default disabled:opacity-55"
+                      className="flex w-full items-center gap-1.5 rounded-xs px-1.5 py-1 text-left transition-colors enabled:hover:bg-muted/25 disabled:cursor-default disabled:opacity-55"
                     >
                       <span
                         className="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -720,7 +720,7 @@ export function LegendPanel({
                 <span
                   key={source.key}
                   title={`${source.title} · en vivo`}
-                  className="flex items-center gap-1 rounded-sm border border-border/40 bg-muted/10 px-1.5 py-0.5"
+                  className="flex items-center gap-1 rounded-xs border border-border/40 bg-muted/10 px-1.5 py-0.5"
                 >
                   <source.Icon className="h-2.5 w-2.5 shrink-0" style={{ color: source.color }} />
                   <span className="text-[8px] uppercase tracking-wider text-foreground/75">

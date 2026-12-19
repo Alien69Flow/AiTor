@@ -145,11 +145,11 @@ function TreemapHeatmap({ coins }: { coins: CoinData[] }) {
 
       {/* Legend */}
       <div className="flex items-center justify-center gap-1 py-1.5 text-[8px] text-muted-foreground/50">
-        <span className="w-3 h-2 rounded-sm" style={{ background: changeToColor(-15) }} />
+        <span className="w-3 h-2 rounded-xs" style={{ background: changeToColor(-15) }} />
         <span>-15%</span>
-        <span className="w-3 h-2 rounded-sm" style={{ background: changeToColor(0) }} />
+        <span className="w-3 h-2 rounded-xs" style={{ background: changeToColor(0) }} />
         <span>0%</span>
-        <span className="w-3 h-2 rounded-sm" style={{ background: changeToColor(15) }} />
+        <span className="w-3 h-2 rounded-xs" style={{ background: changeToColor(15) }} />
         <span>+15%</span>
         <span className="ml-2">Size = Market Cap</span>
       </div>
@@ -224,10 +224,10 @@ export function MoversTab() {
           <Badge variant="outline" className="text-[7px] font-mono border-secondary/30 text-secondary bg-secondary/5">LIVE</Badge>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={() => setMode("heatmap")} className={`p-1.5 rounded transition-colors ${mode === "heatmap" ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-foreground/60"}`} title="Heatmap">
+          <button onClick={() => setMode("heatmap")} className={`p-1.5 rounded-sm transition-colors ${mode === "heatmap" ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-foreground/60"}`} title="Heatmap">
             <LayoutGrid className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setMode("list")} className={`p-1.5 rounded transition-colors ${mode === "list" ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-foreground/60"}`} title="List">
+          <button onClick={() => setMode("list")} className={`p-1.5 rounded-sm transition-colors ${mode === "list" ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-foreground/60"}`} title="List">
             <List className="w-3.5 h-3.5" />
           </button>
           <Button variant="outline" size="sm" onClick={fetchCoins} disabled={loading} className="h-7 text-[10px] ml-1">
@@ -243,7 +243,7 @@ export function MoversTab() {
             <button
               key={v}
               onClick={() => setView(v)}
-              className={`px-3 py-1 text-[10px] font-heading uppercase tracking-wider rounded-sm transition-colors ${
+              className={`px-3 py-1 text-[10px] font-heading uppercase tracking-wider rounded-xs transition-colors ${
                 view === v ? "bg-primary/20 text-primary border border-primary/30" : "text-muted-foreground/60 hover:text-foreground/80"
               }`}
             >

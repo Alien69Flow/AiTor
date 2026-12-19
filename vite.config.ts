@@ -1,10 +1,9 @@
-import { defineConfig, type Plugin } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { Plugin } from "vite";
 import { existsSync } from "node:fs";
-import path from "path";
+import path from "node:path";
 import cesium from "vite-plugin-cesium";
 import { fetchVenue, isSafeInterval, isSafeSlug, isSafeToken, isVenueId } from "./api/_venues";
-
 /**
  * En local no hay función de Vercel, así que el middleware reproduce
  * `GET /api/predictions?venue=…` con la misma whitelist y límites que
@@ -146,39 +145,11 @@ function apiDevFunctions(): Plugin {
   };
 }
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  server: {
-    host: "::",
-    port: 8080,
-  },
-  plugins: [react(), cesium(), predictionsDevApi(), apiDevFunctions()],
-
-  build: {
-    // The globe pulls three.js and the wallet stack pulls viem/wagmi; keeping
-    // them in their own chunks lets the shell and the chat load without them.
-    chunkSizeWarningLimit: 900,
-    rollupOptions: {
-      output: {
-        manualChunks(id: string) {
-          if (!id.includes("node_modules")) return undefined;
-          if (id.includes("three")) return "vendor-three";
-          if (id.includes("@reown") || id.includes("wagmi") || id.includes("viem")) return "vendor-web3";
-          if (id.includes("@supabase")) return "vendor-supabase";
-          if (id.includes("react") || id.includes("scheduler")) return "vendor-react";
-          return undefined;
-        },
-      },
-    },
-  },
-
-  resolve: {
-    alias: [
-      { find: "@", replacement: path.resolve(__dirname, "./src") },
-      { find: /^three$/, replacement: path.resolve(__dirname, "./node_modules/three/build/three.module.js") },
-      { find: /^three\/webgpu$/, replacement: path.resolve(__dirname, "./node_modules/three/build/three.webgpu.js") },
-      { find: /^three\/examples\/jsm\/(.*)$/, replacement: path.resolve(__dirname, "./node_modules/three/examples/jsm/$1") },
-    ],
-    dedupe: ["three", "react", "react-dom"],
-  },
+  tanstackStart: { server: { entry: "server" } },
+  vite: {
+    plugins: [cesium(), predictionsDevApi(), apiDevFunctions()],
+    resolve: { dedupe: ["three"] },
+    build: { chunkSizeWarningLimit: 900 }
+  }
 });

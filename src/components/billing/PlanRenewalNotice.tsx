@@ -42,7 +42,7 @@ export function PlanRenewalNotice({ onRenew }: { onRenew: () => void }) {
         <button
           type="button"
           onClick={onRenew}
-          className="rounded border border-destructive/50 bg-destructive/10 px-2 py-1 font-mono text-[10px] text-destructive transition-colors hover:bg-destructive/20"
+          className="rounded-sm border border-destructive/50 bg-destructive/10 px-2 py-1 font-mono text-[10px] text-destructive transition-colors hover:bg-destructive/20"
         >
           Reactivar
         </button>
@@ -65,7 +65,7 @@ export function PlanRenewalNotice({ onRenew }: { onRenew: () => void }) {
       <button
         type="button"
         onClick={onRenew}
-        className="rounded border border-accent/50 bg-accent/10 px-2 py-1 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20"
+        className="rounded-sm border border-accent/50 bg-accent/10 px-2 py-1 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20"
       >
         Renovar
       </button>

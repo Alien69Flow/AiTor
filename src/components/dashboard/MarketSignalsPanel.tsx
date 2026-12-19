@@ -67,7 +67,7 @@ export function MarketSignalsPanel() {
   const board = buildSignalBoard(events);
 
   return (
-    <section className="mb-4 rounded-xl border border-border/40 bg-card/30 backdrop-blur-sm">
+    <section className="mb-4 rounded-xl border border-border/40 bg-card/30 backdrop-blur-xs">
       <header className="flex items-center justify-between gap-2 border-b border-border/30 px-3 py-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-primary" />

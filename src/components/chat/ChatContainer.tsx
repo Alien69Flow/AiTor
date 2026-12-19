@@ -232,7 +232,7 @@ export function ChatContainer({ onOpenTab }: ChatContainerProps = {}) {
         </div>
       )}
 
-      <div className="border-t border-border bg-background/80 backdrop-blur-sm">
+      <div className="border-t border-border bg-background/80 backdrop-blur-xs">
         <ChatInput onSend={handleSend} isLoading={isLoading} supportsVision={supportsVision} />
       </div>
       </>}

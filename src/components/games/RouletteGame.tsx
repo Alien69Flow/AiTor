@@ -150,13 +150,13 @@ export function RouletteGame({
 				<button
 					onClick={spin}
 					disabled={over || stake > chips}
-					className="rounded border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20 disabled:opacity-40"
+					className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20 disabled:opacity-40"
 				>
 					Girar {stake}
 				</button>
 				<button
 					onClick={restart}
-					className="flex items-center gap-1 rounded border border-border/60 px-3 py-1.5 font-mono text-[10px]"
+					className="flex items-center gap-1 rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px]"
 				>
 					<RotateCcw className="h-3 w-3" /> Otra sesión
 				</button>

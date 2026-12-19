@@ -209,7 +209,7 @@ export function AiAnalystChat({ onSendMessage, className }: AiAnalystChatProps) 
                   }
                 }}
                 placeholder="Ask about events, threats, markets..."
-                className="flex-1 h-9 px-3 text-[10px] bg-slate-800/50 border border-slate-700/30 text-slate-200 placeholder:text-slate-600 rounded-xl focus:outline-none focus:border-cyan-500/40 focus:ring-1 focus:ring-cyan-500/20 transition-all"
+                className="flex-1 h-9 px-3 text-[10px] bg-slate-800/50 border border-slate-700/30 text-slate-200 placeholder:text-slate-600 rounded-xl focus:outline-hidden focus:border-cyan-500/40 focus:ring-1 focus:ring-cyan-500/20 transition-all"
               />
               <button
                 onClick={() => handleSend(input)}

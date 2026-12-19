@@ -155,12 +155,12 @@ export function KartRaceGame({ best = 0, onRun }: ArcadeProps) {
       icon={<Car className="h-3.5 w-3.5" />}
       best={marca}
     >
-      <div className="mb-3 overflow-hidden rounded border border-border/60 bg-muted/20 p-2">
+      <div className="mb-3 overflow-hidden rounded-sm border border-border/60 bg-muted/20 p-2">
         <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${KART_LANES}, minmax(0, 1fr))` }}>
           {Array.from({ length: KART_LANES }, (_, index) => (
             <span
               key={index}
-              className={`h-9 rounded-sm border ${
+              className={`h-9 rounded-xs border ${
                 index === lane
                   ? offRoad
                     ? "border-destructive bg-destructive/20"
@@ -200,7 +200,7 @@ export function KartRaceGame({ best = 0, onRun }: ArcadeProps) {
             steer.current = -1;
           }}
           disabled={!running}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           ←
         </button>
@@ -209,7 +209,7 @@ export function KartRaceGame({ best = 0, onRun }: ArcadeProps) {
             steer.current = 0;
           }}
           disabled={!running}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           centro
         </button>
@@ -218,7 +218,7 @@ export function KartRaceGame({ best = 0, onRun }: ArcadeProps) {
             steer.current = 1;
           }}
           disabled={!running}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           →
         </button>
@@ -227,13 +227,13 @@ export function KartRaceGame({ best = 0, onRun }: ArcadeProps) {
             brake.current = !brake.current;
           }}
           disabled={!running}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           freno
         </button>
         <button
           onClick={restart}
-          className="ml-auto rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
+          className="ml-auto rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
         >
           {running ? "Reiniciar" : finished ? "Otra vez" : "Salir a pista"}
         </button>
@@ -292,7 +292,7 @@ export function ChickenCrossGame({ best = 0, onRun }: ArcadeProps) {
         {Array.from({ length: ROAD_LANES + 2 }, (_, index) => ROAD_LANES + 1 - index).map((row) => (
           <div
             key={row}
-            className={`relative h-4 overflow-hidden rounded-sm border ${
+            className={`relative h-4 overflow-hidden rounded-xs border ${
               row === 0 || row === ROAD_LANES + 1
                 ? "border-secondary/40 bg-secondary/10"
                 : "border-border/40 bg-muted/20"
@@ -303,7 +303,7 @@ export function ChickenCrossGame({ best = 0, onRun }: ArcadeProps) {
               .map((car, index) => (
                 <span
                   key={index}
-                  className="absolute top-0.5 h-3 w-5 rounded-sm bg-destructive/70"
+                  className="absolute top-0.5 h-3 w-5 rounded-xs bg-destructive/70"
                   style={{ left: `${car.x * 88}%` }}
                 />
               ))}
@@ -323,34 +323,34 @@ export function ChickenCrossGame({ best = 0, onRun }: ArcadeProps) {
         <button
           onClick={() => move("left")}
           disabled={!playing}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           ←
         </button>
         <button
           onClick={() => move("up")}
           disabled={!playing}
-          className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary disabled:opacity-40"
+          className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary disabled:opacity-40"
         >
           saltar
         </button>
         <button
           onClick={() => move("right")}
           disabled={!playing}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           →
         </button>
         <button
           onClick={() => move("down")}
           disabled={!playing}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           ↓
         </button>
         <button
           onClick={restart}
-          className="ml-auto rounded border border-border/60 px-3 py-1.5 font-mono text-[10px]"
+          className="ml-auto rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px]"
         >
           Otra vez
         </button>
@@ -401,7 +401,7 @@ export function LaneClashGame({ best = 0, onRun }: ArcadeProps) {
         {Array.from({ length: 3 }, (_, lane) => (
           <div
             key={lane}
-            className={`flex min-h-24 flex-col justify-end gap-1 rounded border p-1 ${
+            className={`flex min-h-24 flex-col justify-end gap-1 rounded-sm border p-1 ${
               state.lane === lane ? "border-primary/60 bg-primary/10" : "border-border/40 bg-muted/20"
             }`}
           >
@@ -411,14 +411,14 @@ export function LaneClashGame({ best = 0, onRun }: ArcadeProps) {
               .map((enemy, index) => (
                 <span
                   key={index}
-                  className="rounded-sm bg-destructive/60 px-1 py-0.5 text-center font-mono text-[8px] text-background"
+                  className="rounded-xs bg-destructive/60 px-1 py-0.5 text-center font-mono text-[8px] text-background"
                   style={{ opacity: 0.45 + (1 - enemy.at) * 0.55 }}
                 >
                   {enemy.hp}
                 </span>
               ))}
             {state.lane === lane && (
-              <span className="rounded-sm bg-primary/70 px-1 py-0.5 text-center font-mono text-[8px] text-background">
+              <span className="rounded-xs bg-primary/70 px-1 py-0.5 text-center font-mono text-[8px] text-background">
                 tú
               </span>
             )}
@@ -445,32 +445,32 @@ export function LaneClashGame({ best = 0, onRun }: ArcadeProps) {
         <button
           onClick={() => act("left")}
           disabled={state.over}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           ←
         </button>
         <button
           onClick={() => act("fire")}
           disabled={state.over}
-          className="rounded border border-destructive/50 bg-destructive/10 px-3 py-1.5 font-mono text-[10px] text-destructive disabled:opacity-40"
+          className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 font-mono text-[10px] text-destructive disabled:opacity-40"
         >
           disparar
         </button>
         <button
           onClick={() => act("shield")}
           disabled={state.over}
-          className="rounded border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary disabled:opacity-40"
+          className="rounded-sm border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary disabled:opacity-40"
         >
           escudo
         </button>
         <button
           onClick={() => act("right")}
           disabled={state.over}
-          className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
+          className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px] disabled:opacity-40"
         >
           →
         </button>
-        <button onClick={restart} className="ml-auto rounded border border-border/60 px-3 py-1.5 font-mono text-[10px]">
+        <button onClick={restart} className="ml-auto rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px]">
           {state.over ? "Otra vez" : "Reiniciar"}
         </button>
       </div>
@@ -538,7 +538,7 @@ export function MusGame({ best = 0, onRun }: ArcadeProps) {
       {phase === "idle" ? (
         <button
           onClick={() => deal(0)}
-          className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
+          className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
         >
           Repartir
         </button>
@@ -593,7 +593,7 @@ export function MusGame({ best = 0, onRun }: ArcadeProps) {
             {phase === "discard" && (
               <button
                 onClick={sing}
-                className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
+                className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary"
               >
                 Descartar y cantar ({marked.length})
               </button>
@@ -601,7 +601,7 @@ export function MusGame({ best = 0, onRun }: ArcadeProps) {
             {phase !== "discard" && (
               <button
                 onClick={() => deal(round + 1)}
-                className="rounded border border-border/60 px-3 py-1.5 font-mono text-[10px]"
+                className="rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px]"
               >
                 Siguiente mano
               </button>
@@ -612,7 +612,7 @@ export function MusGame({ best = 0, onRun }: ArcadeProps) {
                 setPhase("idle");
                 setVerdict(null);
               }}
-              className="ml-auto rounded border border-border/60 px-3 py-1.5 font-mono text-[10px]"
+              className="ml-auto rounded-sm border border-border/60 px-3 py-1.5 font-mono text-[10px]"
             >
               Nueva partida
             </button>

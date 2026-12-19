@@ -74,7 +74,7 @@ function TensionMeter({ value }: { value: number }) {
         return (
           <div
             key={i}
-            className="w-4 h-6 rounded-sm transition-all duration-300"
+            className="w-4 h-6 rounded-xs transition-all duration-300"
             style={{
               backgroundColor: segmentColor,
               boxShadow: isActive

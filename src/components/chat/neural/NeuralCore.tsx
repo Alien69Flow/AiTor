@@ -73,7 +73,7 @@ const FONT = "ui-monospace, SFMono-Regular, Menlo, monospace";
 
 /**
  * Machine-mind view: a live swarm of data flowing through the skills ring,
- * the knowledge ring and the oracle ring into the core. Every packet is
+ * the knowledge ring-3 and the oracle ring-3 into the core. Every packet is
  * generated from the real session state (a query in flight surges the flow,
  * the deterministic supervisor router lights the matching lane).
  */

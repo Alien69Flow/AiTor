@@ -68,7 +68,7 @@ export function OsintConsole() {
         <Filter className="h-3 w-3 text-muted-foreground mr-1" />
         <button
           onClick={() => setFilter("all")}
-          className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+          className={`text-[10px] px-2 py-0.5 rounded-sm border transition-colors ${
             filter === "all"
               ? "border-primary/50 bg-primary/10 text-primary"
               : "border-border/40 text-muted-foreground hover:border-border"
@@ -83,7 +83,7 @@ export function OsintConsole() {
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${
+              className={`text-[10px] px-2 py-0.5 rounded-sm border transition-colors ${
                 filter === cat
                   ? "border-primary/50 bg-primary/10 text-primary"
                   : "border-border/40 text-muted-foreground hover:border-border"
@@ -103,7 +103,7 @@ export function OsintConsole() {
             <button
               key={level}
               onClick={() => setSeverity(severity === level ? "all" : level)}
-              className={`text-[9px] px-2 py-0.5 rounded border font-mono transition-colors ${
+              className={`text-[9px] px-2 py-0.5 rounded-sm border font-mono transition-colors ${
                 severity === level ? SEVERITY_COLORS[level] : "border-border/40 text-muted-foreground hover:border-border"
               }`}
             >
@@ -114,7 +114,7 @@ export function OsintConsole() {
         {severity !== "all" && (
           <button
             onClick={() => setSeverity("all")}
-            className="text-[9px] px-2 py-0.5 rounded border border-border/40 text-muted-foreground hover:border-border"
+            className="text-[9px] px-2 py-0.5 rounded-sm border border-border/40 text-muted-foreground hover:border-border"
           >
             clear
           </button>
@@ -122,7 +122,7 @@ export function OsintConsole() {
       </div>
 
       {error && events.length === 0 && (
-        <div className="flex items-center gap-2 text-[11px] text-red-400 border border-red-500/30 bg-red-500/10 rounded p-2">
+        <div className="flex items-center gap-2 text-[11px] text-red-400 border border-red-500/30 bg-red-500/10 rounded-sm p-2">
           <AlertTriangle className="h-3 w-3 shrink-0" />
           {error}
         </div>

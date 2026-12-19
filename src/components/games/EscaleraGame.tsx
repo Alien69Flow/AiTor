@@ -79,11 +79,11 @@ export function EscaleraGame({ seed = 1 }: { seed?: number }) {
 			icon={<Crosshair className="h-3.5 w-3.5" />}
 			best={best}
 		>
-			<div className="relative mb-3 h-40 overflow-hidden rounded border border-border/60 bg-muted/15">
+			<div className="relative mb-3 h-40 overflow-hidden rounded-sm border border-border/60 bg-muted/15">
 				{run.platforms.map((platform) => (
 					<div
 						key={platform.id}
-						className="absolute h-1.5 rounded-sm bg-primary/60"
+						className="absolute h-1.5 rounded-xs bg-primary/60"
 						style={{ left: `${platform.x}%`, top: topOf(platform.y), width: `${platform.w}%` }}
 					/>
 				))}
@@ -99,7 +99,7 @@ export function EscaleraGame({ seed = 1 }: { seed?: number }) {
 			<div className="mt-auto flex flex-wrap items-center gap-2">
 				<button
 					onClick={start}
-					className="rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+					className="rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 				>
 					{run.reached.length > 1 || run.over ? "Otra vez" : "Empezar"}
 				</button>
@@ -107,7 +107,7 @@ export function EscaleraGame({ seed = 1 }: { seed?: number }) {
 					onPointerDown={() => (input.current.left = true)}
 					onPointerUp={() => (input.current.left = false)}
 					onPointerLeave={() => (input.current.left = false)}
-					className="rounded border border-border/60 px-2 py-1.5 font-mono text-[10px] text-foreground/80"
+					className="rounded-sm border border-border/60 px-2 py-1.5 font-mono text-[10px] text-foreground/80"
 				>
 					←
 				</button>
@@ -115,7 +115,7 @@ export function EscaleraGame({ seed = 1 }: { seed?: number }) {
 					onPointerDown={() => (input.current.right = true)}
 					onPointerUp={() => (input.current.right = false)}
 					onPointerLeave={() => (input.current.right = false)}
-					className="rounded border border-border/60 px-2 py-1.5 font-mono text-[10px] text-foreground/80"
+					className="rounded-sm border border-border/60 px-2 py-1.5 font-mono text-[10px] text-foreground/80"
 				>
 					→
 				</button>
@@ -123,7 +123,7 @@ export function EscaleraGame({ seed = 1 }: { seed?: number }) {
 					onPointerDown={() => (input.current.jump = true)}
 					onPointerUp={() => (input.current.jump = false)}
 					onPointerLeave={() => (input.current.jump = false)}
-					className="rounded border border-secondary/50 bg-secondary/10 px-2 py-1.5 font-mono text-[10px] text-secondary"
+					className="rounded-sm border border-secondary/50 bg-secondary/10 px-2 py-1.5 font-mono text-[10px] text-secondary"
 				>
 					Saltar
 				</button>

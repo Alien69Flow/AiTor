@@ -375,13 +375,13 @@ export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
             <aside className="legend-scroll pointer-events-auto w-[280px] lg:w-[320px] overflow-y-auto border-r border-primary/20 bg-background/70 p-2.5 backdrop-blur-md">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-[9px] uppercase tracking-wider text-primary">Mission controls</span>
-                <Button variant="ghost" size="icon" className="h-6 w-6 rounded-sm" onClick={() => setControlsOpen(false)} aria-label="Ocultar controles"><PanelLeftClose /></Button>
+                <Button variant="ghost" size="icon" className="h-6 w-6 rounded-xs" onClick={() => setControlsOpen(false)} aria-label="Ocultar controles"><PanelLeftClose /></Button>
               </div>
               <div className="space-y-2">
                 {legend(undefined, false)}
                 <NavigatePanel onNavigate={handleNavigate} />
                 <Button variant="outline" size="sm" onClick={() => setMobilePanel(mobilePanel === "diagnostics" ? null : "diagnostics")}
-                  className="h-8 w-full rounded-sm border-border/70 bg-card/75 text-[10px] uppercase text-muted-foreground">
+                  className="h-8 w-full rounded-xs border-border/70 bg-card/75 text-[10px] uppercase text-muted-foreground">
                   <Wrench className="h-3.5 w-3.5 text-primary" /> Diagnostics
                 </Button>
                 {mobilePanel === "diagnostics" && <GlobeDiagnostics />}
@@ -390,11 +390,11 @@ export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
           ) : (
             <div className="pointer-events-auto flex flex-col gap-1.5 border-r border-primary/20 bg-background/70 p-1.5">
               <Button variant="outline" size="icon" onClick={() => setControlsOpen(true)} aria-label="Abrir controles"
-                className="h-9 w-9 rounded-sm border-primary/30 bg-card/85"><PanelLeftOpen className="text-primary" /></Button>
+                className="h-9 w-9 rounded-xs border-primary/30 bg-card/85"><PanelLeftOpen className="text-primary" /></Button>
               <Button variant="outline" size="icon" onClick={() => setControlsOpen(true)} aria-label="Capas"
-                className="h-9 w-9 rounded-sm border-primary/30 bg-card/85"><Layers className="text-primary" /></Button>
+                className="h-9 w-9 rounded-xs border-primary/30 bg-card/85"><Layers className="text-primary" /></Button>
               <Button variant="outline" size="icon" onClick={() => setControlsOpen(true)} aria-label="Navegar"
-                className="h-9 w-9 rounded-sm border-primary/30 bg-card/85"><Compass className="text-primary" /></Button>
+                className="h-9 w-9 rounded-xs border-primary/30 bg-card/85"><Compass className="text-primary" /></Button>
             </div>
           )}
         </div>
@@ -442,7 +442,7 @@ export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
         <div className="absolute left-2 top-2 z-30 flex flex-col gap-1.5 md:hidden">
           {([{ id: "legend" as const, Icon: Layers, label: "Capas" }, { id: "navigate" as const, Icon: Compass, label: "Navegar" }, { id: "feed" as const, Icon: Database, label: "Feed" }, { id: "diagnostics" as const, Icon: Wrench, label: "Diagnóstico" }]).map(({ id, Icon, label }) => (
             <Button key={id} variant="outline" size="icon" onClick={() => setMobilePanel(mobilePanel === id ? null : id)} aria-label={label}
-              className="h-8 w-8 rounded-sm border-primary/30 bg-card/85"><Icon className="text-primary" /></Button>
+              className="h-8 w-8 rounded-xs border-primary/30 bg-card/85"><Icon className="text-primary" /></Button>
           ))}
         </div>
         {mobilePanel && <div className="fixed inset-x-0 bottom-14 z-50 max-h-[62vh] overflow-y-auto border-t border-primary/30 bg-background/95 p-3 backdrop-blur-xl md:hidden">
@@ -451,14 +451,14 @@ export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
           {mobilePanel === "feed" && <div className="h-[52vh]">{feed}</div>}
           {mobilePanel === "diagnostics" && <GlobeDiagnostics />}
         </div>}
-        {!selectedHotspot && !feedOpen && <Button variant="outline" size="icon" onClick={() => setFeedOpen(true)} className="absolute right-2 top-2 z-30 hidden h-9 w-9 rounded-sm border-primary/30 bg-card/85 md:inline-flex" aria-label="Abrir telemetría"><Database className="text-primary" /></Button>}
+        {!selectedHotspot && !feedOpen && <Button variant="outline" size="icon" onClick={() => setFeedOpen(true)} className="absolute right-2 top-2 z-30 hidden h-9 w-9 rounded-xs border-primary/30 bg-card/85 md:inline-flex" aria-label="Abrir telemetría"><Database className="text-primary" /></Button>}
 
       </div>
         {!selectedHotspot && feedOpen && (
           <aside className="pointer-events-auto relative z-20 hidden w-[280px] shrink-0 xl:w-[300px] border-l border-primary/20 bg-background/60 backdrop-blur-md md:block">
             <div className="flex h-9 items-center justify-between border-b border-border/60 px-3">
               <div className="flex items-center gap-2 text-[9px] uppercase text-primary"><Database className="h-3.5 w-3.5" /> Tactical telemetry</div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-sm" onClick={() => setFeedOpen(false)} aria-label="Cerrar telemetría"><PanelRightClose /></Button>
+              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-xs" onClick={() => setFeedOpen(false)} aria-label="Cerrar telemetría"><PanelRightClose /></Button>
             </div>
             <div className="h-[calc(100%-2.25rem)]">{feed}</div>
           </aside>

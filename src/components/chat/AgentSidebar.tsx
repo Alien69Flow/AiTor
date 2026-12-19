@@ -1,5 +1,5 @@
 import { useState, type ElementType } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Brain, Atom, Image, Code2, Globe, Link2,
   Activity, Building2,
@@ -163,7 +163,7 @@ export function AgentSidebar({
                   type="button"
                   onClick={() => onWorkspaceChange(entry.id)}
                   aria-pressed={active}
-                  className={`flex flex-col items-center gap-1 rounded-sm py-1.5 font-mono text-[9px] uppercase transition-colors ${
+                  className={`flex flex-col items-center gap-1 rounded-xs py-1.5 font-mono text-[9px] uppercase transition-colors ${
                     active ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:text-foreground"
                   }`}
                 >

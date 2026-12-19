@@ -15,7 +15,7 @@ function CardFace({ card }: { card: PlayingCard }) {
 	const wild = card.suit === "comodin" || card.suit === "roba4";
 	return (
 		<span
-			className={`flex h-14 w-10 flex-col items-center justify-center rounded border font-mono text-[10px] ${
+			className={`flex h-14 w-10 flex-col items-center justify-center rounded-sm border font-mono text-[10px] ${
 				wild ? "border-accent/60 bg-accent/10 text-accent" : "border-border/60 bg-muted/20 text-foreground/85"
 			}`}
 		>
@@ -65,7 +65,7 @@ export function UnoGame({
 				<div className="min-w-0 flex-1">
 					<p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50">En juego</p>
 					<span
-						className={`mt-1 inline-block rounded px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
+						className={`mt-1 inline-block rounded-sm px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider ${
 							COLOR_CLASS[state.color] ?? "bg-muted text-foreground"
 						}`}
 					>
@@ -113,13 +113,13 @@ export function UnoGame({
 				<button
 					onClick={() => settle(unoDraw(state))}
 					disabled={state.finished || state.turn !== 0 || state.draw.length === 0}
-					className="rounded border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20 disabled:opacity-40"
+					className="rounded-sm border border-secondary/50 bg-secondary/10 px-3 py-1.5 font-mono text-[10px] text-secondary transition-colors hover:bg-secondary/20 disabled:opacity-40"
 				>
 					Robar
 				</button>
 				<button
 					onClick={restart}
-					className="flex items-center gap-1 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+					className="flex items-center gap-1 rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 				>
 					<RotateCcw className="h-3 w-3" /> Nueva mano
 				</button>

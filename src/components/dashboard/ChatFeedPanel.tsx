@@ -202,7 +202,7 @@ export function ChatFeedPanel({
                     placeholder="Search events..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-8 pl-8 pr-3 text-[10px] bg-slate-800/40 border border-slate-700/30 text-slate-300 placeholder:text-slate-600 rounded-lg focus:outline-none focus:border-slate-600/50 focus:ring-1 focus:ring-slate-600/30"
+                    className="w-full h-8 pl-8 pr-3 text-[10px] bg-slate-800/40 border border-slate-700/30 text-slate-300 placeholder:text-slate-600 rounded-lg focus:outline-hidden focus:border-slate-600/50 focus:ring-1 focus:ring-slate-600/30"
                   />
                 </div>
               </div>

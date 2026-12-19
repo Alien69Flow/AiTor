@@ -10,7 +10,7 @@ const SUIT_LABEL: Record<string, string> = { oros: "●", copas: "♥", espadas:
 function CardFace({ card, dim }: { card: PlayingCard; dim?: boolean }) {
 	return (
 		<span
-			className={`flex h-16 w-11 flex-col items-center justify-center rounded border font-mono ${
+			className={`flex h-16 w-11 flex-col items-center justify-center rounded-sm border font-mono ${
 				dim ? "border-border/40 bg-muted/10 text-muted-foreground/50" : "border-border/60 bg-muted/20 text-foreground/90"
 			}`}
 		>
@@ -69,7 +69,7 @@ export function GuinoteGame({
 			best={marca}
 		>
 			<div className="mb-3 flex items-center gap-2 font-mono text-[9px] text-muted-foreground/60">
-				<span className="rounded border border-primary/40 bg-primary/10 px-2 py-0.5 uppercase tracking-wider text-primary">
+				<span className="rounded-sm border border-primary/40 bg-primary/10 px-2 py-0.5 uppercase tracking-wider text-primary">
 					Pinta {state.trump} {SUIT_LABEL[state.trump]}
 				</span>
 				<span className="ml-auto" aria-live="polite">
@@ -98,7 +98,7 @@ export function GuinoteGame({
 				</span>
 			</div>
 
-			<div className="mb-3 flex min-h-16 items-center gap-1.5 rounded border border-dashed border-border/40 bg-muted/10 p-2">
+			<div className="mb-3 flex min-h-16 items-center gap-1.5 rounded-sm border border-dashed border-border/40 bg-muted/10 p-2">
 				{state.trick.length === 0 ? (
 					<span className="font-mono text-[9px] text-muted-foreground/40">Mesa vacía: sale {state.turn === 0 ? "tu carta" : "el rival"}</span>
 				) : (
@@ -113,7 +113,7 @@ export function GuinoteGame({
 						onClick={() => setState(playCard(state, card.id))}
 						disabled={state.finished || state.turn !== 0 || !legal.has(card.id)}
 						aria-label={`Jugar ${RANK_LABEL[card.rank] ?? card.rank} de ${card.suit}`}
-						className="rounded transition-transform hover:-translate-y-0.5 disabled:opacity-30"
+						className="rounded-sm transition-transform hover:-translate-y-0.5 disabled:opacity-30"
 					>
 						<CardFace card={card} />
 					</button>
@@ -126,7 +126,7 @@ export function GuinoteGame({
 			<div className="mt-auto flex flex-wrap items-center gap-2">
 				<button
 					onClick={restart}
-					className="flex items-center gap-1 rounded border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
+					className="flex items-center gap-1 rounded-sm border border-primary/50 bg-primary/10 px-3 py-1.5 font-mono text-[10px] text-primary transition-colors hover:bg-primary/20"
 				>
 					<RotateCcw className="h-3 w-3" /> Otra mano
 				</button>

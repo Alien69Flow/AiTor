@@ -32,7 +32,7 @@ export function AgentsTab({ onNavigateToChat }: AgentsTabProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {AGENTS.map((agent, i) => (
-            <div key={i} className={`p-5 rounded-xl border bg-card/30 backdrop-blur-sm transition-all ${
+            <div key={i} className={`p-5 rounded-xl border bg-card/30 backdrop-blur-xs transition-all ${
               agent.status === "active" ? "border-border/60 hover:border-secondary/40 hover:bg-card/50" : "border-border/30 opacity-60"
             }`}>
               <div className="flex items-start gap-3">

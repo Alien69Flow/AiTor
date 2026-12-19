@@ -116,7 +116,7 @@ export function DaoCity({ messages, isLoading, onSend, onChat, onOpenTab }: DaoC
           )}
           <form onSubmit={e => { e.preventDefault(); void submit(); }}>
             <label htmlFor="city-objective" className="font-mono text-[10px] text-muted-foreground">Objetivo de la misión</label>
-            <textarea id="city-objective" value={objective} onChange={e => setObjective(e.target.value)} maxLength={6000} rows={3} placeholder={district.id === "academy" ? "Especialidad y conocimientos a evaluar…" : "¿Qué necesita la DAO?"} className="mt-2 w-full resize-none rounded-sm border border-border bg-card/60 p-2 text-xs leading-5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+            <textarea id="city-objective" value={objective} onChange={e => setObjective(e.target.value)} maxLength={6000} rows={3} placeholder={district.id === "academy" ? "Especialidad y conocimientos a evaluar…" : "¿Qué necesita la DAO?"} className="mt-2 w-full resize-none rounded-xs border border-border bg-card/60 p-2 text-xs leading-5 text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary" />
             <Button type="submit" disabled={!objective.trim() || isLoading} className="mt-2 h-8 w-full text-xs">{isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}{district.action}</Button>
           </form>
           {mission && <div className="mt-4 border-t border-border pt-3" aria-live="polite">
@@ -128,7 +128,7 @@ export function DaoCity({ messages, isLoading, onSend, onChat, onOpenTab }: DaoC
       </aside> : <Button variant="outline" className="pointer-events-auto h-9 bg-background/90 text-xs" onClick={() => setPanelOpen(true)}><Bot className="h-4 w-4" /> AI Tor</Button>}
     </div>
     <nav className="relative z-10 flex shrink-0 gap-1 overflow-x-auto border-t border-border bg-background/85 px-3 py-2 backdrop-blur-xl" aria-label="Distritos DAO City">
-      {CITY_DISTRICTS.map(d => <Button key={d.id} variant="ghost" size="sm" aria-pressed={selected === d.id} onClick={() => choose(d.id)} className={`h-8 shrink-0 rounded-sm px-2 font-mono text-[9px] ${selected === d.id ? "bg-secondary/10 text-secondary" : "text-muted-foreground"}`}>{d.name}</Button>)}
+      {CITY_DISTRICTS.map(d => <Button key={d.id} variant="ghost" size="sm" aria-pressed={selected === d.id} onClick={() => choose(d.id)} className={`h-8 shrink-0 rounded-xs px-2 font-mono text-[9px] ${selected === d.id ? "bg-secondary/10 text-secondary" : "text-muted-foreground"}`}>{d.name}</Button>)}
     </nav>
   </section>;
 }

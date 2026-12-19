@@ -20,7 +20,7 @@ export function NeuralBrain() {
       <div className="relative aspect-square w-[min(76vw,540px)]">
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" role="img" aria-label="Núcleo neuronal activo">
           <defs>
-            <filter id="neural-glow"><feGaussianBlur stdDeviation="1.5" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            <filter id="neural-glow"><feGaussianBlur stdDeviation="1.5" result="blur-sm" /><feMerge><feMergeNode in="blur-sm" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           </defs>
           <path d="M50 7 C25 6 10 23 12 48 C8 65 22 88 43 91 C47 96 54 96 58 91 C79 87 91 67 87 47 C90 24 75 7 50 7Z" fill="hsl(var(--card)/.45)" stroke="hsl(var(--primary)/.42)" strokeWidth=".65" />
           {LINKS.map(([from, to], index) => (

@@ -67,7 +67,7 @@ export function FeedPanel({ earthquakes = [], nasaEvents = [] }: FeedPanelProps)
   const displayItems = activeTab === "quakes" ? quakeItems : activeTab === "nasa" ? nasaItems : [...quakeItems.slice(0, 3), ...nasaItems.slice(0, 2), ...STATIC_FEED];
 
   return (
-    <div className="w-[380px] lg:w-[420px] border-l border-border/20 bg-card/40 backdrop-blur-sm flex flex-col shrink-0 hidden md:flex">
+    <div className="w-[380px] lg:w-[420px] border-l border-border/20 bg-card/40 backdrop-blur-xs flex flex-col shrink-0 hidden md:flex">
       <div className="flex items-center border-b border-border/20">
         {(["feed", "quakes", "nasa"] as const).map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)}
@@ -83,7 +83,7 @@ export function FeedPanel({ earthquakes = [], nasaEvents = [] }: FeedPanelProps)
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
             {[Grid3X3, Newspaper, Eye, Send].map((Icon, i) => (
-              <button key={i} className={`p-1.5 rounded ${i === 0 ? "bg-muted/30 text-foreground/80" : "text-muted-foreground/40 hover:text-foreground/60"} transition-colors`}>
+              <button key={i} className={`p-1.5 rounded-sm ${i === 0 ? "bg-muted/30 text-foreground/80" : "text-muted-foreground/40 hover:text-foreground/60"} transition-colors`}>
                 <Icon className="w-3.5 h-3.5" />
               </button>
             ))}

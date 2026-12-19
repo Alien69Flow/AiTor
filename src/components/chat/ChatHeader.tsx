@@ -6,7 +6,7 @@ import { McpToolsButton } from "./McpToolsButton";
 import type { Message } from "@/hooks/useChat";
 import { Trash2, LogOut, LogIn, PanelLeftOpen, PanelLeftClose, Plus, MessageSquare, Network, Building2, Cpu, Cable } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import type { ChatWorkspace } from "@/lib/chat-prefs";
 
@@ -96,7 +96,7 @@ export function ChatHeader({ selectedModel, onModelChange, onClear, onNewChat, h
                 onClick={() => onWorkspaceChange(entry.id)}
                 aria-pressed={active}
                 title={entry.title}
-                className={`h-7 rounded-sm px-2 text-[9px] uppercase ${active ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}
+                className={`h-7 rounded-xs px-2 text-[9px] uppercase ${active ? "bg-primary/10 text-primary" : "text-muted-foreground"}`}
               >
                 <entry.icon className="h-3 w-3" />
                 <span className="hidden lg:inline">{entry.label}</span>
