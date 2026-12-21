@@ -3,6 +3,7 @@ import {
   answerFrom,
   createRegistry,
   KNOWLEDGE_TOOL,
+  knowledgePlanner,
   readQuestion,
   runAgent,
 } from "../../api/agent";
@@ -16,6 +17,16 @@ describe("registro de herramientas", () => {
       risk: "low",
       requiresApproval: false,
     });
+  });
+});
+
+describe("plan", () => {
+  it("toma nombre y riesgo del registro, sin copiarlos", async () => {
+    const plan = await knowledgePlanner.plan("¿cómo funciona la DAO?", {});
+    const [tool] = createRegistry().describe();
+    expect(plan.steps).toHaveLength(1);
+    expect(plan.steps[0].tool?.name).toBe(tool.name);
+    expect(plan.steps[0].tool?.risk).toBe(tool.risk);
   });
 });
 

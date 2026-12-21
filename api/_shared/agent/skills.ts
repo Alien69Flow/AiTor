@@ -61,25 +61,28 @@ export function toolName(raw: string): string {
   return limpio.split(/ +/)[0] ?? "";
 }
 
-/** Herramientas declaradas, sin repetir. */
+/**
+ * Herramientas declaradas, sin repetir. Dos formas valen y ninguna es
+ * obligatoria: `tools:` en el frontmatter (en línea o en bloque, con guiones)
+ * y la sección `## Herramientas` con una por línea.
+ */
 export function declaredTools(markdown: string): string[] {
-  const found: string[] = [];
+  const found = new Set<string>();
   const all = lines(markdown);
   const add = (raw: string) => {
     const name = toolName(raw.replace(/^[-*+] +/, ""));
-    if (name && !found.includes(name)) found.push(name);
+    if (name) found.add(name);
   };
 
-  const fin = all[0] === "---" ? all.indexOf("---", 1) : -1;
-  for (let i = 1; i < (fin > 0 ? fin : 1); i += 1) {
-    const linea = all[i];
-    if (!linea.startsWith("tools:")) continue;
-    const valor = linea.slice(6).trim();
-    if (valor === "") {
-      for (let j = i + 1; j < fin && all[j].startsWith("-"); j += 1) add(all[j]);
+  const cierre = all[0] === "---" ? all.indexOf("---", 1) : -1;
+  for (let i = 1; i < (cierre > 0 ? cierre : 1); i += 1) {
+    if (!all[i].startsWith("tools:")) continue;
+    const valor = all[i].slice(6).trim();
+    if (valor) {
+      for (const item of valor.split(",")) add(item);
       continue;
     }
-    for (const item of valor.split(",")) add(item);
+    for (let j = i + 1; j < cierre && all[j].startsWith("-"); j += 1) add(all[j]);
   }
 
   let enSeccion = false;
@@ -90,7 +93,8 @@ export function declaredTools(markdown: string): string[] {
     }
     if (enSeccion) add(linea);
   }
-  return found;
+
+  return [...found];
 }
 
 export function parseSkill(id: string, markdown: string): Skill {
