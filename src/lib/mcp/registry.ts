@@ -24,7 +24,7 @@ export class McpError extends Error {
   readonly code: number;
   readonly data?: unknown;
 
-  constructor(code: number, message: string, data?: unknown) {
+  constructor(code: number, message: string, data?: (unknown) | undefined) {
     super(message);
     this.name = "McpError";
     this.code = code;
@@ -55,9 +55,9 @@ export interface McpToolContext {
   tier: McpTier;
   /** Inyectado: el navegador usa la sesión, el servidor su propio cliente. */
   fetch: typeof fetch;
-  db?: McpDatabase;
+  db?: (McpDatabase) | undefined;
   /** Sólo existe cuando hay una identidad con permiso sobre el repositorio. */
-  github?: McpGitHub;
+  github?: (McpGitHub) | undefined;
 }
 
 export interface McpTool {
@@ -182,11 +182,11 @@ export function createMcpServer(options: {
 
       case "tools/call": {
         const params = request.params ?? {};
-        const name = params.name;
+        const name = params["name"];
         if (typeof name !== "string" || !name) {
           return fail(id, JSON_RPC_ERRORS.INVALID_PARAMS, "tools/call necesita `name`.");
         }
-        const rawArgs = params.arguments ?? {};
+        const rawArgs = params["arguments"] ?? {};
         if (typeof rawArgs !== "object" || rawArgs === null || Array.isArray(rawArgs)) {
           return fail(id, JSON_RPC_ERRORS.INVALID_PARAMS, "`arguments` debe ser un objeto.");
         }
@@ -218,7 +218,7 @@ function requiredMissing(definition: McpToolDefinition, args: Record<string, unk
 /** Envuelve datos en el formato de resultado MCP (texto + contenido estructurado). */
 export function toolResult(
   structured: Record<string, unknown>,
-  text?: string,
+  text?: (string) | undefined,
 ): McpToolResult {
   return {
     content: [{ type: "text", text: text ?? JSON.stringify(structured, null, 2) }],

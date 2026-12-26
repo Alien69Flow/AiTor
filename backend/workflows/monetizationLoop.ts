@@ -40,7 +40,7 @@ export class MonetizationManager {
   /**
    * Verifica los límites del usuario y procesa el reseteo de 24 horas
    */
-  static async checkAccess(chatId: string, route: string): Promise<{ allowed: boolean; reason?: string }> {
+  static async checkAccess(chatId: string, route: string): Promise<{ allowed: boolean; reason?: (string) | undefined }> {
     // Si el usuario no existe en la base de datos, lo creamos como Free Anónimo
     if (!this.mockDatabase[chatId]) {
       this.mockDatabase[chatId] = {

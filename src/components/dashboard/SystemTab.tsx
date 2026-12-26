@@ -91,8 +91,8 @@ function Section({
 }: {
   id: string;
   title: string;
-  subtitle?: string;
-  icon?: ReactNode;
+  subtitle?: (string) | undefined;
+  icon?: (ReactNode) | undefined;
   children: ReactNode;
 }) {
   return (
@@ -107,7 +107,7 @@ function Section({
   );
 }
 
-function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
+function Card({ children, className = "" }: { children: ReactNode; className?: (string) | undefined }) {
   return <div className={`rounded-xl border border-border/35 bg-card/45 ${className}`}>{children}</div>;
 }
 
@@ -127,7 +127,7 @@ export function SystemTab() {
   const paidPlans = PLANS.filter((plan) => plan.access === "subscription" || plan.access.startsWith("nft"));
   const freePlans = PLANS.filter((plan) => plan.access === "free" || plan.access === "login");
 
-  const openPricing = (plan?: Tier) => {
+  const openPricing = (plan?: (Tier) | undefined) => {
     setPricingReason(plan ? `Has elegido el nivel ${TIER_LABEL[plan]}.` : undefined);
     setPricingOpen(true);
   };

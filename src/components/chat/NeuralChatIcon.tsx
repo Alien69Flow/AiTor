@@ -1,7 +1,7 @@
 interface NeuralChatIconProps {
-  className?: string;
+  className?: (string) | undefined;
   /** Accent for the spark; defaults to the bubble's own colour. */
-  sparkClassName?: string;
+  sparkClassName?: (string) | undefined;
 }
 
 /**

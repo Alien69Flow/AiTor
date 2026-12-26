@@ -97,7 +97,7 @@ describe("turno del agente con herramientas", () => {
 
   it("con onDelta pide la respuesta en flujo y reenvía cada trozo", async () => {
     const deltas: string[] = [];
-    streamAgentAnswer.mockImplementation(async (_prompt: string, handlers: { onDelta?: (t: string) => void }) => {
+    streamAgentAnswer.mockImplementation(async (_prompt: string, handlers: { onDelta?: ((t: string) => void) | undefined }) => {
       handlers.onDelta?.("El árbol");
       handlers.onDelta?.(" tiene 586 rutas.");
       return {
@@ -128,7 +128,7 @@ describe("turno del agente con herramientas", () => {
     streamAgentAnswer.mockImplementation(
       async (
         _prompt: string,
-        handlers: { onDelta?: (t: string) => void; onThought?: (t: string) => void },
+        handlers: { onDelta?: ((t: string) => void) | undefined; onThought?: ((t: string) => void) | undefined },
       ) => {
         handlers.onThought?.("Primero miro el árbol. ");
         handlers.onThought?.("Luego respondo.");

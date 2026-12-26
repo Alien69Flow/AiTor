@@ -66,10 +66,10 @@ export interface ReadParams {
   action: string;
   owner: string;
   repo: string;
-  path?: string;
-  branch?: string;
-  ref?: string;
-  state?: string;
+  path?: (string) | undefined;
+  branch?: (string) | undefined;
+  ref?: (string) | undefined;
+  state?: (string) | undefined;
 }
 
 export function isReadAction(action: string): boolean {
@@ -267,7 +267,7 @@ export default async function github(req: VercelRequest, res: VercelResponse) {
     });
 
     const payload = (await response.json().catch(() => null)) as
-      | { message?: string }
+      | { message?: (string) | undefined }
       | unknown[];
 
     if (response.ok) {

@@ -9,7 +9,7 @@ export interface PortfolioAsset {
   amount: number;
   avgBuyPrice: number;
   currentPrice: number;
-  walletAddress?: string;
+  walletAddress?: (string) | undefined;
   addedAt: Date;
 }
 
@@ -112,7 +112,7 @@ export class PortfolioManager {
   /**
    * Añade un activo al portfolio
    */
-  static addAsset(symbol: string, name: string, amount: number, avgBuyPrice: number, walletAddress?: string): PortfolioAsset {
+  static addAsset(symbol: string, name: string, amount: number, avgBuyPrice: number, walletAddress?: (string) | undefined): PortfolioAsset {
     const asset: PortfolioAsset = {
       symbol: symbol.toUpperCase(),
       name,

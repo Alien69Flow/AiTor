@@ -9,11 +9,11 @@ const THINKING_PHASES = [
 ];
 
 interface ThinkingIndicatorProps {
-  isSearching?: boolean;
-  isAnalyzingRepo?: boolean;
-  isEditingRepo?: boolean;
-  isFetchingPrice?: boolean;
-  isProcessingExternal?: boolean;
+  isSearching?: (boolean) | undefined;
+  isAnalyzingRepo?: (boolean) | undefined;
+  isEditingRepo?: (boolean) | undefined;
+  isFetchingPrice?: (boolean) | undefined;
+  isProcessingExternal?: (boolean) | undefined;
 }
 
 export function ThinkingIndicator({ isSearching, isAnalyzingRepo, isEditingRepo, isFetchingPrice, isProcessingExternal }: ThinkingIndicatorProps) {

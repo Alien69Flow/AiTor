@@ -13,17 +13,17 @@ import { ToolRegistry } from "./toolRegistry.js";
 
 export interface WorkflowOptions {
   readonly actorId: string;
-  readonly maxSteps?: number;
-  readonly approve?: (step: WorkflowPlan["steps"][number]) => Promise<boolean>;
-  readonly audit?: AuditSink;
+  readonly maxSteps?: (number) | undefined;
+  readonly approve?: ((step: WorkflowPlan["steps"][number]) => Promise<boolean>) | undefined;
+  readonly audit?: (AuditSink) | undefined;
   /**
    * Telemetría opcional. Sin ella el motor hace exactamente lo mismo que antes;
    * con ella deja una fila por ejecución y otra por paso. Un fallo del almacén
    * se traga a propósito: se pierde la medida, nunca el trabajo.
    */
-  readonly telemetry?: WorkflowTelemetry;
+  readonly telemetry?: (WorkflowTelemetry) | undefined;
   /** Nombre del workflow; si falta, se usa el objetivo del plan. */
-  readonly workflow?: string;
+  readonly workflow?: (string) | undefined;
 }
 
 export class WorkflowEngine {

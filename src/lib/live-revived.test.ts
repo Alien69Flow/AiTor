@@ -40,7 +40,7 @@ describe("cámaras revividas", () => {
   it("marca una cámara sin perder las anteriores", () => {
     const map = markRevived({ otra: "2026-10-24T00:00:00.000Z" }, "iss-hd", NOW);
     expect(map["iss-hd"]).toBe("2026-10-25T12:00:00.000Z");
-    expect(map.otra).toBe("2026-10-24T00:00:00.000Z");
+    expect(map["otra"]).toBe("2026-10-24T00:00:00.000Z");
   });
 
   it("lee y escribe en el almacenamiento con la clave pactada", () => {

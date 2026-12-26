@@ -42,7 +42,7 @@ export interface SolarElements {
   meanLongitudeRatePerCentury: number;
   /** Longitud del perihelio, grados. */
   perihelionDeg: number;
-  ring?: boolean;
+  ring?: (boolean) | undefined;
 }
 
 export const SUN = {
@@ -154,7 +154,7 @@ export interface PlanetState {
   longitudeRad: number;
   /** Radio medio real, km. */
   radiusKm: number;
-  ring?: boolean;
+  ring?: (boolean) | undefined;
 }
 
 /** Posición heliocéntrica de un planeta en una fecha. */

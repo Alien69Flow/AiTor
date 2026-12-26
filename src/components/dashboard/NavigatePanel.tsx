@@ -35,9 +35,9 @@ const REGIONS: Region[] = [
 const glass = "bg-card/75 backdrop-blur-xl border border-border/70 rounded-xs";
 
 interface NavigatePanelProps {
-  onNavigate?: (lat: number, lng: number, altitude: number) => void;
-  forceOpen?: boolean;
-  onClose?: () => void;
+  onNavigate?: ((lat: number, lng: number, altitude: number) => void) | undefined;
+  forceOpen?: (boolean) | undefined;
+  onClose?: (() => void) | undefined;
 }
 
 export function NavigatePanel({ onNavigate, forceOpen, onClose }: NavigatePanelProps) {

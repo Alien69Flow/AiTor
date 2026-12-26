@@ -20,8 +20,8 @@ import {
 interface PricingModalProps {
   open: boolean;
   onClose: () => void;
-  reason?: string;
-  currentTier?: Tier;
+  reason?: (string) | undefined;
+  currentTier?: (Tier) | undefined;
 }
 
 const TOKENS: PayToken[] = ["USDC", "USDT"];

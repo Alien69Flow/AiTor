@@ -14,7 +14,7 @@ import {
 const STATION: TideStation = { id: "x", name: "Prueba", region: "test", lat: 0, lon: 0 };
 
 /** Serie de 24 h con dos extremos claros: sube hasta las 06:00 y baja hasta las 18:00. */
-function series(patch: { height?: (number | null)[] } = {}) {
+function series(patch: { height?: ((number | null)[]) | undefined } = {}) {
   const time = Array.from({ length: 24 }, (_, hour) => `2026-11-19T${String(hour).padStart(2, "0")}:00`);
   const shape = [
     0.0, 0.2, 0.4, 0.6, 0.8, 0.9, 1.0, 0.9, 0.7, 0.5, 0.3, 0.1,

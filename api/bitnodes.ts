@@ -63,7 +63,7 @@ export function countByCountry(snapshot: unknown): {
   total: number;
   countries: BitcoinCountryCount[];
 } {
-  const nodes = (snapshot as { data?: { nodes?: Record<string, { country?: unknown }> } } | null)?.data
+  const nodes = (snapshot as { data?: ({ nodes?: Record<string, { country?: unknown }> }) | undefined | undefined| undefined }> } } | null)?.data
     ?.nodes;
   if (!nodes || typeof nodes !== "object") return { total: 0, countries: [] };
 

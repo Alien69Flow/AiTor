@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { supabase } from "@/integrations/supabase/client";
 import { extractCoinIds, extractRepo, type SkillId, skillLabel } from "@/lib/ai-skills";
 
@@ -18,8 +19,8 @@ export interface SkillRunResult {
   id: SkillId;
   label: string;
   ok: boolean;
-  context?: string;
-  error?: string;
+  context?: (string) | undefined;
+  error?: (string) | undefined;
 }
 
 const SKILL_TIMEOUT_MS = 9_000;
@@ -30,25 +31,25 @@ const SKILL_TIMEOUT_MS = 9_000;
  * over supabase-js's generic "non-2xx" so the chip can say *why* it failed.
  */
 async function invoke<T>(name: string, body: unknown): Promise<T> {
-  const pending = supabase.functions.invoke(name, { body });
+  const pending = invokeService(name, { body });
   const deadline = new Promise<never>((_, reject) =>
     setTimeout(() => reject(new Error("tiempo de espera agotado")), SKILL_TIMEOUT_MS),
   );
 
   const settled = (await Promise.race([pending, deadline])) as {
     data: unknown;
-    error: { message?: string; context?: Response } | null;
+    error: { message?: (string) | undefined; context?: (Response) | undefined } | null;
   };
 
   if (settled.error) throw new Error(await providerMessage(settled.error));
   return settled.data as T;
 }
 
-async function providerMessage(error: { message?: string; context?: Response }): Promise<string> {
+async function providerMessage(error: { message?: (string) | undefined; context?: (Response) | undefined }): Promise<string> {
   const response = error.context;
   if (response && typeof response.json === "function") {
     try {
-      const body = (await response.json()) as { error?: unknown; message?: unknown };
+      const body = (await response.json()) as { error?: (unknown) | undefined; message?: (unknown) | undefined };
       const detail = body?.error ?? body?.message;
       if (typeof detail === "string" && detail.trim()) return detail.trim();
     } catch {
@@ -71,13 +72,13 @@ const stamp = () => new Date().toISOString().replace("T", " ").slice(0, 19) + " 
 // --- Web search -------------------------------------------------------------
 
 interface SearchHit {
-  title?: string;
-  url?: string;
-  description?: string;
+  title?: (string) | undefined;
+  url?: (string) | undefined;
+  description?: (string) | undefined;
 }
 
 async function runWeb(query: string): Promise<string | null> {
-  const data = await invoke<{ data?: SearchHit[] }>("firecrawl-search", {
+  const data = await invoke<{ data?: (SearchHit[]) | undefined }>("firecrawl-search", {
     query: query.slice(0, 300),
     options: { limit: 4 },
   });
@@ -96,15 +97,15 @@ async function runWeb(query: string): Promise<string | null> {
 // --- Crypto market ----------------------------------------------------------
 
 interface CoinQuote {
-  usd?: number;
-  usd_24h_change?: number;
+  usd?: (number) | undefined;
+  usd_24h_change?: (number) | undefined;
 }
 
 async function runMarket(text: string): Promise<string | null> {
   const coinIds = extractCoinIds(text);
   if (coinIds.length === 0) return null;
 
-  const data = await invoke<{ prices?: Record<string, CoinQuote> }>("crypto-price", {
+  const data = await invoke<{ prices?: (Record<string, CoinQuote>) | undefined }>("crypto-price", {
     coinIds,
   });
   const prices = data?.prices;
@@ -125,11 +126,11 @@ async function runMarket(text: string): Promise<string | null> {
 // --- GitHub repository ------------------------------------------------------
 
 interface RepoInfo {
-  description?: string;
-  language?: string;
-  stargazers_count?: number;
-  forks_count?: number;
-  private?: boolean;
+  description?: (string) | undefined;
+  language?: (string) | undefined;
+  stargazers_count?: (number) | undefined;
+  forks_count?: (number) | undefined;
+  private?: (boolean) | undefined;
 }
 
 /**
@@ -146,8 +147,8 @@ async function githubRead<T>(params: {
   action: string;
   owner: string;
   repo: string;
-  path?: string;
-  branch?: string;
+  path?: (string) | undefined;
+  branch?: (string) | undefined;
 }): Promise<T> {
   try {
     const response = await fetch("/api/github", {
@@ -165,11 +166,11 @@ async function githubRead<T>(params: {
 }
 
 interface RepoTree {
-  tree?: Array<{ path?: string; type?: string }>;
+  tree?: (Array<{ path?: string; type?: string }>) | undefinedpe?: (string) | undefined }>;
 }
 
 interface RepoCommit {
-  commit?: { message?: string };
+  commit?: ({ message?: string }) | undefined | undefined };
 }
 
 async function runRepo(text: string): Promise<string | null> {
@@ -283,16 +284,16 @@ async function runCode(): Promise<string | null> {
 // --- OSINT ------------------------------------------------------------------
 
 interface IntelEvent {
-  title?: string;
-  url?: string;
-  source?: string;
-  category?: string;
-  severity?: string;
-  summary?: string;
+  title?: (string) | undefined;
+  url?: (string) | undefined;
+  source?: (string) | undefined;
+  category?: (string) | undefined;
+  severity?: (string) | undefined;
+  summary?: (string) | undefined;
 }
 
 async function runOsint(): Promise<string | null> {
-  const data = await invoke<{ events?: IntelEvent[] }>("osint-aggregator", { limit: 4 });
+  const data = await invoke<{ events?: (IntelEvent[]) | undefined }>("osint-aggregator", { limit: 4 });
   const events = (data?.events ?? []).filter((event) => event?.title);
   if (events.length === 0) return null;
 
@@ -309,18 +310,18 @@ async function runOsint(): Promise<string | null> {
 // --- Space weather ----------------------------------------------------------
 
 interface SpaceWeather {
-  kpIndex?: number;
-  solarStorm?: boolean;
-  stormLevel?: string;
-  radioBlackout?: string;
-  geomagneticStorm?: string;
+  kpIndex?: (number) | undefined;
+  solarStorm?: (boolean) | undefined;
+  stormLevel?: (string) | undefined;
+  radioBlackout?: (string) | undefined;
+  geomagneticStorm?: (string) | undefined;
 }
 
 async function runSpaceWeather(): Promise<string | null> {
   const data = await invoke<SpaceWeather>("noaa-space-weather", {});
   if (!data || typeof data.kpIndex !== "number") return null;
 
-  const scale = (value?: string) => (!value || value === "none" ? "sin escala activa" : value);
+  const scale = (value?: (string) | undefined) => (!value || value === "none" ? "sin escala activa" : value);
   return [
     `Índice Kp actual: ${data.kpIndex}`,
     `Tormenta solar en curso: ${data.solarStorm ? "sí" : "no"}`,

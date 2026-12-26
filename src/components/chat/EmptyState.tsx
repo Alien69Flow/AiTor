@@ -25,7 +25,7 @@ const TAGLINE_SHORT = "Inteligencia que converge donde otros no miran.";
 const PROVIDERS = ["Gemini", "GPT-5", "Grok", "Claude", "ChainGPT", "Chainlink", "DeepSeek"];
 
 interface EmptyStateProps {
-  onPromptClick?: (prompt: string) => void;
+  onPromptClick?: ((prompt: string) => void) | undefined;
 }
 
 function TypingTagline({ text }: { text: string }) {

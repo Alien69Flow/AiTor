@@ -29,7 +29,7 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`RPC ${response.status}`);
-      const payload = (await response.json()) as { result?: T; error?: { message?: string } };
+      const payload = (await response.json()) as { result?: (T) | undefined; error?: ({ message?: string }) | undefined | undefined } };
       if (payload.error) throw new Error(payload.error.message ?? "RPC error");
       if (payload.result === undefined) throw new Error("RPC sin resultado");
       return payload.result;

@@ -6,7 +6,7 @@ export interface CryptoPrice {
   symbol: string;
   price: number;
   change24h: number;
-  updatedAt?: number;
+  updatedAt?: (number) | undefined;
 }
 
 const COIN_IDS = [

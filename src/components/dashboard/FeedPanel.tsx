@@ -24,8 +24,8 @@ const severityColor = {
 };
 
 interface FeedPanelProps {
-  earthquakes?: Earthquake[];
-  nasaEvents?: NasaEvent[];
+  earthquakes?: (Earthquake[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
 }
 
 export function FeedPanel({ earthquakes = [], nasaEvents = [] }: FeedPanelProps) {

@@ -78,7 +78,7 @@ export interface BriefDigest {
    * context). Optional for v2-envelope back-compat through the
    * 7-day TTL window.
    */
-  publicLead?: string;
+  publicLead?: (string) | undefined;
   /**
    * Non-personalised "signals to watch" array for the share-URL
    * surface (v3+). The personalised `signals` array is generated
@@ -88,7 +88,7 @@ export interface BriefDigest {
    * `publicSignals` (or omit the signals page entirely when absent)
    * — never serve the personalised `signals` to anonymous readers.
    */
-  publicSignals?: string[];
+  publicSignals?: (string[]) | undefined;
   /**
    * Non-personalised threads array for the share-URL surface (v3+).
    * Threads are mostly content-derived but the prompt instructs the
@@ -98,7 +98,7 @@ export interface BriefDigest {
    * category-derived stub otherwise — never serves the personalised
    * `threads` to anonymous readers.
    */
-  publicThreads?: BriefThread[];
+  publicThreads?: (BriefThread[]) | undefined;
 }
 
 export interface BriefStory {
@@ -119,7 +119,7 @@ export interface BriefStory {
    * importanceScore / pubDate / briefModel — those upstream fields
    * remain banned in `data`.
    */
-  sourceUrl?: string;
+  sourceUrl?: (string) | undefined;
   /** Per-user LLM-generated rationale. */
   whyMatters: string;
 }

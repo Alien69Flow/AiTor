@@ -11,7 +11,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ChatInputProps {
-  onSend: (content: string, imageData?: string) => void;
+  onSend: (content: string, imageData?: (string) | undefined) => void;
   isLoading: boolean;
   supportsVision: boolean;
 }

@@ -13,8 +13,8 @@ export function PartyGame({
 	best = 0,
 	onRun,
 }: {
-	best?: number;
-	onRun?: (score: number) => void;
+	best?: (number) | undefined;
+	onRun?: ((score: number) => void) | undefined;
 }) {
 	const [state, setState] = useState<PartyState>(() => partyStart((Date.now() % 4000) + 1));
 	const [marca, setMarca] = useState(best);

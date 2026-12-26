@@ -97,15 +97,15 @@ const PUBLIC_URL = (process.env.PUBLIC_URL || "https://aitor.alienflow.space").r
 const WEBHOOK_URL = `${PUBLIC_URL}/api/telegram-webhook`;
 
 type TelegramWebhookInfo = {
-  url?: string;
-  pending_update_count?: number;
-  last_error_date?: number;
-  last_error_message?: string;
-  last_synchronization_error_date?: number;
+  url?: (string) | undefined;
+  pending_update_count?: (number) | undefined;
+  last_error_date?: (number) | undefined;
+  last_error_message?: (string) | undefined;
+  last_synchronization_error_date?: (number) | undefined;
 };
 
 /** Llama a la API del bot. Devuelve `null` (y lo registra) si Telegram falla. */
-async function telegramApi<T>(method: string, payload?: unknown): Promise<T | null> {
+async function telegramApi<T>(method: string, payload?: (unknown) | undefined): Promise<T | null> {
   if (!TELEGRAM_BOT_TOKEN) return null;
   try {
     const response = await fetch(`${TELEGRAM_API}/${method}`, {
@@ -114,7 +114,7 @@ async function telegramApi<T>(method: string, payload?: unknown): Promise<T | nu
       body: JSON.stringify(payload ?? {}),
     });
     const data = (await response.json().catch(() => null)) as
-      | { ok?: boolean; result?: T; description?: string }
+      | { ok?: (boolean) | undefined; result?: (T) | undefined; description?: (string) | undefined }
       | null;
     if (!data?.ok) {
       console.error(`[telegram] ${method} falló`, response.status, data?.description ?? "");
@@ -232,7 +232,7 @@ function telegramThread(chatId: number): ThreadRef | null {
 // La web abre la Mini App con `?startapp=web` y el terminal vuelve a la web con
 // `?source=telegram`; estos botones inline son la salida hacia la web desde el bot.
 type TelegramInlineButton = { text: string; url: string };
-type TelegramUpdate = { update_id?: number; message?: { chat?: { id: number }; text?: string } };
+type TelegramUpdate = { update_id?: (number) | undefined; message?: ({ chat?: { id: number }; text?: string }) | undefinedext?: (string) | undefined } };
 type TelegramReplyMarkup = { inline_keyboard: TelegramInlineButton[][] };
 
 const BRIDGE_KEYBOARD: TelegramReplyMarkup = {
@@ -308,8 +308,8 @@ export function splitForTelegram(text: string, maxLen = 3800): string[] {
 function postTelegramMessage(
   chatId: number,
   text: string,
-  replyMarkup?: TelegramReplyMarkup,
-  parseMode?: "HTML",
+  replyMarkup?: (TelegramReplyMarkup) | undefined,
+  parseMode?: ("HTML") | undefined,
 ) {
   return fetch(`${TELEGRAM_API}/sendMessage`, {
     method: "POST",
@@ -326,9 +326,9 @@ function postTelegramMessage(
 async function sendTelegramMessage(
   chatId: number,
   text: string,
-  replyMarkup?: TelegramReplyMarkup,
+  replyMarkup?: (TelegramReplyMarkup) | undefined,
   /** `true` cuando el texto ya trae etiquetas HTML de la casa (comandos fijos). */
-  format: { html?: boolean } = {},
+  format: { html?: (boolean) | undefined } = {},
 ) {
   // Telegram admite 4096 por mensaje: se trocea el texto original antes de
   // convertirlo, para no partir una etiqueta HTML por la mitad. Los botones
@@ -455,7 +455,7 @@ async function getAiTorResponse(
 // Manus API helpers
 // ---------------------------------------------------------------------------
 
-async function createManusTask(chatId: number, prompt: string): Promise<{ ok: boolean; taskId?: string }> {
+async function createManusTask(chatId: number, prompt: string): Promise<{ ok: boolean; taskId?: (string) | undefined }> {
   try {
     const fullPrompt = `[TELEGRAM_CHAT_ID:${chatId}]\n\n${prompt}`;
 
@@ -748,7 +748,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const registrationState = await registerWebhookOnce();
     const [me, info] = await Promise.all([
-      telegramApi<{ id: number; username?: string; first_name?: string }>("getMe"),
+      telegramApi<{ id: number; username?: (string) | undefined; first_name?: (string) | undefined }>("getMe"),
       telegramApi<TelegramWebhookInfo>("getWebhookInfo"),
     ]);
 

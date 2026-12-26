@@ -26,14 +26,14 @@ import { cn } from "@/lib/utils";
  * Functions; el estado de `/api/mcp` sí se consulta al abrir.
  */
 
-const MCP_URL = (import.meta.env.VITE_MCP_ENDPOINT as string) || "/api/mcp";
+const MCP_URL = (import.meta.env["VITE_MCP_ENDPOINT"] as string) || "/api/mcp";
 
 interface McpState {
   payload: {
-    tools?: number;
-    toolNames?: string[];
-    geminiKeyState?: string;
-    aemetKeyState?: string;
+    tools?: (number) | undefined;
+    toolNames?: (string[]) | undefined;
+    geminiKeyState?: (string) | undefined;
+    aemetKeyState?: (string) | undefined;
   } | null;
   ms: number | null;
   error: string | null;
@@ -42,8 +42,8 @@ interface McpState {
 
 interface SkillProbe {
   state: ConnectionState;
-  ms?: number;
-  error?: string;
+  ms?: (number) | undefined;
+  error?: (string) | undefined;
 }
 
 const ESTADO_ESTILO: Record<ConnectionState, string> = {
@@ -52,7 +52,7 @@ const ESTADO_ESTILO: Record<ConnectionState, string> = {
   idle: "text-muted-foreground/50",
 };
 
-function EstadoIcon({ state, loading }: { state: ConnectionState; loading?: boolean }) {
+function EstadoIcon({ state, loading }: { state: ConnectionState; loading?: (boolean) | undefined }) {
   if (loading) return <Loader2 className="h-3 w-3 animate-spin text-muted-foreground/70" aria-hidden="true" />;
   if (state === "ok") return <CheckCircle2 className={cn("h-3 w-3", ESTADO_ESTILO.ok)} aria-hidden="true" />;
   if (state === "fail") return <XCircle className={cn("h-3 w-3", ESTADO_ESTILO.fail)} aria-hidden="true" />;
@@ -66,7 +66,7 @@ function Row({
   ms,
   error,
   loading,
-}: ConnectionRow & { loading?: boolean }) {
+}: ConnectionRow & { loading?: (boolean) | undefined }) {
   return (
     <li className="flex items-start gap-2 border-t border-border/40 px-3 py-2 first:border-t-0">
       <span className="mt-1 shrink-0">

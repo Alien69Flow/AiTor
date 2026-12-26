@@ -2,16 +2,16 @@ import { loadBackendConfig } from "../../config/env.js";
 
 export interface EdgeFunctionRequest {
   readonly name: string;
-  readonly body?: unknown;
+  readonly body?: (unknown) | undefined;
   /** Supabase user JWT. Do not confuse this with the publishable key. */
-  readonly accessToken?: string;
+  readonly accessToken?: (string) | undefined;
   /** Only use for trusted server jobs, never accept this from a client. */
-  readonly useServiceRole?: boolean;
+  readonly useServiceRole?: (boolean) | undefined;
 }
 
 export interface EdgeFunctionResponse<T = unknown> {
-  readonly data?: T;
-  readonly error?: string;
+  readonly data?: (T) | undefined;
+  readonly error?: (string) | undefined;
   readonly status: number;
 }
 
@@ -63,7 +63,7 @@ export class SupabaseEdgeFunctionClient {
 
   private errorMessage(data: unknown, status: number): string {
     if (typeof data === "object" && data !== null && "error" in data) {
-      const error = (data as { error?: unknown }).error;
+      const error = (data as { error?: (unknown) | undefined }).error;
       if (typeof error === "string") return error;
     }
     return `Supabase Edge Function failed with HTTP ${status}`;

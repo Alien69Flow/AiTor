@@ -19,7 +19,7 @@ type WorkspaceTab = "agents" | "alien" | "cosmos" | "globe" | "markets" | "syste
 
 interface ChatContainerProps {
   /** Open another workspace from the DAO City districts. */
-  onOpenTab?: (tab: WorkspaceTab) => void;
+  onOpenTab?: ((tab: WorkspaceTab) => void) | undefined;
 }
 
 export function ChatContainer({ onOpenTab }: ChatContainerProps = {}) {
@@ -33,7 +33,7 @@ export function ChatContainer({ onOpenTab }: ChatContainerProps = {}) {
   const currentModel = AI_MODELS.find(m => m.id === selectedModel);
   const supportsVision = currentModel?.supportsVision ?? false;
 
-  const handleSend = (content: string, imageData?: string) => {
+  const handleSend = (content: string, imageData?: (string) | undefined) => {
     sendMessage(content, selectedModel, imageData);
   };
 

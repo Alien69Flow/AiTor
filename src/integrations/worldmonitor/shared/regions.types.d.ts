@@ -263,5 +263,5 @@ export interface SnapshotDiff {
   leverage_shifts: { actor_id: string; from: number; to: number; delta: number }[];
   buffer_failures: { axis: string; from: number; to: number }[];
   reroute_waves: { affected_corridors: string[] } | null;
-  mobility_disruptions: { airspace?: string; reroute_intensity?: number }[];
+  mobility_disruptions: { airspace?: (string) | undefined; reroute_intensity?: (number) | undefined }[];
 }

@@ -24,7 +24,7 @@ interface TopNavBarProps {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
   /** Opens the ⌘K palette. */
-  onOpenPalette?: () => void;
+  onOpenPalette?: (() => void) | undefined;
 }
 
 export function TopNavBar({ activeTab, onTabChange, onOpenPalette }: TopNavBarProps) {

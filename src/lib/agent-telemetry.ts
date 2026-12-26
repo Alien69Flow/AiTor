@@ -55,20 +55,20 @@ export interface AgentStepInput {
   readonly agent: string;
   readonly workflow: string;
   readonly tool: string;
-  readonly model?: string;
+  readonly model?: (string) | undefined;
   readonly tokensIn: number;
   readonly tokensOut: number;
   readonly latencyMs: number;
   readonly ok: boolean;
-  readonly error?: string;
-  readonly createdAt?: Date;
+  readonly error?: (string) | undefined;
+  readonly createdAt?: (Date) | undefined;
 }
 
 export interface AgentRunClose {
   readonly runId: string;
   readonly status: AgentRunStatus;
   readonly finishedAt: Date;
-  readonly error?: string;
+  readonly error?: (string) | undefined;
 }
 
 /** Un paso ya valorado, que es lo que se persiste y lo que se agrega. */
@@ -96,8 +96,8 @@ export interface TelemetryStore {
 }
 
 export interface AgentTelemetryOptions {
-  readonly now?: () => Date;
-  readonly onError?: (error: unknown) => void;
+  readonly now?: (() => Date) | undefined;
+  readonly onError?: ((error: unknown) => void) | undefined;
 }
 
 const MICRO = 1_000_000;
@@ -182,13 +182,13 @@ export class AgentTelemetry {
 export interface PostgrestTelemetryOptions {
   readonly url: string;
   readonly key: string;
-  readonly fetchImpl?: typeof fetch;
+  readonly fetchImpl?: (typeof fetch) | undefined;
 }
 
 type EnvLike = Record<string, string | undefined>;
 
 const readProcessEnv = (): EnvLike => {
-  const candidate = globalThis as { process?: { env?: EnvLike } };
+  const candidate = globalThis as { process?: ({ env?: EnvLike }) | undefined | undefined } };
   return candidate.process?.env ?? {};
 };
 
@@ -208,8 +208,8 @@ export class PostgrestTelemetryStore implements TelemetryStore {
    * telemetría en vez de fallar por configuración ausente.
    */
   static fromEnvironment(env: EnvLike = readProcessEnv()): PostgrestTelemetryStore | undefined {
-    const url = env.SUPABASE_URL ?? env.VITE_SUPABASE_URL;
-    const key = env.SUPABASE_SERVICE_ROLE_KEY ?? env.SUPABASE_SERVICE_KEY;
+    const url = env["SUPABASE_URL"] ?? env["VITE_SUPABASE_URL"];
+    const key = env["SUPABASE_SERVICE_ROLE_KEY"] ?? env["SUPABASE_SERVICE_KEY"];
     if (!url || !key) return undefined;
     return new PostgrestTelemetryStore({ url, key });
   }

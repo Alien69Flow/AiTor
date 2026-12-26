@@ -6,9 +6,9 @@ export function Trend({
   height = 30,
 }: {
   points: number[];
-  className?: string;
-  up?: boolean;
-  height?: number;
+  className?: (string) | undefined;
+  up?: (boolean) | undefined;
+  height?: (number) | undefined;
 }) {
   if (points.length < 2) return <div className={className} />;
   const min = Math.min(...points);

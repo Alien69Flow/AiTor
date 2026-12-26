@@ -79,7 +79,7 @@ export interface AnomalyRecord {
   lat: number | null;
   lon: number | null;
   /** Document heading; only the official releases carry one. */
-  title?: string | null;
+  title?: (string | null) | undefined;
 }
 
 /**

@@ -42,7 +42,7 @@ const ORACLE_GLOW: Record<string, { glow: string; ring: string; iconBg: string }
   blockchain: { glow: "shadow-[0_0_18px_hsl(var(--glow-cyan)/0.25)]", ring: "ring-1 ring-primary/30", iconBg: "bg-primary/10" },
   external:   { glow: "shadow-[0_0_18px_hsl(var(--secondary)/0.22)]", ring: "ring-1 ring-secondary/40", iconBg: "bg-secondary/10" },
 };
-const getGlow = (type?: string) => ORACLE_GLOW[type || "primary"] || ORACLE_GLOW.primary;
+const getGlow = (type?: (string) | undefined) => ORACLE_GLOW[type || "primary"] || ORACLE_GLOW["primary"];
 
 /** Badge for an oracle that cannot be selected, with the reason on hover. */
 const availabilityBadge = (oracle: ResolvedOracle) => (
@@ -70,7 +70,7 @@ const SPEED_CONFIG: Record<string, { label: string; bars: number; className: str
 const getIcon = (m: AIModel) => m.oracleIcon || "✦";
 
 const SpeedIndicator = ({ speed }: { speed: string }) => {
-  const config = SPEED_CONFIG[speed] || SPEED_CONFIG.medium;
+  const config = SPEED_CONFIG[speed] || SPEED_CONFIG["medium"];
   return (
     <div className="flex items-center gap-1">
       <div className="flex gap-[2px]">

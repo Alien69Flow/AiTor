@@ -21,22 +21,22 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 interface GlobeOverlayProps {
-  selectedHotspot?: HotspotData | null;
-  onClose?: () => void;
-  spaceWeather?: SpaceWeather;
-  earthquakeCount?: number;
-  nasaEventCount?: number;
-  conflictCount?: number;
+  selectedHotspot?: (HotspotData | null) | undefined;
+  onClose?: (() => void) | undefined;
+  spaceWeather?: (SpaceWeather) | undefined;
+  earthquakeCount?: (number) | undefined;
+  nasaEventCount?: (number) | undefined;
+  conflictCount?: (number) | undefined;
   /** Sucesos de violencia de las últimas 48 h; el resto de `conflictCount` son zonas curadas. */
-  liveConflictCount?: number;
-  wildfireCount?: number;
-  outageCount?: number;
-  criticalIntelCount?: number;
+  liveConflictCount?: (number) | undefined;
+  wildfireCount?: (number) | undefined;
+  outageCount?: (number) | undefined;
+  criticalIntelCount?: (number) | undefined;
   /**
    * Sólo lo usan las fichas de cámara: el clic en el globo abre la ficha, y
    * saltar al directo es una decisión explícita de quien la está leyendo.
    */
-  onOpenCamera?: (cameraId: string) => void;
+  onOpenCamera?: ((cameraId: string) => void) | undefined;
 }
 
 export function GlobeOverlay({
@@ -181,8 +181,8 @@ function CountryPopup({
   onOpenCamera,
 }: {
   hotspot: HotspotData;
-  onClose?: () => void;
-  onOpenCamera?: (cameraId: string) => void;
+  onClose?: (() => void) | undefined;
+  onOpenCamera?: ((cameraId: string) => void) | undefined;
 }) {
   const [uapCount, setUapCount] = useState(0);
 

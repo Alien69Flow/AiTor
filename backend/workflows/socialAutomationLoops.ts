@@ -10,12 +10,12 @@ import { SocialPublisher } from "../socialPublisher";
 export interface AutomationConfig {
   enabled: boolean;
   frequency: FrequencyType;
-  lastRun?: Date;
-  nextRun?: Date;
-  autoApprove?: boolean; // Si true, approved automáticamente (no recomendado)
-  platforms?: string[];
-  theme?: string;
-  tone?: 'technical' | 'casual' | 'professional' | 'inspirational';
+  lastRun?: (Date) | undefined;
+  nextRun?: (Date) | undefined;
+  autoApprove?: (boolean) | undefined; // Si true, approved automáticamente (no recomendado)
+  platforms?: (string[]) | undefined;
+  theme?: (string) | undefined;
+  tone?: ('technical' | 'casual' | 'professional' | 'inspirational') | undefined;
 }
 
 export class SocialAutomationLoops {

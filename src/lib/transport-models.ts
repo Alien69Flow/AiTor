@@ -48,7 +48,7 @@ export function isTransportModelKind(value: string): value is TransportModelKind
  * 61° o el avión 34° sin motivo: cuando no hay rumbo se asume norte, que es lo
  * que hace un mapa náutico con un contacto sin gobierno.
  */
-export function normalizedTrack(track?: number | null): number {
+export function normalizedTrack(track?: (number | null) | undefined): number {
   return typeof track === "number" && Number.isFinite(track) && track >= 0 && track < 360
     ? track
     : 0;
@@ -62,7 +62,7 @@ export function normalizedTrack(track?: number | null): number {
  * en sentido horario. Pasar el rumbo tal cual dejaba aviones y barcos girados
  * 90°: volando «de lado». Aquí se resta el cuarto de vuelta y se normaliza.
  */
-export function modelHeadingRadians(trackDegrees?: number | null): number {
+export function modelHeadingRadians(trackDegrees?: (number | null) | undefined): number {
   const normalized = ((normalizedTrack(trackDegrees) - 90) % 360 + 360) % 360;
   return (normalized * Math.PI) / 180;
 }
@@ -138,9 +138,9 @@ export interface ModelScaleInput {
   viewportHeightPx: number;
   /** Eslora o envergadura real del modelo, en metros. */
   lengthM: number;
-  targetPx?: number;
-  fovY?: number;
-  maxScale?: number;
+  targetPx?: (number) | undefined;
+  fovY?: (number) | undefined;
+  maxScale?: (number) | undefined;
 }
 
 /**
@@ -221,13 +221,13 @@ const HELICOPTER_TYPES = new Set([
 ]);
 
 /** ¿El código de tipo corresponde a un helicóptero? */
-export function isHelicopterType(aircraftType?: string | null): boolean {
+export function isHelicopterType(aircraftType?: (string | null) | undefined): boolean {
   if (!aircraftType) return false;
   return HELICOPTER_TYPES.has(aircraftType.trim().toUpperCase());
 }
 
 /** Modelo que le toca a un vuelo, según el tipo de aeronave que declare. */
-export function flightModelKind(flight: { aircraftType?: string | null }): TransportModelKind {
+export function flightModelKind(flight: { aircraftType?: (string | null) | undefined }): TransportModelKind {
   return isHelicopterType(flight.aircraftType) ? "helicopter" : "airliner";
 }
 
@@ -258,7 +258,7 @@ const SHIP_CLASS_WORDS: [ShipClass, string[]][] = [
  * petrolero dibujado como carguero es un error de lectura del mapa, no un
  * detalle: son 250 m de eslora y cubierta llena de tuberías.
  */
-export function shipClassOf(type?: string | number | null): ShipClass {
+export function shipClassOf(type?: (string | number | null) | undefined): ShipClass {
   if (type === null || type === undefined) return "other";
   const raw = String(type).trim();
   if (!raw) return "other";
@@ -298,7 +298,7 @@ const SHIP_CLASS_MODEL: Record<ShipClass, string> = {
 };
 
 /** Modelo de un buque según su tipo; cae en el carguero si aún no hay GLB propio. */
-export function shipModelKind(ship: { type?: string | number | null } | null | undefined): TransportModelKind {
+export function shipModelKind(ship: { type?: (string | number | null) | undefined } | null | undefined): TransportModelKind {
   const candidate = SHIP_CLASS_MODEL[shipClassOf(ship?.type)];
   return isTransportModelKind(candidate) ? candidate : "ship";
 }

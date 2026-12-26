@@ -12,7 +12,7 @@ interface ChatMessageProps {
    * razonamiento sabe si el modelo sigue pensando (abierto, en vivo) o si ya
    * empezó a contestar (se pliega solo).
    */
-  streaming?: boolean;
+  streaming?: (boolean) | undefined;
 }
 
 function formatTime(date: Date): string {

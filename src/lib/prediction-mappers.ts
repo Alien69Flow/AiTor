@@ -95,39 +95,39 @@ function kalshiDollars(...fields: unknown[]): number | null {
 /* ------------------------------------------------------------------- Kalshi */
 
 export interface KalshiMarket {
-  ticker?: string;
-  event_ticker?: string;
-  title?: string;
-  yes_sub_title?: string;
-  status?: string;
-  close_time?: string;
+  ticker?: (string) | undefined;
+  event_ticker?: (string) | undefined;
+  title?: (string) | undefined;
+  yes_sub_title?: (string) | undefined;
+  status?: (string) | undefined;
+  close_time?: (string) | undefined;
   /** Legacy: centavos enteros (0..100). */
-  last_price?: number | string;
-  yes_bid?: number | string;
-  yes_ask?: number | string;
+  last_price?: (number | string) | undefined;
+  yes_bid?: (number | string) | undefined;
+  yes_ask?: (number | string) | undefined;
   /** Nuevo esquema: dólares fixed-point ("0.45"). */
-  last_price_dollars?: number | string;
-  yes_bid_dollars?: number | string;
-  yes_ask_dollars?: number | string;
+  last_price_dollars?: (number | string) | undefined;
+  yes_bid_dollars?: (number | string) | undefined;
+  yes_ask_dollars?: (number | string) | undefined;
   /** Contratos (legacy) o dólares fixed-point. */
-  volume?: number | string;
-  volume_24h?: number | string;
-  volume_24h_dollars?: number | string;
-  volume_fp?: number | string;
-  open_interest?: number | string;
-  open_interest_fp?: number | string;
-  open_interest_dollars?: number | string;
-  liquidity?: number | string;
-  liquidity_dollars?: number | string;
+  volume?: (number | string) | undefined;
+  volume_24h?: (number | string) | undefined;
+  volume_24h_dollars?: (number | string) | undefined;
+  volume_fp?: (number | string) | undefined;
+  open_interest?: (number | string) | undefined;
+  open_interest_fp?: (number | string) | undefined;
+  open_interest_dollars?: (number | string) | undefined;
+  liquidity?: (number | string) | undefined;
+  liquidity_dollars?: (number | string) | undefined;
 }
 
 export interface KalshiEvent {
-  event_ticker?: string;
-  series_ticker?: string;
-  title?: string;
-  category?: string;
-  close_time?: string;
-  markets?: KalshiMarket[];
+  event_ticker?: (string) | undefined;
+  series_ticker?: (string) | undefined;
+  title?: (string) | undefined;
+  category?: (string) | undefined;
+  close_time?: (string) | undefined;
+  markets?: (KalshiMarket[]) | undefined;
 }
 
 /** Per-market public page: `https://kalshi.com/markets/{ticker}`. */
@@ -139,7 +139,7 @@ export function kalshiMarketUrl(ticker: string): string {
 const KALSHI_MAX_LEGS = 12;
 
 export function kalshiEventsToPredictionEvents(payload: unknown): PredictionEvent[] {
-  const events = (payload as { events?: KalshiEvent[] } | null)?.events;
+  const events = (payload as { events?: (KalshiEvent[]) | undefined } | null)?.events;
   if (!Array.isArray(events)) return [];
 
   const mapped: PredictionEvent[] = [];
@@ -227,22 +227,22 @@ export function kalshiEventsToPredictionEvents(payload: unknown): PredictionEven
 /* ----------------------------------------------------------------- Limitless */
 
 export interface LimitlessMarket {
-  id?: number;
-  title?: string;
-  slug?: string;
-  description?: string;
-  prices?: number[];
-  volume?: number | string;
-  volumeFormatted?: number | string;
-  openInterestFormatted?: number | string;
-  liquidityFormatted?: number | string;
-  expirationTimestamp?: number;
-  imageUrl?: string;
-  categories?: string[];
-  status?: string;
-  expired?: boolean;
-  hidden?: boolean;
-  priceOracleMetadata?: { ticker?: string; assetType?: string };
+  id?: (number) | undefined;
+  title?: (string) | undefined;
+  slug?: (string) | undefined;
+  description?: (string) | undefined;
+  prices?: (number[]) | undefined;
+  volume?: (number | string) | undefined;
+  volumeFormatted?: (number | string) | undefined;
+  openInterestFormatted?: (number | string) | undefined;
+  liquidityFormatted?: (number | string) | undefined;
+  expirationTimestamp?: (number) | undefined;
+  imageUrl?: (string) | undefined;
+  categories?: (string[]) | undefined;
+  status?: (string) | undefined;
+  expired?: (boolean) | undefined;
+  hidden?: (boolean) | undefined;
+  priceOracleMetadata?: ({ ticker?: string; assetType?: string }) | undefinedype?: (string) | undefined };
 }
 
 /** Página pública verificada (HTTP 200 probado): `https://limitless.exchange/markets/{slug}`. */
@@ -251,7 +251,7 @@ export function limitlessMarketUrl(slug: string): string {
 }
 
 export function limitlessMarketsToPredictionEvents(payload: unknown): PredictionEvent[] {
-  const rows = (payload as { data?: LimitlessMarket[] } | null)?.data;
+  const rows = (payload as { data?: (LimitlessMarket[]) | undefined } | null)?.data;
   if (!Array.isArray(rows)) return [];
 
   return rows

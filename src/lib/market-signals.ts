@@ -24,7 +24,7 @@ export interface MarketSignal {
   title: string;
   detail: string;
   /** Cifra que sostiene la señal, para enseñarla tal cual. */
-  metric?: number;
+  metric?: (number) | undefined;
 }
 
 /**
@@ -33,22 +33,22 @@ export interface MarketSignal {
  * calculan con lo que haya.
  */
 export interface MarketSnapshot {
-  symbol?: string;
+  symbol?: (string) | undefined;
   /** Funding del periodo, en tanto por uno (0.0001 = 0.01 %). */
-  fundingRate?: number | null;
+  fundingRate?: (number | null) | undefined;
   /** Horas del periodo de funding; casi todos usan 8, algunos 1 o 4. */
-  fundingIntervalHours?: number | null;
-  openInterestUsd?: number | null;
+  fundingIntervalHours?: (number | null) | undefined;
+  openInterestUsd?: (number | null) | undefined;
   /** Variación del interés abierto en 24 h, en porcentaje (12 = +12 %). */
-  openInterestChange24hPct?: number | null;
-  volume24hUsd?: number | null;
+  openInterestChange24hPct?: (number | null) | undefined;
+  volume24hUsd?: (number | null) | undefined;
   /** Profundidad real del libro o del pool en dólares, no capitalización. */
-  liquidityUsd?: number | null;
-  cexVolume24hUsd?: number | null;
-  dexVolume24hUsd?: number | null;
-  cexPrice?: number | null;
-  dexPrice?: number | null;
-  priceChange24hPct?: number | null;
+  liquidityUsd?: (number | null) | undefined;
+  cexVolume24hUsd?: (number | null) | undefined;
+  dexVolume24hUsd?: (number | null) | undefined;
+  cexPrice?: (number | null) | undefined;
+  dexPrice?: (number | null) | undefined;
+  priceChange24hPct?: (number | null) | undefined;
 }
 
 /** Umbrales, en un solo sitio para poder discutirlos sin leer la lógica. */
@@ -94,7 +94,7 @@ const usd = (value: number) =>
  * Un periodo inválido devuelve 0 en vez de `Infinity`: preferimos no señalar
  * nada a señalar un 300 % que viene de dividir por cero.
  */
-export function annualizeFunding(ratePerPeriod?: number | null, intervalHours = 8): number {
+export function annualizeFunding(ratePerPeriod?: (number | null) | undefined, intervalHours = 8): number {
   if (!finite(ratePerPeriod) || !positive(intervalHours)) return 0;
   const periodsPerDay = 24 / intervalHours;
   if (!Number.isFinite(periodsPerDay)) return 0;
@@ -110,7 +110,7 @@ export function annualizeFunding(ratePerPeriod?: number | null, intervalHours = 
  * que despejando: x = L · impacto / (1 − impacto). A 1 % de impacto en un pool
  * de 1 M$ eso son 10,1 k$, no 10 k$: el 1 % se mide contra el precio final.
  */
-export function maxTradeForImpact(liquidityUsd?: number | null, impactPct = 1): number {
+export function maxTradeForImpact(liquidityUsd?: (number | null) | undefined, impactPct = 1): number {
   if (!positive(liquidityUsd) || !finite(impactPct)) return 0;
   if (impactPct <= 0 || impactPct >= 100) return 0;
   const impact = impactPct / 100;
@@ -119,8 +119,8 @@ export function maxTradeForImpact(liquidityUsd?: number | null, impactPct = 1): 
 
 /** Veces que el volumen de 24 h gira sobre la liquidez disponible. */
 export function turnoverRatio(
-  volume24hUsd?: number | null,
-  liquidityUsd?: number | null,
+  volume24hUsd?: (number | null) | undefined,
+  liquidityUsd?: (number | null) | undefined,
 ): number {
   if (!positive(volume24hUsd) || !positive(liquidityUsd)) return 0;
   return volume24hUsd / liquidityUsd;
@@ -128,8 +128,8 @@ export function turnoverRatio(
 
 /** Diferencia porcentual entre el precio DEX y el CEX, en puntos básicos. */
 export function cexDexBasisBps(
-  cexPrice?: number | null,
-  dexPrice?: number | null,
+  cexPrice?: (number | null) | undefined,
+  dexPrice?: (number | null) | undefined,
 ): number {
   if (!positive(cexPrice) || !positive(dexPrice)) return 0;
   return ((dexPrice - cexPrice) / cexPrice) * 10_000;

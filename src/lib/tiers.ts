@@ -9,12 +9,12 @@ export interface PlanDef {
 	name: string;
 	tagline: string;
 	price: string;
-	priceNote?: string;
+	priceNote?: (string) | undefined;
 	access: AccessKind;
 	accent: string;
 	Icon: LucideIcon;
 	features: string[];
-	highlight?: boolean;
+	highlight?: (boolean) | undefined;
 }
 
 export const PLANS: PlanDef[] = [

@@ -53,7 +53,7 @@ export function useUAPSightings() {
                 setSightings((prev) => [newRow as UAPSighting, ...prev]);
               }
             } else if (payload.eventType === "DELETE") {
-              setSightings((prev) => prev.filter((s) => s.id !== (payload.old as { id?: string }).id));
+              setSightings((prev) => prev.filter((s) => s.id !== (payload.old as { id?: (string) | undefined }).id));
             }
           }
         )

@@ -53,9 +53,9 @@ function SectionHeader({
 }: {
   icon: typeof Coins;
   title: string;
-  subtitle?: string;
-  tone?: string;
-  right?: React.ReactNode;
+  subtitle?: (string) | undefined;
+  tone?: (string) | undefined;
+  right?: (React.ReactNode) | undefined;
 }) {
   return (
     <div className="mb-2 flex items-center gap-2">
@@ -67,7 +67,7 @@ function SectionHeader({
   );
 }
 
-function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Panel({ children, className = "" }: { children: React.ReactNode; className?: (string) | undefined }) {
   return (
     <div className={`rounded-xl border border-border/35 bg-card/30 p-3 backdrop-blur-xs ${className}`}>{children}</div>
   );
@@ -82,7 +82,7 @@ function StatusLine({ loading, error, lastUpdate }: { loading: boolean; error: s
 }
 
 /** Volume leaderboard row with a share bar. */
-function VenueRow({ venue, max, extra }: { venue: VenueVolume; max: number; extra?: string }) {
+function VenueRow({ venue, max, extra }: { venue: VenueVolume; max: number; extra?: (string) | undefined }) {
   const width = max > 0 ? Math.max(2, (venue.volume24h / max) * 100) : 0;
   return (
     <a

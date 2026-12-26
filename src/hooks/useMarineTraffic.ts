@@ -28,10 +28,10 @@ interface MarineTrafficResponse {
   /** Cobertura real de esa fuente (Digitraffic solo cubre el Báltico). */
   coverage: string | null;
   /** `true` cuando ninguna fuente AIS respondió: no hay barcos inventados. */
-  unavailable?: boolean;
-  reason?: string | null;
+  unavailable?: (boolean) | undefined;
+  reason?: (string | null) | undefined;
   /** Marca de un despliegue antiguo que devolvía barcos inventados. */
-  mock?: boolean;
+  mock?: (boolean) | undefined;
   timestamp: string;
 }
 

@@ -41,7 +41,7 @@ export function positionOf(
 ): { lat: number; lon: number; altKm: number } | null {
   try {
     const satrec = satellite.twoline2satrec(tle.line1, tle.line2);
-    if (!satrec || (satrec as { error?: number }).error) return null;
+    if (!satrec || (satrec as { error?: (number) | undefined }).error) return null;
     const pv = satellite.propagate(satrec, date);
     if (!pv || typeof pv.position === "boolean" || !pv.position) return null;
     const geo = satellite.eciToGeodetic(pv.position as satellite.EciVec3<number>, satellite.gstime(date));
@@ -90,9 +90,9 @@ export const satelliteTools: McpTool[] = [
       },
     },
     run: async (args, context) => {
-      const group = args.group === "active" ? "active" : "stations";
-      const match = typeof args.match === "string" ? args.match.trim().toUpperCase() : "";
-      const limit = asInt(args.limit, 10, 1, 50);
+      const group = args["group"] === "active" ? "active" : "stations";
+      const match = typeof args["match"] === "string" ? args["match"].trim().toUpperCase() : "";
+      const limit = asInt(args["limit"], 10, 1, 50);
 
       const response = await context.fetch(TLE_URL[group], {
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

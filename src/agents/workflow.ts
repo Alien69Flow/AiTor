@@ -34,16 +34,16 @@ export interface PipelineStep {
   /** Skill o sub-agente que ejecuta el paso. */
   target: StepTarget;
   /** Pasos cuyos resultados alimentan a éste. */
-  needs?: readonly string[];
+  needs?: (readonly string[]) | undefined;
   /** De dónde saca el conocimiento: el corpus o las citas de los pasos previos. */
-  source?: "corpus" | "upstream";
+  source?: ("corpus" | "upstream") | undefined;
   /** Prefijos de ruta que limitan el corpus de este paso. */
-  scope?: readonly string[];
+  scope?: (readonly string[]) | undefined;
   /** Pregunta propia del paso; por defecto, la del pipeline. */
-  question?: string;
-  limit?: number;
+  question?: (string) | undefined;
+  limit?: (number) | undefined;
   /** Tope de caracteres citados por este paso. */
-  maxChars?: number;
+  maxChars?: (number) | undefined;
 }
 
 export interface Pipeline {

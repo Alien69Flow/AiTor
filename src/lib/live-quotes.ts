@@ -3,7 +3,7 @@ export interface LiveQuote {
   symbol: string;
   price: number;
   change24h: number;
-  updatedAt?: number;
+  updatedAt?: (number) | undefined;
 }
 
 export function parseLiveQuotes(payload: unknown, symbols: Record<string, string>): LiveQuote[] {
@@ -12,10 +12,10 @@ export function parseLiveQuotes(payload: unknown, symbols: Record<string, string
     const value = (payload as Record<string, unknown>)[id];
     if (!value || typeof value !== "object") return [];
     const quote = value as Record<string, unknown>;
-    if (typeof quote.usd !== "number" || !Number.isFinite(quote.usd) || quote.usd <= 0) return [];
-    return [{ id, symbol, price: quote.usd,
-      change24h: typeof quote.usd_24h_change === "number" && Number.isFinite(quote.usd_24h_change) ? quote.usd_24h_change : 0,
-      updatedAt: typeof quote.last_updated_at === "number" ? quote.last_updated_at * 1000 : undefined }];
+    if (typeof quote["usd"] !== "number" || !Number.isFinite(quote["usd"]) || quote["usd"] <= 0) return [];
+    return [{ id, symbol, price: quote["usd"],
+      change24h: typeof quote["usd_24h_change"] === "number" && Number.isFinite(quote["usd_24h_change"]) ? quote["usd_24h_change"] : 0,
+      updatedAt: typeof quote["last_updated_at"] === "number" ? quote["last_updated_at"] * 1000 : undefined }];
   });
 }
 

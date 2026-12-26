@@ -67,7 +67,7 @@ interface Check {
   criticality: Criticality;
 }
 
-function classify(dataset: Dataset, meta: { fetchedAt?: string; recordCount?: number } | null): Check {
+function classify(dataset: Dataset, meta: { fetchedAt?: (string) | undefined; recordCount?: (number) | undefined } | null): Check {
   const base = {
     key: dataset.key,
     label: dataset.label,
@@ -174,7 +174,7 @@ export async function probeTelegram(): Promise<Upstream> {
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     const body = (await response.json().catch(() => null)) as
-      | { ok?: boolean; result?: { username?: string }; description?: string }
+      | { ok?: (boolean) | undefined; result?: ({ username?: string }) | undefined | undefined }; description?: (string) | undefined }
       | null;
     const ms = Date.now() - started;
     if (!response.ok || !body?.ok) {
@@ -243,9 +243,9 @@ export async function probeChat(): Promise<Upstream> {
         detail: explainChatFailure(response.status, rawBody),
       };
     }
-    let body: { status?: string; models?: { available?: boolean }[] } | null = null;
+    let body: { status?: (string) | undefined; models?: ({ available?: boolean }[]) | undefined undefined }[] } | null = null;
     try {
-      body = JSON.parse(rawBody) as { status?: string; models?: { available?: boolean }[] };
+      body = JSON.parse(rawBody) as { status?: (string) | undefined; models?: ({ available?: boolean }[]) | undefined undefined }[] };
     } catch {
       body = null;
     }
@@ -272,7 +272,7 @@ export async function probeChat(): Promise<Upstream> {
 }
 
 /** Las dos sondas en paralelo; ninguna lanza. Con caché de unos segundos. */
-export async function probeUpstreams(opts: { maxAgeMs?: number } = {}): Promise<Upstream[]> {
+export async function probeUpstreams(opts: { maxAgeMs?: (number) | undefined } = {}): Promise<Upstream[]> {
   const maxAge = opts.maxAgeMs ?? UPSTREAM_CACHE_MS;
   if (upstreamCache && Date.now() - upstreamCache.at < maxAge) return upstreamCache.value;
   const value = await Promise.all([probeTelegram(), probeChat()]);

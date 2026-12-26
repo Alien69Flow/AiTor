@@ -5,9 +5,9 @@ import { ToolRegistry } from "./toolRegistry.js";
 
 export interface WorkflowOptions {
   readonly actorId: string;
-  readonly maxSteps?: number;
-  readonly approve?: (step: WorkflowPlan["steps"][number]) => Promise<boolean>;
-  readonly audit?: AuditSink;
+  readonly maxSteps?: (number) | undefined;
+  readonly approve?: ((step: WorkflowPlan["steps"][number]) => Promise<boolean>) | undefined;
+  readonly audit?: (AuditSink) | undefined;
 }
 
 export class WorkflowEngine {

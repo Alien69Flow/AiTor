@@ -17,8 +17,8 @@ export interface ConnectionRow {
   detail: string;
   state: ConnectionState;
   /** Latencia medida de la llamada real, cuando la hubo. */
-  ms?: number;
-  error?: string;
+  ms?: (number) | undefined;
+  error?: (string) | undefined;
 }
 
 /**
@@ -39,9 +39,9 @@ export const SKILL_PROBE_TEXT: Record<SkillId, string> = {
 
 export interface McpToolLike {
   name: string;
-  title?: string;
-  description?: string;
-  minTier?: string;
+  title?: (string) | undefined;
+  description?: (string) | undefined;
+  minTier?: (string) | undefined;
 }
 
 /**
@@ -137,7 +137,7 @@ export function mcpToolRows(
 
 /** Cómo se lee la clave del modelo, que es lo que decide si hay imagen y audio. */
 export function modelKeyRow(
-  payload: { geminiKeyState?: string } | null,
+  payload: { geminiKeyState?: (string) | undefined } | null,
   ms: number | null,
 ): ConnectionRow {
   const state = payload?.geminiKeyState;
@@ -157,7 +157,7 @@ export function modelKeyRow(
 
 /** Cómo se lee el estado de la clave del modelo en una línea. */
 export function mcpSummary(
-  payload: { tools?: number; geminiKeyState?: string } | null,
+  payload: { tools?: (number) | undefined; geminiKeyState?: (string) | undefined } | null,
   ms: number | null,
 ): { state: ConnectionState; detail: string } {
   if (!payload) return { state: "fail", detail: "sin respuesta de /api/mcp" };

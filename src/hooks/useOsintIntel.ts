@@ -20,7 +20,7 @@ export interface IntelEvent {
   source: string;
   category: IntelCategory;
   severity: IntelSeverity;
-  summary?: string;
+  summary?: (string) | undefined;
   timestamp: string;
 }
 
@@ -63,11 +63,11 @@ function severityFromTone(tone: number | null, fallback: IntelSeverity = "MEDIUM
 /* ------------------------------------------------------------------ backend */
 
 interface BackendPayload {
-  events?: Partial<IntelEvent>[];
-  error?: string;
+  events?: (Partial<IntelEvent>[]) | undefined;
+  error?: (string) | undefined;
 }
 
-async function fetchFromBackend(categories?: IntelCategory[], limit = 25): Promise<IntelEvent[]> {
+async function fetchFromBackend(categories?: (IntelCategory[]) | undefined, limit = 25): Promise<IntelEvent[]> {
   const { data, error } = await supabase.functions.invoke<BackendPayload>("osint-aggregator", {
     body: { categories, limit },
   });
@@ -92,11 +92,11 @@ async function fetchFromBackend(categories?: IntelCategory[], limit = 25): Promi
 /* ------------------------------------------------- key-free direct feeds */
 
 interface GdeltArticle {
-  title?: string;
-  url?: string;
-  domain?: string;
-  seendate?: string;
-  tone?: string | number;
+  title?: (string) | undefined;
+  url?: (string) | undefined;
+  domain?: (string) | undefined;
+  seendate?: (string) | undefined;
+  tone?: (string | number) | undefined;
 }
 
 /**
@@ -108,8 +108,8 @@ interface GdeltArticle {
 const GDELT_QUERY =
   "(conflict OR strike OR missile OR sanctions OR election OR market OR inflation OR crypto OR UAP OR satellite)";
 
-async function fetchGdelt(signal?: AbortSignal): Promise<IntelEvent[]> {
-  const json = await safeFetchJson<{ articles?: GdeltArticle[] }>(
+async function fetchGdelt(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
+  const json = await safeFetchJson<{ articles?: (GdeltArticle[]) | undefined }>(
     "https://api.gdeltproject.org/api/v2/doc/doc" +
       `?query=${encodeURIComponent(GDELT_QUERY)}&mode=artlist&format=json&maxrecords=50&timespan=24h&sort=hybridrel`,
     { signal, timeoutMs: 14_000 },
@@ -137,10 +137,10 @@ async function fetchGdelt(signal?: AbortSignal): Promise<IntelEvent[]> {
 }
 
 interface UsgsResponse {
-  features?: { id: string; properties?: { mag?: number; place?: string; time?: number; url?: string } }[];
+  features?: ({ id: string; properties?: { mag?: number; place?: string; time?: number; url?: string } }[]) | undefined undefinedime?: (number) | undefined; url?: (string) | undefined } }[];
 }
 
-async function fetchQuakes(signal?: AbortSignal): Promise<IntelEvent[]> {
+async function fetchQuakes(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
   const json = await safeFetchJson<UsgsResponse>(
     "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson",
     { signal, timeoutMs: 10_000 },
@@ -161,10 +161,10 @@ async function fetchQuakes(signal?: AbortSignal): Promise<IntelEvent[]> {
 }
 
 interface EonetResponse {
-  events?: { id: string; title?: string; categories?: { title?: string }[]; link?: string; geometry?: { date?: string }[] }[];
+  events?: ({ id: string; title?: string; categories?: { title?: string }[]; link?: string; geometry?: { date?: string }[] }[]) | undefined(string) | undefined; geometry?: ({ date?: string }[]) | undefined undefined }[] }[];
 }
 
-async function fetchNasa(signal?: AbortSignal): Promise<IntelEvent[]> {
+async function fetchNasa(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
   const json = await safeFetchJson<EonetResponse>("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=12", {
     signal,
     timeoutMs: 10_000,
@@ -185,10 +185,10 @@ async function fetchNasa(signal?: AbortSignal): Promise<IntelEvent[]> {
 }
 
 interface SwpcScales {
-  [key: string]: { R?: { Scale?: string }; S?: { Scale?: string }; G?: { Scale?: string } };
+  [key: string]: { R?: ({ Scale?: string }) | undefined | undefined }; S?: ({ Scale?: string }) | undefined | undefined }; G?: ({ Scale?: string }) | undefined | undefined } };
 }
 
-async function fetchSpaceWeather(signal?: AbortSignal): Promise<IntelEvent[]> {
+async function fetchSpaceWeather(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
   const scales = await safeFetchJson<SwpcScales>("https://services.swpc.noaa.gov/products/noaa-scales.json", {
     signal,
     timeoutMs: 9_000,
@@ -233,7 +233,7 @@ async function fetchDirect(signal: AbortSignal): Promise<{ events: IntelEvent[];
 
 /* -------------------------------------------------------------------- hook */
 
-export function useOsintIntel(refreshMs = 600_000, categories?: IntelCategory[]) {
+export function useOsintIntel(refreshMs = 600_000, categories?: (IntelCategory[]) | undefined) {
   const [state, setState] = useState<OsintState>({
     events: [],
     isLoading: false,

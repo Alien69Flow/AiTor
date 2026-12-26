@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -8,16 +9,16 @@ export interface PortfolioAsset {
   name: string;
   amount: number;
   entryPrice: number;
-  image?: string;
+  image?: (string) | undefined;
 }
 
 /** Row of the CoinGecko markets list used to price the portfolio. */
 interface CoinMarketRow {
-  id?: string;
-  symbol?: string;
-  name?: string;
-  current_price?: number;
-  image?: string;
+  id?: (string) | undefined;
+  symbol?: (string) | undefined;
+  name?: (string) | undefined;
+  current_price?: (number) | undefined;
+  image?: (string) | undefined;
 }
 
 export interface PortfolioAssetWithPrice extends PortfolioAsset {
@@ -48,7 +49,7 @@ export function usePortfolio() {
   const fetchPrices = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("crypto-feed", {
+      const { data, error } = await invokeService("crypto-feed", {
         body: { action: "movers" },
       });
       if (error) throw error;

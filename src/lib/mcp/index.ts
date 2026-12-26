@@ -27,7 +27,7 @@ export const MCP_TOOLS: McpTool[] = [
   ...weatherTools,
 ];
 
-export function createAiTorMcpServer(options: { db?: McpDatabase; github?: McpGitHub } = {}): McpServer {
+export function createAiTorMcpServer(options: { db?: (McpDatabase) | undefined; github?: (McpGitHub) | undefined } = {}): McpServer {
   const server = createMcpServer({
     name: "aitor-mcp",
     version: "1.0.0",

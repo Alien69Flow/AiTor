@@ -17,7 +17,7 @@ export interface EntityNode {
     | "event"
     | "sanction"
     | "ip";
-  properties?: Record<string, unknown>;
+  properties?: (Record<string, unknown>) | undefined;
 }
 
 export interface EntityLink {
@@ -38,7 +38,7 @@ type GraphLinkObject = Omit<LinkObject, "source" | "target"> & {
 interface EntityGraphPanelProps {
   nodes: EntityNode[];
   links: EntityLink[];
-  onNodeClick?: (node: EntityNode) => void;
+  onNodeClick?: ((node: EntityNode) => void) | undefined;
   onClose: () => void;
 }
 

@@ -13,9 +13,9 @@ export interface Earthquake {
 
 /** One feature of the USGS GeoJSON summary feed. */
 interface UsgsFeature {
-  id?: string;
-  geometry?: { coordinates?: [number, number, number] };
-  properties?: { mag?: number; place?: string; time?: number; url?: string };
+  id?: (string) | undefined;
+  geometry?: ({ coordinates?: [number, number, number] }) | undefined | undefined };
+  properties?: ({ mag?: number; place?: string; time?: number; url?: string }) | undefinedime?: (number) | undefined; url?: (string) | undefined };
 }
 
 const USGS_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson";

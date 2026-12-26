@@ -73,7 +73,7 @@ function SeverityBadge({ severity }: { severity: string }) {
   }
 }
 
-function Chip({ icon, children, tone = "default" }: { icon?: ReactNode; children: ReactNode; tone?: "default" | "live" | "warn" }) {
+function Chip({ icon, children, tone = "default" }: { icon?: (ReactNode) | undefined; children: ReactNode; tone?: ("default" | "live" | "warn") | undefined }) {
   const toneClass =
     tone === "live"
       ? "border-destructive/30 bg-destructive/10 text-destructive-foreground"
@@ -164,7 +164,7 @@ interface UFOMonitorTabProps {
    * Cámara que hay que abrir al entrar, cuando se llega desde el globo
    * (`?tab=alien&cam=…`). La lee la página; este componente no toca la URL.
    */
-  cameraRequest?: string | null;
+  cameraRequest?: (string | null) | undefined;
 }
 
 export function UFOMonitorTab({ cameraRequest = null }: UFOMonitorTabProps) {

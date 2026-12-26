@@ -94,10 +94,10 @@ function stubFetch(chat: () => unknown) {
   const sentToUser: string[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: { body?: string }) => {
+    vi.fn(async (url: string, init?: ({ body?: string }) | undefined | undefined }) => {
       const target = String(url);
       if (target.includes("sendMessage")) {
-        const body = JSON.parse(String(init?.body ?? "{}")) as { text?: string };
+        const body = JSON.parse(String(init?.body ?? "{}")) as { text?: (string) | undefined };
         sentToUser.push(String(body.text ?? ""));
         return response(200, '{"ok":true}');
       }

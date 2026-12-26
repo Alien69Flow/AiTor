@@ -51,8 +51,8 @@ export type DropMetricsFn = (event: {
     | 'cap'
     | 'source_topic_cap'
     | 'institutional_static_page';
-  severity?: string;
-  sourceUrl?: string;
+  severity?: (string) | undefined;
+  sourceUrl?: (string) | undefined;
 }) => void;
 
 /**
@@ -82,10 +82,10 @@ export type DropMetricsFn = (event: {
 export function filterTopStories(input: {
   stories: UpstreamTopStory[];
   sensitivity: AlertSensitivity;
-  maxStories?: number;
-  maxPerSourceTopic?: number;
-  onDrop?: DropMetricsFn;
-  rankedStoryHashes?: string[];
+  maxStories?: (number) | undefined;
+  maxPerSourceTopic?: (number) | undefined;
+  onDrop?: (DropMetricsFn) | undefined;
+  rankedStoryHashes?: (string[]) | undefined;
 }): BriefStory[];
 
 /**
@@ -102,7 +102,7 @@ export function assembleStubbedBriefEnvelope(input: {
   dateLong: string;
   issue: string;
   insightsNumbers: { clusters: number; multiSource: number };
-  issuedAt?: number;
+  issuedAt?: (number) | undefined;
 }): BriefEnvelope;
 
 /**
@@ -126,20 +126,20 @@ export function issueSlotInTz(nowMs: number, timezone: string): string;
 
 /** Upstream shape from news:insights:v1.topStories[]. */
 export interface UpstreamTopStory {
-  primaryTitle?: unknown;
-  primarySource?: unknown;
+  primaryTitle?: (unknown) | undefined;
+  primarySource?: (unknown) | undefined;
   /**
    * Outgoing article link as read from story:track:v1.link. The filter
    * validates + normalises this into `BriefStory.sourceUrl`; stories
    * without a valid https/http URL are dropped (v2 requires every
    * surfaced story to have a working source link).
    */
-  primaryLink?: unknown;
-  description?: unknown;
-  threatLevel?: unknown;
-  category?: unknown;
-  countryCode?: unknown;
-  importanceScore?: unknown;
+  primaryLink?: (unknown) | undefined;
+  description?: (unknown) | undefined;
+  threatLevel?: (unknown) | undefined;
+  category?: (unknown) | undefined;
+  countryCode?: (unknown) | undefined;
+  importanceScore?: (unknown) | undefined;
   /**
    * Stable digest-story hash carried through from the cron's pool
    * (digestStoryToUpstreamTopStory at scripts/lib/brief-compose.mjs).
@@ -147,5 +147,5 @@ export interface UpstreamTopStory {
    * to re-order stories before the cap. Falls back to titleHash when
    * the upstream digest path didn't materialise a primary `hash`.
    */
-  hash?: unknown;
+  hash?: (unknown) | undefined;
 }

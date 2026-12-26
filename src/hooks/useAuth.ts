@@ -94,7 +94,7 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string, captchaToken?: string) => {
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: (string) | undefined) => {
     const { error } = await authClient.auth.signInWithPassword({
       email,
       password,
@@ -104,7 +104,7 @@ export function useAuth() {
   }, []);
 
   const signUp = useCallback(
-    async (email: string, password: string, redirectTo?: string, captchaToken?: string) => {
+    async (email: string, password: string, redirectTo?: (string) | undefined, captchaToken?: (string) | undefined) => {
       const { error } = await authClient.auth.signUp({
         email,
         password,
@@ -128,7 +128,7 @@ export function useAuth() {
    * once the provider is enabled in Authentication → Providers.
    */
   const nativeOAuth = useCallback(
-    async (provider: string, redirectTo?: string) => {
+    async (provider: string, redirectTo?: (string) | undefined) => {
       const target = redirectTo || window.location.origin;
       const { data, error } = await authClient.auth.signInWithOAuth({
         // auth-js 2.87 still types the older provider ids, but GoTrue also
@@ -158,18 +158,18 @@ export function useAuth() {
   );
 
   const signInWithGoogle = useCallback(
-    async (redirectTo?: string) => nativeOAuth("google", redirectTo),
+    async (redirectTo?: (string) | undefined) => nativeOAuth("google", redirectTo),
     [nativeOAuth],
   );
 
   const signInWithApple = useCallback(
-    async (redirectTo?: string) => nativeOAuth("apple", redirectTo),
+    async (redirectTo?: (string) | undefined) => nativeOAuth("apple", redirectTo),
     [nativeOAuth],
   );
 
   /** One entry point for every OAuth provider. */
   const signInWithProvider = useCallback(
-    async (provider: SocialProvider, redirectTo?: string) => {
+    async (provider: SocialProvider, redirectTo?: (string) | undefined) => {
       // Same path for all: pre-flight /authorize so a provider that is not
       // enabled yet shows its message in the app instead of a raw JSON page.
       return nativeOAuth(GOTRUE_PROVIDER[provider], redirectTo);
@@ -183,7 +183,7 @@ export function useAuth() {
    * modes share one function. Email auth is already on for the password form.
    */
   const sendEmailOtp = useCallback(
-    async (email: string, redirectTo?: string, captchaToken?: string) => {
+    async (email: string, redirectTo?: (string) | undefined, captchaToken?: (string) | undefined) => {
       const { error } = await authClient.auth.signInWithOtp({
         email,
         options: {
@@ -207,7 +207,7 @@ export function useAuth() {
    * or Vonage) has to be configured in Authentication → Phone, otherwise the
    * call answers with an explicit error that the UI shows as it comes.
    */
-  const sendPhoneCode = useCallback(async (phone: string, captchaToken?: string) => {
+  const sendPhoneCode = useCallback(async (phone: string, captchaToken?: (string) | undefined) => {
     const { error } = await authClient.auth.signInWithOtp({
       phone,
       options: captchaToken ? { captchaToken } : undefined,
@@ -232,8 +232,9 @@ export function useAuth() {
    * instead of opening a modal picker.
    */
   const signInWithPasskey = useCallback(
-    async (credentials?: {
+    async (credentials?: ({
       options?: { mediation?: CredentialMediationRequirement; captchaToken?: string };
+    }) | undefineddefinedken?: (string) | undefined };
     }) => {
       const { error } = await authClient.auth.signInWithPasskey(credentials);
       return { error };

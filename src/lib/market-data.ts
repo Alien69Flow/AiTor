@@ -177,16 +177,16 @@ export function parseReaderPayload(text: string): unknown {
 
   // El lector contesta con su propio sobre `{ data: { content, httpStatus } }`
   // cuando la petición pide JSON; `content` es otra cadena con el cuerpo real.
-  const data = (parsed as { data?: unknown } | null)?.data;
+  const data = (parsed as { data?: (unknown) | undefined } | null)?.data;
   if (!data || typeof data !== "object" || Array.isArray(data) || !("content" in data)) return parsed;
-  const { content, httpStatus } = data as { content?: unknown; httpStatus?: unknown };
+  const { content, httpStatus } = data as { content?: (unknown) | undefined; httpStatus?: (unknown) | undefined };
   if (typeof httpStatus === "number" && (httpStatus < 200 || httpStatus >= 300)) {
     throw new Error(`el lector recibió HTTP ${httpStatus} del origen`);
   }
   return typeof content === "string" ? JSON.parse(content) : content;
 }
 
-async function fetchJsonViaReader<T>(url: string, signal?: AbortSignal, timeoutMs = 15_000): Promise<T> {
+async function fetchJsonViaReader<T>(url: string, signal?: (AbortSignal) | undefined, timeoutMs = 15_000): Promise<T> {
   const text = await safeFetchText(`${READER_PREFIX}${url}`, { signal, timeoutMs });
   return parseReaderPayload(text) as T;
 }
@@ -203,7 +203,7 @@ interface FetchAttempt<T> {
  */
 async function firstNonEmpty<T>(
   attempts: FetchAttempt<T>[],
-  opts: { signal?: AbortSignal; budgetMs?: number } = {},
+  opts: { signal?: (AbortSignal) | undefined; budgetMs?: (number) | undefined } = {},
 ): Promise<{ value: T; via: string } | { error: string }> {
   const { signal, budgetMs = 26_000 } = opts;
   const deadline = Date.now() + budgetMs;
@@ -233,45 +233,45 @@ async function firstNonEmpty<T>(
 }
 
 interface GammaMarket {
-  id?: string;
-  slug?: string;
-  question?: string;
-  groupItemTitle?: string;
-  outcomes?: unknown;
-  outcomePrices?: unknown;
-  clobTokenIds?: unknown;
-  volume?: unknown;
-  volume24hr?: unknown;
-  volumeNum?: unknown;
-  liquidity?: unknown;
-  liquidityNum?: unknown;
-  openInterest?: unknown;
-  bestBid?: unknown;
-  bestAsk?: unknown;
-  spread?: unknown;
-  lastTradePrice?: unknown;
-  oneDayPriceChange?: unknown;
-  endDate?: string;
-  active?: boolean;
-  closed?: boolean;
-  events?: GammaEvent[];
+  id?: (string) | undefined;
+  slug?: (string) | undefined;
+  question?: (string) | undefined;
+  groupItemTitle?: (string) | undefined;
+  outcomes?: (unknown) | undefined;
+  outcomePrices?: (unknown) | undefined;
+  clobTokenIds?: (unknown) | undefined;
+  volume?: (unknown) | undefined;
+  volume24hr?: (unknown) | undefined;
+  volumeNum?: (unknown) | undefined;
+  liquidity?: (unknown) | undefined;
+  liquidityNum?: (unknown) | undefined;
+  openInterest?: (unknown) | undefined;
+  bestBid?: (unknown) | undefined;
+  bestAsk?: (unknown) | undefined;
+  spread?: (unknown) | undefined;
+  lastTradePrice?: (unknown) | undefined;
+  oneDayPriceChange?: (unknown) | undefined;
+  endDate?: (string) | undefined;
+  active?: (boolean) | undefined;
+  closed?: (boolean) | undefined;
+  events?: (GammaEvent[]) | undefined;
 }
 
 interface GammaEvent {
-  id?: string;
-  slug?: string;
-  title?: string;
-  image?: string;
-  icon?: string;
-  endDate?: string;
-  volume?: unknown;
-  volume24hr?: unknown;
-  liquidity?: unknown;
-  openInterest?: unknown;
-  commentCount?: unknown;
-  negRisk?: boolean;
-  tags?: { label?: string; slug?: string }[];
-  markets?: GammaMarket[];
+  id?: (string) | undefined;
+  slug?: (string) | undefined;
+  title?: (string) | undefined;
+  image?: (string) | undefined;
+  icon?: (string) | undefined;
+  endDate?: (string) | undefined;
+  volume?: (unknown) | undefined;
+  volume24hr?: (unknown) | undefined;
+  liquidity?: (unknown) | undefined;
+  openInterest?: (unknown) | undefined;
+  commentCount?: (unknown) | undefined;
+  negRisk?: (boolean) | undefined;
+  tags?: ({ label?: string; slug?: string }[]) | undefinedg?: (string) | undefined }[];
+  markets?: (GammaMarket[]) | undefined;
 }
 
 function gammaLegs(market: GammaMarket, eventSlug: string | null): PredictionOutcome[] {
@@ -414,7 +414,7 @@ function gammaEventsToPredictionEvents(rows: GammaMarket[]): PredictionEvent[] {
  * `GammaEvent[]` from `/events`, and `GammaMarket[]` from `/markets`.
  */
 function parseGammaPayload(payload: unknown): PredictionEvent[] {
-  const markets = (payload as { markets?: GammaMarket[] } | null)?.markets;
+  const markets = (payload as { markets?: (GammaMarket[]) | undefined } | null)?.markets;
   if (Array.isArray(markets)) return gammaEventsToPredictionEvents(markets);
   if (!Array.isArray(payload)) return [];
   const rows = payload as (GammaEvent | GammaMarket)[];
@@ -438,7 +438,7 @@ function parseGammaPayload(payload: unknown): PredictionEvent[] {
  * have no serverless function. A browser that cannot reach either gets a human
  * error instead of a bare "Failed to fetch".
  */
-export async function fetchPolymarketMarkets(limit = 60, signal?: AbortSignal): Promise<PredictionEvent[]> {
+export async function fetchPolymarketMarkets(limit = 60, signal?: (AbortSignal) | undefined): Promise<PredictionEvent[]> {
   const query = `limit=${limit}&closed=false&active=true&order=volume24hr&ascending=false`;
   const gammaUrl = `${POLY_GAMMA}/events?${query}`;
 
@@ -473,7 +473,7 @@ export async function fetchPolymarketMarkets(limit = 60, signal?: AbortSignal): 
 }
 
 /** All live legs of one event (the "see every option" expansion). */
-export async function fetchPolymarketEventLegs(slug: string, signal?: AbortSignal): Promise<PredictionOutcome[]> {
+export async function fetchPolymarketEventLegs(slug: string, signal?: (AbortSignal) | undefined): Promise<PredictionOutcome[]> {
   const gammaUrl = `${POLY_GAMMA}/events?slug=${encodeURIComponent(slug)}`;
   const toLegs = (rows: unknown): PredictionOutcome[] => {
     const event = Array.isArray(rows) ? (rows as GammaEvent[])[0] : undefined;
@@ -515,7 +515,7 @@ const historyCache = new Map<string, { at: number; points: number[] }>();
 export async function fetchPolymarketHistory(
   tokenId: string,
   interval: "1d" | "1w" | "1m" = "1d",
-  signal?: AbortSignal,
+  signal?: (AbortSignal) | undefined,
 ): Promise<number[]> {
   const key = `${tokenId}:${interval}`;
   const cached = historyCache.get(key);
@@ -523,7 +523,7 @@ export async function fetchPolymarketHistory(
 
   const clobUrl = `${POLY_CLOB}/prices-history?market=${encodeURIComponent(tokenId)}&interval=${interval}&fidelity=60`;
   const toPoints = (payload: unknown): number[] =>
-    ((payload as { history?: { t: number; p: number }[] } | null)?.history ?? [])
+    ((payload as { history?: ({ t: number; p: number }[]) | undefined } | null)?.history ?? [])
       .map((p) => num(p.p))
       .filter((p) => p > 0);
 
@@ -552,23 +552,23 @@ export async function fetchPolymarketHistory(
 }
 
 interface ManifoldMarket {
-  id?: string;
-  question?: string;
-  slug?: string;
-  url?: string;
-  probability?: number;
-  volume?: number;
-  volume24Hours?: number;
-  totalLiquidity?: number;
-  uniqueBettorCount?: number;
-  isResolved?: boolean;
-  outcomeType?: string;
-  closeTime?: number;
-  createdTime?: number;
+  id?: (string) | undefined;
+  question?: (string) | undefined;
+  slug?: (string) | undefined;
+  url?: (string) | undefined;
+  probability?: (number) | undefined;
+  volume?: (number) | undefined;
+  volume24Hours?: (number) | undefined;
+  totalLiquidity?: (number) | undefined;
+  uniqueBettorCount?: (number) | undefined;
+  isResolved?: (boolean) | undefined;
+  outcomeType?: (string) | undefined;
+  closeTime?: (number) | undefined;
+  createdTime?: (number) | undefined;
 }
 
 /** Manifold binary markets, ranked by lifetime volume. Play-money venue. */
-export async function fetchManifoldMarkets(limit = 60, signal?: AbortSignal): Promise<PredictionEvent[]> {
+export async function fetchManifoldMarkets(limit = 60, signal?: (AbortSignal) | undefined): Promise<PredictionEvent[]> {
   const rows = await safeFetchJson<ManifoldMarket[]>(`https://api.manifold.markets/v0/markets?limit=${Math.min(limit, 100)}`, {
     signal,
     timeoutMs: 12_000,
@@ -642,7 +642,7 @@ export async function fetchManifoldMarkets(limit = 60, signal?: AbortSignal): Pr
  * el navegador nunca lo consulta directo. El mapeo acepta tanto el esquema
  * legacy (centavos enteros) como el fixed-point en dólares de 2026.
  */
-export async function fetchKalshiMarkets(limit = 30, signal?: AbortSignal): Promise<PredictionEvent[]> {
+export async function fetchKalshiMarkets(limit = 30, signal?: (AbortSignal) | undefined): Promise<PredictionEvent[]> {
   // Kalshi responde 403 con cabecera Origin y además está inaccesible desde
   // España: el proxy (o el lector) es obligatorio, no un extra.
   const kalshiUrl =
@@ -681,7 +681,7 @@ export async function fetchKalshiMarkets(limit = 30, signal?: AbortSignal): Prom
  * Limitless desde el proxy de mismo origen: mercados binarios de corto plazo
  * (5 min… diarios) sobre precio de cripto, con precios Up/Down en `prices`.
  */
-export async function fetchLimitlessMarkets(limit = 25, signal?: AbortSignal): Promise<PredictionEvent[]> {
+export async function fetchLimitlessMarkets(limit = 25, signal?: (AbortSignal) | undefined): Promise<PredictionEvent[]> {
   // Un 5xx puede ser un fallo pasajero del proxy o del venue; se reintenta una
   // vez con cache-buster para no quedarse con la respuesta cacheada del CDN.
   const limitlessUrl = `https://api.limitless.exchange/markets/active?limit=${Math.min(25, limit)}`;
@@ -730,24 +730,24 @@ export interface DexPool {
 }
 
 interface DexScreenerPair {
-  chainId?: string;
-  dexId?: string;
-  pairAddress?: string;
-  url?: string;
-  labels?: string[];
-  baseToken?: { symbol?: string; name?: string };
-  quoteToken?: { symbol?: string };
-  priceUsd?: string;
-  volume?: { h24?: number };
-  priceChange?: { h24?: number };
-  liquidity?: { usd?: number };
-  fdv?: number;
-  marketCap?: number;
+  chainId?: (string) | undefined;
+  dexId?: (string) | undefined;
+  pairAddress?: (string) | undefined;
+  url?: (string) | undefined;
+  labels?: (string[]) | undefined;
+  baseToken?: ({ symbol?: string; name?: string }) | undefinedame?: (string) | undefined };
+  quoteToken?: ({ symbol?: string }) | undefined | undefined };
+  priceUsd?: (string) | undefined;
+  volume?: ({ h24?: number }) | undefined | undefined };
+  priceChange?: ({ h24?: number }) | undefined | undefined };
+  liquidity?: ({ usd?: number }) | undefined | undefined };
+  fdv?: (number) | undefined;
+  marketCap?: (number) | undefined;
 }
 
 /** Any token or pair, priced across every indexed DEX/AMM. */
-export async function fetchDexPools(query: string, signal?: AbortSignal): Promise<DexPool[]> {
-  const res = await safeFetchJson<{ pairs?: DexScreenerPair[] }>(
+export async function fetchDexPools(query: string, signal?: (AbortSignal) | undefined): Promise<DexPool[]> {
+  const res = await safeFetchJson<{ pairs?: (DexScreenerPair[]) | undefined }>(
     `https://api.dexscreener.com/latest/dex/search?q=${encodeURIComponent(query)}`,
     { signal, timeoutMs: 12_000 },
   );
@@ -779,18 +779,18 @@ export interface VenueVolume {
 }
 
 interface LlamaProtocol {
-  name?: string;
-  displayName?: string;
-  category?: string;
-  total24h?: number;
-  change_1d?: number;
-  chains?: string[];
-  slug?: string;
-  logo?: string;
+  name?: (string) | undefined;
+  displayName?: (string) | undefined;
+  category?: (string) | undefined;
+  total24h?: (number) | undefined;
+  change_1d?: (number) | undefined;
+  chains?: (string[]) | undefined;
+  slug?: (string) | undefined;
+  logo?: (string) | undefined;
 }
 
-async function fetchLlamaOverview(kind: "dexs" | "aggregators" | "options", signal?: AbortSignal): Promise<VenueVolume[]> {
-  const res = await safeFetchJson<{ protocols?: LlamaProtocol[] }>(
+async function fetchLlamaOverview(kind: "dexs" | "aggregators" | "options", signal?: (AbortSignal) | undefined): Promise<VenueVolume[]> {
+  const res = await safeFetchJson<{ protocols?: (LlamaProtocol[]) | undefined }>(
     `https://api.llama.fi/overview/${kind}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true`,
     { signal, timeoutMs: 14_000 },
   );
@@ -808,9 +808,9 @@ async function fetchLlamaOverview(kind: "dexs" | "aggregators" | "options", sign
     }));
 }
 
-export const fetchDexVenues = (signal?: AbortSignal) => fetchLlamaOverview("dexs", signal);
-export const fetchAggregatorVenues = (signal?: AbortSignal) => fetchLlamaOverview("aggregators", signal);
-export const fetchOptionsVenues = (signal?: AbortSignal) => fetchLlamaOverview("options", signal);
+export const fetchDexVenues = (signal?: (AbortSignal) | undefined) => fetchLlamaOverview("dexs", signal);
+export const fetchAggregatorVenues = (signal?: (AbortSignal) | undefined) => fetchLlamaOverview("aggregators", signal);
+export const fetchOptionsVenues = (signal?: (AbortSignal) | undefined) => fetchLlamaOverview("options", signal);
 
 /* ------------------------------------------------------------------- crypto */
 
@@ -823,22 +823,24 @@ export interface GlobalCrypto {
   activeCoins: number;
 }
 
-export async function fetchGlobalCrypto(signal?: AbortSignal): Promise<GlobalCrypto> {
+export async function fetchGlobalCrypto(signal?: (AbortSignal) | undefined): Promise<GlobalCrypto> {
   const res = await safeFetchJson<{
-    data?: {
+    data?: ({
       total_market_cap?: Record<string, number>;
       total_volume?: Record<string, number>;
       market_cap_percentage?: Record<string, number>;
       market_cap_change_percentage_24h_usd?: number;
       active_cryptocurrencies?: number;
+    }) | undefinedundefined;
+      active_cryptocurrencies?: (number) | undefined;
     };
   }>("https://api.coingecko.com/api/v3/global", { signal, timeoutMs: 10_000 });
   const d = res.data ?? {};
   return {
-    marketCap: num(d.total_market_cap?.usd),
-    volume24h: num(d.total_volume?.usd),
-    btcDominance: num(d.market_cap_percentage?.btc),
-    ethDominance: num(d.market_cap_percentage?.eth),
+    marketCap: num(d.total_market_cap?.["usd"]),
+    volume24h: num(d.total_volume?.["usd"]),
+    btcDominance: num(d.market_cap_percentage?.["btc"]),
+    ethDominance: num(d.market_cap_percentage?.["eth"]),
     change24h: num(d.market_cap_change_percentage_24h_usd),
     activeCoins: num(d.active_cryptocurrencies),
   };
@@ -856,17 +858,17 @@ export interface CexVenue {
 }
 
 /** Centralised spot venues, ranked by reported 24h volume. */
-export async function fetchCexVenues(signal?: AbortSignal): Promise<CexVenue[]> {
+export async function fetchCexVenues(signal?: (AbortSignal) | undefined): Promise<CexVenue[]> {
   const rows = await safeFetchJson<
     {
-      id?: string;
-      name?: string;
-      country?: string | null;
-      year_established?: number | null;
-      trust_score?: number | null;
-      trade_volume_24h_btc?: number;
-      url?: string;
-      image?: string;
+      id?: (string) | undefined;
+      name?: (string) | undefined;
+      country?: (string | null) | undefined;
+      year_established?: (number | null) | undefined;
+      trust_score?: (number | null) | undefined;
+      trade_volume_24h_btc?: (number) | undefined;
+      url?: (string) | undefined;
+      image?: (string) | undefined;
     }[]
   >("https://api.coingecko.com/api/v3/exchanges?per_page=25", { signal, timeoutMs: 12_000 });
 
@@ -898,7 +900,7 @@ export interface FxRate {
 const FX_MAJORS = ["EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "CNY", "MXN", "BRL", "INR"];
 
 /** ECB reference rates (daily fix) with the last 10 days for a trend line. */
-export async function fetchFxRates(signal?: AbortSignal): Promise<{ date: string; base: string; rates: FxRate[] }> {
+export async function fetchFxRates(signal?: (AbortSignal) | undefined): Promise<{ date: string; base: string; rates: FxRate[] }> {
   const start = new Date(Date.now() - 12 * 86_400_000).toISOString().slice(0, 10);
   const url = `https://api.frankfurter.dev/v1/${start}..?base=USD&symbols=${FX_MAJORS.join(",")}`;
   const res = await safeFetchJson<{ start_date: string; end_date: string; rates: Record<string, Record<string, number>> }>(url, {
@@ -938,7 +940,7 @@ function monthsFromLabel(label: string): number {
 }
 
 /** Official US Treasury daily yield curve (par yields, %). */
-export async function fetchTreasuryCurve(signal?: AbortSignal): Promise<{ date: string; points: YieldPoint[] }> {
+export async function fetchTreasuryCurve(signal?: (AbortSignal) | undefined): Promise<{ date: string; points: YieldPoint[] }> {
   const year = new Date().getUTCFullYear();
   const csv = await safeFetchText(
     `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&page&_format=csv`,
@@ -993,11 +995,11 @@ const METALS = [
 ];
 
 /** Spot metals (USD per troy ounce). */
-export async function fetchMetals(signal?: AbortSignal): Promise<MetalQuote[]> {
+export async function fetchMetals(signal?: (AbortSignal) | undefined): Promise<MetalQuote[]> {
   const quotes = await Promise.all(
     METALS.map(async ({ symbol, name }) => {
       try {
-        const res = await safeFetchJson<{ price?: number; updatedAt?: string }>(
+        const res = await safeFetchJson<{ price?: (number) | undefined; updatedAt?: (string) | undefined }>(
           `https://api.gold-api.com/price/${symbol}`,
           { signal, timeoutMs: 9_000 },
         );
@@ -1030,10 +1032,10 @@ export interface HyperliquidPerp {
  * Hyperliquid perps (POST /info, CORS `*` verificado): universo + contextos
  * con precio de marca, funding, open interest y volumen nominal 24h.
  */
-export async function fetchHyperliquidPerps(signal?: AbortSignal): Promise<HyperliquidPerp[]> {
+export async function fetchHyperliquidPerps(signal?: (AbortSignal) | undefined): Promise<HyperliquidPerp[]> {
   const payload = await safeFetchJson<[
-    { universe?: { name?: string; maxLeverage?: number }[] },
-    { markPx?: string; funding?: string; openInterest?: string; dayNtlVlm?: string }[],
+    { universe?: ({ name?: string; maxLeverage?: number }[]) | undefinede?: (number) | undefined }[] },
+    { markPx?: (string) | undefined; funding?: (string) | undefined; openInterest?: (string) | undefined; dayNtlVlm?: (string) | undefined }[],
   ]>("https://api.hyperliquid.xyz/info", {
     signal,
     timeoutMs: 12_000,
@@ -1096,9 +1098,9 @@ const ADEX_COINS: { id: string; symbol: string; name: string }[] = [
 
 export const ADEX_URL = "https://adex.alienflow.space";
 
-export async function fetchAlienDexTokens(signal?: AbortSignal): Promise<AlienDexToken[]> {
+export async function fetchAlienDexTokens(signal?: (AbortSignal) | undefined): Promise<AlienDexToken[]> {
   const ids = ADEX_COINS.map((c) => c.id).join(",");
-  const res = await safeFetchJson<Record<string, { usd?: number; usd_24h_change?: number }>>(
+  const res = await safeFetchJson<Record<string, { usd?: (number) | undefined; usd_24h_change?: (number) | undefined }>>(
     `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,
     { signal, timeoutMs: 10_000 },
   );

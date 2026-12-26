@@ -24,7 +24,7 @@ import {
 
 // ---------- shared URL parsing ----------
 
-function parseTo(to: string): { pathname: string; search?: Record<string, string>; hash?: string } {
+function parseTo(to: string): { pathname: string; search?: (Record<string, string>) | undefined; hash?: (string) | undefined } {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
   return {
@@ -38,17 +38,17 @@ function parseTo(to: string): { pathname: string; search?: Record<string, string
 
 // ---------- useNavigate ----------
 
-export type NavigateOptions = { replace?: boolean; state?: unknown };
+export type NavigateOptions = { replace?: (boolean) | undefined; state?: (unknown) | undefined };
 
 export type NavigateFunction = {
-  (to: string | number, options?: NavigateOptions): void;
+  (to: string | number, options?: (NavigateOptions) | undefined): void;
   (delta: number): void;
 };
 
 export function useNavigate(): NavigateFunction {
   const tsNav = tsNavigate();
   const router = useRouter();
-  return useCallback((to: string | number, options?: NavigateOptions) => {
+  return useCallback((to: string | number, options?: (NavigateOptions) | undefined) => {
     if (typeof to === "number") {
       router.history.go(to);
       return;
@@ -89,7 +89,7 @@ export function useParams<T extends Record<string, string | undefined> = Record<
 
 // ---------- useSearchParams ----------
 
-export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams), opts?: { replace?: boolean }) => void] {
+export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams), opts?: ({ replace?: boolean }) | undefined | undefined }) => void] {
   const loc = tsLocation();
   const nav = tsNavigate();
   const router = useRouter();
@@ -97,7 +97,7 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
   const setParams = useCallback(
     (
       init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams),
-      opts?: { replace?: boolean },
+      opts?: ({ replace?: boolean }) | undefined | undefined },
     ) => {
       // Functional updaters read the router's live location, not the render
       // snapshot — react-router passes call-time params, and chained updates
@@ -127,9 +127,9 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
 
 export type LinkProps = Omit<ComponentProps<typeof TSLink>, "to"> & {
   to: string;
-  replace?: boolean;
-  state?: unknown;
-  children?: ReactNode;
+  replace?: (boolean) | undefined;
+  state?: (unknown) | undefined;
+  children?: (ReactNode) | undefined;
 };
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
@@ -153,7 +153,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       ...rest,
     } as never,
     ref as never,
-  ) as ComponentProps<"a"> & { "data-status"?: string };
+  ) as ComponentProps<"a"> & { "data-status"?: (string) | undefined };
   return (
     <a {...anchorProps} {...(ariaCurrent !== undefined ? { "aria-current": ariaCurrent } : {})}>
       {children as ReactNode}
@@ -163,7 +163,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 
 // ---------- Navigate ----------
 
-export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
+export function Navigate({ to, replace, state }: { to: string; replace?: (boolean) | undefined; state?: (unknown) | undefined }) {
   const { pathname, search, hash } = parseTo(to);
   return (
     <TSNavigate
@@ -185,11 +185,11 @@ export const Outlet = TSOutlet;
 type NavLinkRenderProps = { isActive: boolean; isPending: boolean };
 
 export type NavLinkProps = Omit<LinkProps, "className" | "style" | "children"> & {
-  end?: boolean;
-  caseSensitive?: boolean;
+  end?: (boolean) | undefined;
+  caseSensitive?: (boolean) | undefined;
   className?: string | ((props: NavLinkRenderProps) => string | undefined);
   style?: CSSProperties | ((props: NavLinkRenderProps) => CSSProperties | undefined);
-  children?: ReactNode | ((props: NavLinkRenderProps) => ReactNode);
+  children?: (ReactNode | ((props: NavLinkRenderProps) => ReactNode)) | undefined;
 };
 
 export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavLink(

@@ -31,10 +31,10 @@ const DATA_KEY_FALLBACK =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndrZHR2cnhhdmtoYmlmanR2dmR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzMDAzMjgsImV4cCI6MjA4MDg3NjMyOH0.9L-59tbpbK564ZaObEtgF70IUKwL6IR2VF2VLYBhSt8';
 
 export const DATA_SUPABASE_URL =
-  (import.meta.env.VITE_DATA_SUPABASE_URL as string) || DATA_URL_FALLBACK;
+  (import.meta.env["VITE_DATA_SUPABASE_URL"] as string) || DATA_URL_FALLBACK;
 export const DATA_SUPABASE_PUBLISHABLE_KEY =
-  (import.meta.env.VITE_DATA_SUPABASE_PUBLISHABLE_KEY as string) ||
-  (import.meta.env.VITE_DATA_SUPABASE_ANON_KEY as string) ||
+  (import.meta.env["VITE_DATA_SUPABASE_PUBLISHABLE_KEY"] as string) ||
+  (import.meta.env["VITE_DATA_SUPABASE_ANON_KEY"] as string) ||
   DATA_KEY_FALLBACK;
 
 /**
@@ -63,9 +63,9 @@ const AUTH_KEY_FALLBACK =
 // el build quedaba con clave de un proyecto y URL de otro, y GoTrue contestaba
 // 401. Identidad sólo acepta sus propias variables.
 export const AUTH_SUPABASE_URL =
-  (import.meta.env.VITE_AUTH_SUPABASE_URL as string) || AUTH_URL_FALLBACK;
+  (import.meta.env["VITE_AUTH_SUPABASE_URL"] as string) || AUTH_URL_FALLBACK;
 export const AUTH_SUPABASE_PUBLISHABLE_KEY =
-  (import.meta.env.VITE_AUTH_SUPABASE_PUBLISHABLE_KEY as string) ||
+  (import.meta.env["VITE_AUTH_SUPABASE_PUBLISHABLE_KEY"] as string) ||
   AUTH_KEY_FALLBACK;
 
 /**

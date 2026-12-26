@@ -62,15 +62,15 @@ export interface DailyChallenge {
 	label: string;
 	detail: string;
 	/** Ventana de acierto del pulso, si el reto es de pulso. */
-	tolerance?: number;
+	tolerance?: (number) | undefined;
 	/** Velocidad del indicador respecto a la normal. */
-	speed?: number;
+	speed?: (number) | undefined;
 	/** Nodos dibujados, si el reto es de memoria. */
-	nodeCount?: number;
+	nodeCount?: (number) | undefined;
 	/** Segundos por ronda, si el reto es de reactor. */
-	seconds?: number;
+	seconds?: (number) | undefined;
 	/** Rondas, si el reto es de reactor. */
-	rounds?: number;
+	rounds?: (number) | undefined;
 }
 
 const IMPULSE_CHALLENGES: Omit<DailyChallenge, "id" | "game">[] = [
@@ -119,7 +119,7 @@ export interface Rank {
 	/** Puntos de hub necesarios para entrar. */
 	min: number;
 	/** Siguiente rango, si lo hay. */
-	next?: { name: string; min: number };
+	next?: ({ name: string; min: number }) | undefined;
 }
 
 const RANK_STEPS = [
@@ -154,7 +154,7 @@ export interface HubRun {
 	score: number;
 	points: number;
 	/** Id del reto, si la partida era la del día. */
-	daily?: string;
+	daily?: (string) | undefined;
 }
 
 export interface HubProfile {
@@ -192,7 +192,7 @@ export const HISTORY_LIMIT = 20;
  */
 export function recordRun(
 	profile: HubProfile,
-	run: { game: HubGame; score: number; at?: Date; daily?: string },
+	run: { game: HubGame; score: number; at?: (Date) | undefined; daily?: (string) | undefined },
 ): HubProfile {
 	const at = run.at ?? new Date();
 	const day = dateKey(at);

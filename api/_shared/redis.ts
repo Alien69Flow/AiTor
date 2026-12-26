@@ -56,7 +56,7 @@ export function scopedKey(key: string): string {
   return finalKey(key, false);
 }
 
-type RedisReply<T> = { result?: T; error?: string };
+type RedisReply<T> = { result?: (T) | undefined; error?: (string) | undefined };
 
 export async function redisCommand<T = unknown>(
   args: (string | number)[],
@@ -112,7 +112,7 @@ export type CacheRead<T> =
 const NULL_SENTINEL = { __null: true } as const;
 
 function isNullSentinel(value: unknown): boolean {
-  return Boolean(value && typeof value === "object" && (value as { __null?: boolean }).__null === true);
+  return Boolean(value && typeof value === "object" && (value as { __null?: (boolean) | undefined }).__null === true);
 }
 
 export async function getJsonStatus<T = unknown>(key: string, raw = false): Promise<CacheRead<T>> {
@@ -143,9 +143,9 @@ export async function setJson(key: string, value: unknown, ttlSeconds: number, r
 const inFlight = new Map<string, Promise<unknown>>();
 
 export interface CachedFetchOpts {
-  negativeTtlSeconds?: number;
-  onError?: "null" | "throw";
-  inflightKey?: string;
+  negativeTtlSeconds?: (number) | undefined;
+  onError?: ("null" | "throw") | undefined;
+  inflightKey?: (string) | undefined;
 }
 
 /**
@@ -213,7 +213,7 @@ export function seedMetaKey(dataKey: string): string {
 export async function writeDataset(
   dataKey: string,
   data: unknown,
-  opts: { ttlSeconds: number; recordCount?: number; extra?: Record<string, unknown> },
+  opts: { ttlSeconds: number; recordCount?: (number) | undefined; extra?: (Record<string, unknown>) | undefined },
 ): Promise<void> {
   if (!isRedisConfigured()) return;
   const ttl = Math.max(1, Math.round(opts.ttlSeconds));

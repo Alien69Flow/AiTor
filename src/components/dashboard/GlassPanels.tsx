@@ -19,9 +19,9 @@ export function LedIndicator({
   pulse = true,
 }: {
   color: string;
-  active?: boolean;
-  size?: "xs" | "sm" | "md" | "lg";
-  pulse?: boolean;
+  active?: (boolean) | undefined;
+  size?: ("xs" | "sm" | "md" | "lg") | undefined;
+  pulse?: (boolean) | undefined;
 }) {
   const sizeMap = {
     xs: "w-1.5 h-1.5",
@@ -54,8 +54,8 @@ export function StatusBadge({
   glow = false,
 }: {
   children: ReactNode;
-  variant?: "default" | "success" | "warning" | "danger" | "info";
-  glow?: boolean;
+  variant?: ("default" | "success" | "warning" | "danger" | "info") | undefined;
+  glow?: (boolean) | undefined;
 }) {
   const variantStyles = {
     default: "bg-slate-700/50 text-slate-300 border-slate-600/40",
@@ -100,13 +100,13 @@ function PanelHeader({
   variant = "primary",
   children,
 }: {
-  icon?: LucideIcon;
+  icon?: (LucideIcon) | undefined;
   title: string;
-  collapsible?: boolean;
-  collapsed?: boolean;
-  onToggle?: () => void;
-  variant?: "primary" | "secondary";
-  children?: ReactNode;
+  collapsible?: (boolean) | undefined;
+  collapsed?: (boolean) | undefined;
+  onToggle?: (() => void) | undefined;
+  variant?: ("primary" | "secondary") | undefined;
+  children?: (ReactNode) | undefined;
 }) {
   const containerClass = variant === "primary" ? "border-b border-slate-700/30" : "";
 
@@ -159,16 +159,16 @@ export function GlassPanel({
   glowColor,
 }: {
   children: ReactNode;
-  icon?: LucideIcon;
-  title?: string;
-  collapsible?: boolean;
-  defaultCollapsed?: boolean;
-  className?: string;
-  headerRight?: ReactNode;
-  onClose?: () => void;
-  variant?: "primary" | "secondary";
-  glowBorder?: boolean;
-  glowColor?: string;
+  icon?: (LucideIcon) | undefined;
+  title?: (string) | undefined;
+  collapsible?: (boolean) | undefined;
+  defaultCollapsed?: (boolean) | undefined;
+  className?: (string) | undefined;
+  headerRight?: (ReactNode) | undefined;
+  onClose?: (() => void) | undefined;
+  variant?: ("primary" | "secondary") | undefined;
+  glowBorder?: (boolean) | undefined;
+  glowColor?: (string) | undefined;
 }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
@@ -235,9 +235,9 @@ export function CategoryChip({
   label: string;
   color: string;
   active: boolean;
-  count?: number;
-  icon?: LucideIcon;
-  onClick?: () => void;
+  count?: (number) | undefined;
+  icon?: (LucideIcon) | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   return (
     <button
@@ -320,9 +320,9 @@ export function MetricCard({
 }: {
   id: string;
   value: string;
-  delta?: string;
-  status?: "stable" | "warn" | "alert";
-  variant?: "default" | "compact";
+  delta?: (string) | undefined;
+  status?: ("stable" | "warn" | "alert") | undefined;
+  variant?: ("default" | "compact") | undefined;
 }) {
   const statusColors = {
     stable: "#34d399",
@@ -378,7 +378,7 @@ export function SectionTitle({
   className,
 }: {
   children: ReactNode;
-  className?: string;
+  className?: (string) | undefined;
 }) {
   return (
     <div className={cn("flex items-center gap-2 mb-3", className)}>
@@ -406,8 +406,8 @@ export function FeedItemCard({
   source: string;
   timestamp: string;
   title: string;
-  badges?: Array<{ label: string; color: string }>;
-  onClick?: () => void;
+  badges?: (Array<{ label: string; color: string }>) | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   return (
     <div
@@ -458,9 +458,9 @@ export function NavPill({
 }: {
   icon: LucideIcon;
   label: string;
-  active?: boolean;
-  onClick?: () => void;
-  highlight?: string;
+  active?: (boolean) | undefined;
+  onClick?: (() => void) | undefined;
+  highlight?: (string) | undefined;
 }) {
   return (
     <button

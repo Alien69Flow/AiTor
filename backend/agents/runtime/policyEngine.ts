@@ -3,7 +3,7 @@ import type { ExecutionContext, RiskLevel, ToolRequest } from "./types.js";
 export interface PolicyDecision {
   allowed: boolean;
   requiresApproval: boolean;
-  reason?: string;
+  reason?: (string) | undefined;
 }
 
 const rank: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2, critical: 3 };

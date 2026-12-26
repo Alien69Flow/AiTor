@@ -198,9 +198,9 @@ describe("agregados", () => {
     expect(byRun["run-2"].steps).toBe(1);
 
     const byAgent = aggregateBy(steps, "agent");
-    expect(byAgent.executor.steps).toBe(2);
-    expect(byAgent.research.steps).toBe(1);
-    expect(byAgent.executor.errors).toBe(1);
+    expect(byAgent["executor"].steps).toBe(2);
+    expect(byAgent["research"].steps).toBe(1);
+    expect(byAgent["executor"].errors).toBe(1);
 
     const byTool = aggregateBy(steps, "tool");
     expect(byTool["llm.chat"].steps).toBe(2);
@@ -216,7 +216,7 @@ describe("agregados", () => {
 
 describe("PostgrestTelemetryStore", () => {
   const calls: Array<{ url: string; init: RequestInit }> = [];
-  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchImpl = (async (input: RequestInfo | URL, init?: (RequestInit) | undefined) => {
     calls.push({ url: String(input), init: init ?? {} });
     return { ok: true, status: 201 } as unknown as Response;
   }) as unknown as typeof fetch;
@@ -235,8 +235,8 @@ describe("PostgrestTelemetryStore", () => {
     expect(calls[0].url).toBe("https://demo.supabase.co/rest/v1/agent_steps");
     expect(calls[0].init.method).toBe("POST");
     const headers = calls[0].init.headers as Record<string, string>;
-    expect(headers.apikey).toBe("service-key");
-    expect(headers.Authorization).toBe("Bearer service-key");
+    expect(headers["apikey"]).toBe("service-key");
+    expect(headers["Authorization"]).toBe("Bearer service-key");
     expect(JSON.parse(String(calls[0].init.body))).toMatchObject({
       run_id: "run-1",
       step_id: "s1",

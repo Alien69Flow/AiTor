@@ -43,8 +43,8 @@ import {
 } from "@/lib/mus";
 
 interface ArcadeProps {
-  best?: number;
-  onRun?: (score: number) => void;
+  best?: (number) | undefined;
+  onRun?: ((score: number) => void) | undefined;
 }
 
 /** Envoltorio común: la misma tarjeta que el resto del arcade. */
@@ -58,7 +58,7 @@ function Panel({
   title: string;
   hint: string;
   icon: ReactNode;
-  best?: number;
+  best?: (number) | undefined;
   children: ReactNode;
 }) {
   return (

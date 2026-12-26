@@ -38,9 +38,9 @@ export interface RateLimitPolicy {
   limit: number;
   windowSec: number;
   /** true → 503 cuando Redis no puede decidir. Úsalo en LLM/pagos/MCP. */
-  failClosed?: boolean;
+  failClosed?: (boolean) | undefined;
   /** Identificador estable alternativo a la IP (p. ej. userId verificado). */
-  identifier?: string;
+  identifier?: (string) | undefined;
 }
 
 const MEMORY_LIMIT = 5_000;

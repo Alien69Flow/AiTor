@@ -24,7 +24,7 @@ export interface CameraPlace {
   lat: number;
   lon: number;
   /** El punto es representativo de una región, no la sede exacta. */
-  approximate?: boolean;
+  approximate?: (boolean) | undefined;
 }
 
 /** Cámara lista para pintar en el globo. */

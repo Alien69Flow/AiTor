@@ -8,11 +8,11 @@ interface ErrorBoundaryProps {
    * Change this value (e.g. the active workspace id) to clear a caught error:
    * a broken module must not poison every other section of the terminal.
    */
-  resetKey?: string | number;
+  resetKey?: (string | number) | undefined;
   /** Compact card for a single module instead of the full-screen fallback. */
-  variant?: "screen" | "inline";
+  variant?: ("screen" | "inline") | undefined;
   /** Short module name shown in the inline fallback. */
-  label?: string;
+  label?: (string) | undefined;
 }
 
 interface ErrorBoundaryState {

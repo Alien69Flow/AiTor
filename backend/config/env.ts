@@ -9,7 +9,7 @@ function read(name: string, required = false): string | undefined {
 export interface BackendConfig {
   supabaseUrl: string;
   supabasePublishableKey: string;
-  supabaseServiceRoleKey?: string;
+  supabaseServiceRoleKey?: (string) | undefined;
 }
 
 /**

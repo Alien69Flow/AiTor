@@ -28,8 +28,8 @@ export function RouletteGame({
 	best = 0,
 	onRun,
 }: {
-	best?: number;
-	onRun?: (score: number) => void;
+	best?: (number) | undefined;
+	onRun?: ((score: number) => void) | undefined;
 }) {
 	const [seed, setSeed] = useState(() => Math.floor(Date.now() % 500_000));
 	const [spins, setSpins] = useState(0);

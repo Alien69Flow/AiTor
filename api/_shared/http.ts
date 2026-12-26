@@ -64,11 +64,11 @@ export function setCacheHeaders(res: ApiResponse, tier: CacheTier): void {
 }
 
 export interface SendOpts {
-  cache?: CacheTier;
+  cache?: (CacheTier) | undefined;
   /** Desactiva el 304 (p. ej. respuestas con datos por usuario). */
-  etag?: boolean;
+  etag?: (boolean) | undefined;
   /** Cabeceras extra (x-aitor-egress, etc.). */
-  headers?: Record<string, string>;
+  headers?: (Record<string, string>) | undefined;
 }
 
 /** Responde JSON con ETag, 304 y cabeceras de caché por tier. */
@@ -100,9 +100,9 @@ export function sendJson(
 
 export interface ApiErrorBody {
   error: string;
-  code?: string;
-  requestId?: string;
-  retryAfterSeconds?: number;
+  code?: (string) | undefined;
+  requestId?: (string) | undefined;
+  retryAfterSeconds?: (number) | undefined;
 }
 
 /**
@@ -122,12 +122,12 @@ export function sendError(
 }
 
 export interface WithApiOpts {
-  cache?: CacheTier;
-  methods?: string[];
+  cache?: (CacheTier) | undefined;
+  methods?: (string[]) | undefined;
   /** Datos idénticos para todos: ACAO * para que la CDN no fragmente. */
-  publicRead?: boolean;
-  rateLimit?: RateLimitPolicy;
-  etag?: boolean;
+  publicRead?: (boolean) | undefined;
+  rateLimit?: (RateLimitPolicy) | undefined;
+  etag?: (boolean) | undefined;
 }
 
 /**

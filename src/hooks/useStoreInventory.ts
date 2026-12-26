@@ -3,21 +3,21 @@ import { useCallback, useState } from "react";
 export interface Product {
   id: string;
   name: string;
-  description?: string;
+  description?: (string) | undefined;
   price: number; // in base unit (cents or smallest denomination)
   currency: "USD" | "ETH" | "USDC";
-  imageUrl?: string;
+  imageUrl?: (string) | undefined;
   /** 0-100 score of relevance/availability */
   availability: number;
   /** Optional: on-chain contract address for ERC-20/1155 */
-  contractAddress?: string;
-  metadata?: Record<string, unknown>;
+  contractAddress?: (string) | undefined;
+  metadata?: (Record<string, unknown>) | undefined;
 }
 
 export type StoreSearchResult = {
   success: boolean;
   products: Product[];
-  error?: string;
+  error?: (string) | undefined;
   executedAt: Date;
   totalFound: number;
 };
@@ -37,7 +37,7 @@ export function useStoreInventory() {
   const [lastResult, setLastResult] = useState<StoreSearchResult | null>(null);
 
   const search = useCallback(
-    async (query: string, options?: { maxResults?: number; currency?: "USD" | "ETH" | "USDC" }): Promise<StoreSearchResult> => {
+    async (query: string, options?: ({ maxResults?: number; currency?: "USD" | "ETH" | "USDC" }) | undefinedETH" | "USDC") | undefined }): Promise<StoreSearchResult> => {
       setLoading(true);
       setLastResult({ success: false, products: [], error: "", executedAt: new Date(), totalFound: 0 });
 

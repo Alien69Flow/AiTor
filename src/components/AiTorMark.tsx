@@ -2,14 +2,14 @@ import { useId } from "react";
 
 interface AiTorMarkProps {
   /** Tailwind size classes; the mark scales from 14px to hero sizes. */
-  className?: string;
+  className?: (string) | undefined;
   /**
    * Rounded dark tile with the gradient edge (the favicon/PWA form).
    * Turn it off for inline glyphs next to text.
    */
-  tile?: boolean;
+  tile?: (boolean) | undefined;
   /** Accessible name; pass "" only when a visible label sits next to it. */
-  label?: string;
+  label?: (string) | undefined;
 }
 
 /**

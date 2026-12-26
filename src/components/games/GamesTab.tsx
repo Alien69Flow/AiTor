@@ -71,7 +71,7 @@ const SECTIONS: { id: Section; label: string; icon: typeof Gamepad2 }[] = [
 ];
 const product = (id: string) => PRODUCTS.find((entry) => entry.id === id);
 
-function Chip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function Chip({ label, value, accent }: { label: string; value: string; accent?: (boolean) | undefined }) {
 	return (
 		<div
 			className={`rounded-lg border px-2.5 py-1.5 ${
@@ -159,7 +159,7 @@ export function GamesTab() {
 	 * nada: la marca local ya está guardada.
 	 */
 	const pushRun = useCallback(
-		async (game: GameId, score: number, daily?: string) => {
+		async (game: GameId, score: number, daily?: (string) | undefined) => {
 			try {
 				const { data } = await authClient.auth.getSession();
 				const token = data.session?.access_token;
@@ -172,7 +172,7 @@ export function GamesTab() {
 					body: JSON.stringify({ action: "start", game }),
 				});
 				if (!started.ok) return;
-				const { nonce } = (await started.json()) as { nonce?: string };
+				const { nonce } = (await started.json()) as { nonce?: (string) | undefined };
 				if (!nonce) return;
 
 				const response = await fetch("/api/league", {

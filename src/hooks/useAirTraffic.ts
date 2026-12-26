@@ -32,10 +32,10 @@ interface AirTrafficResponse {
   /** Fuente que respondió: "opensky" o "adsb.lol". `null` si ninguna lo hizo. */
   source: string | null;
   /** `true` cuando ninguna fuente aérea respondió: no hay vuelos inventados. */
-  unavailable?: boolean;
-  reason?: string | null;
+  unavailable?: (boolean) | undefined;
+  reason?: (string | null) | undefined;
   /** Marca de un despliegue antiguo que devolvía vuelos inventados. */
-  mock?: boolean;
+  mock?: (boolean) | undefined;
   timestamp: string;
 }
 

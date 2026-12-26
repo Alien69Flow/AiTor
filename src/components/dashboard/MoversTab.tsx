@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useState, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,11 @@ interface CoinData {
   market_cap: number;
   market_cap_rank: number;
   image: string;
-  sparkline_in_7d?: { price: number[] };
-  ath?: number;
-  atl?: number;
-  circulating_supply?: number;
-  total_supply?: number;
+  sparkline_in_7d?: ({ price: number[] }) | undefined;
+  ath?: (number) | undefined;
+  atl?: (number) | undefined;
+  circulating_supply?: (number) | undefined;
+  total_supply?: (number) | undefined;
 }
 
 function MiniSparkline({ data, positive }: { data: number[]; positive: boolean }) {
@@ -183,7 +184,7 @@ export function MoversTab() {
   const fetchCoins = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("crypto-feed", {
+      const { data, error } = await invokeService("crypto-feed", {
         body: { action: "movers" },
       });
       if (error) throw error;

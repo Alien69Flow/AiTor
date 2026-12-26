@@ -24,12 +24,12 @@ import {
 
 /** Evento de mercado tal y como lo devuelve `crypto-signals` (acción `polymarket`). */
 export interface MarketEventLike {
-  id?: string | number | null;
-  title?: string | null;
-  slug?: string | null;
+  id?: (string | number | null) | undefined;
+  title?: (string | null) | undefined;
+  slug?: (string | null) | undefined;
   /** Profundidad del libro o del pool, en dólares. La API a veces la manda como texto. */
-  liquidity?: number | string | null;
-  volume24hr?: number | string | null;
+  liquidity?: (number | string | null) | undefined;
+  volume24hr?: (number | string | null) | undefined;
 }
 
 export interface SignalBoardEntry {

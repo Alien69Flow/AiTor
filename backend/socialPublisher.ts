@@ -10,11 +10,11 @@ export interface PublishResult {
   success: boolean;
   platform: SocialPlatform;
   proposalId: string;
-  publishedAt?: Date;
-  externalId?: string;
-  error?: string;
+  publishedAt?: (Date) | undefined;
+  externalId?: (string) | undefined;
+  error?: (string) | undefined;
   /** Payload crudo que devuelve la plataforma (o el mock). */
-  response?: unknown;
+  response?: (unknown) | undefined;
 }
 
 export class SocialPublisher {

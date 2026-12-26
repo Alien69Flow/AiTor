@@ -84,7 +84,7 @@ export function ChatDock({ onOpenAgents }: ChatDockProps) {
   }, [open]);
 
   const submit = useCallback(
-    (event?: FormEvent) => {
+    (event?: (FormEvent) | undefined) => {
       event?.preventDefault();
       const content = input.trim();
       if (!content || isLoading) return;

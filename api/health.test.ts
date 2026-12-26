@@ -76,9 +76,9 @@ afterEach(() => {
   __resetUpstreamCacheForTest();
 });
 
-type UpstreamView = { key: string; status: string; detail?: string | null };
+type UpstreamView = { key: string; status: string; detail?: (string | null) | undefined };
 
-const upstreamsOf = (body: unknown) => (body as { upstreams?: UpstreamView[] }).upstreams ?? [];
+const upstreamsOf = (body: unknown) => (body as { upstreams?: (UpstreamView[]) | undefined }).upstreams ?? [];
 
 const asText = (payload: unknown) => JSON.stringify(payload);
 
@@ -220,7 +220,7 @@ describe("/api/health · upstreams", () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
+      vi.fn(async (url: string, init?: ({ headers?: Record<string, string> }) | undefined | undefined }) => {
         calls.push({ url: String(url), headers: { ...(init?.headers ?? {}) } });
         return String(url).includes("api.telegram.org") ? telegramOk() : chatReport();
       }),

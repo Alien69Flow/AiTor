@@ -17,12 +17,12 @@ const CONTAINER_ID = "aitor-turnstile";
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string;
-  reset: (id?: string) => void;
+  reset: (id?: (string) | undefined) => void;
 };
 
 declare global {
   interface Window {
-    turnstile?: TurnstileApi;
+    turnstile?: (TurnstileApi) | undefined;
   }
 }
 
@@ -31,7 +31,7 @@ let widgetId: string | null = null;
 let waiting: ((token: string | null) => void) | null = null;
 
 function siteKey(): string | null {
-  const key = (import.meta.env.VITE_TURNSTILE_SITEKEY as string | undefined)?.trim();
+  const key = (import.meta.env["VITE_TURNSTILE_SITEKEY"] as string | undefined)?.trim();
   return key || null;
 }
 

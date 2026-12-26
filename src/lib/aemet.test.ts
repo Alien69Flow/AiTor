@@ -121,7 +121,7 @@ describe("catálogo", () => {
     const tool = TOOLS.find((entry) => entry.name === "weather.aemet");
     expect(tool?.minTier).toBe("free");
     const properties = Object.keys(
-      (tool?.inputSchema as { properties?: Record<string, unknown> })?.properties ?? {},
+      (tool?.inputSchema as { properties?: (Record<string, unknown>) | undefined })?.properties ?? {},
     );
     expect(properties).toEqual(["action", "code"]);
   });

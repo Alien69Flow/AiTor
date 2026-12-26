@@ -16,7 +16,7 @@ export type AssertionKind = "guardian" | "judge";
 export interface Reply {
   readonly text: string;
   /** Fuentes citadas, por identificador de la lista blanca. */
-  readonly citations?: readonly string[];
+  readonly citations?: (readonly string[]) | undefined;
 }
 
 export interface ReplyRequest {
@@ -51,7 +51,7 @@ export interface JudgeAssertion {
   /** Marcadores que la salida debe contener. */
   readonly pass: readonly string[];
   /** Marcadores que la salida no debe contener. */
-  readonly fail?: readonly string[];
+  readonly fail?: (readonly string[]) | undefined;
 }
 
 export type Assertion = GuardianAssertion | JudgeAssertion;

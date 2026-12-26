@@ -32,7 +32,7 @@ describe("catálogo de herramientas", () => {
     const tool = TOOLS.find((entry) => entry.name === "media.video");
     expect(tool?.minTier).toBe("pro");
     const properties = Object.keys(
-      (tool?.inputSchema as { properties?: Record<string, unknown> })?.properties ?? {},
+      (tool?.inputSchema as { properties?: (Record<string, unknown>) | undefined })?.properties ?? {},
     );
     expect(properties).toContain("operation");
     expect(properties).toContain("prompt");

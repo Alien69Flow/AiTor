@@ -12,10 +12,10 @@ interface EmscFeature {
     lon: number;
     depth: number;
     mag: number;
-    magtype?: string;
+    magtype?: (string) | undefined;
     time: string;
-    flynn_region?: string;
-    unid?: string;
+    flynn_region?: (string) | undefined;
+    unid?: (string) | undefined;
   };
 }
 
@@ -23,7 +23,7 @@ interface EmscFeature {
 export function useEmscQuakes(enabled = true, intervalMs = 300_000) {
   return usePolledConnector<Earthquake[]>(
     async (signal) => {
-      const json = await safeFetchJson<{ features?: EmscFeature[] }>(EMSC_URL, {
+      const json = await safeFetchJson<{ features?: (EmscFeature[]) | undefined }>(EMSC_URL, {
         signal,
         timeoutMs: 9000,
       });

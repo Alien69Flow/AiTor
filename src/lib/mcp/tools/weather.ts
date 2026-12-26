@@ -30,29 +30,30 @@ interface Coordinates {
 }
 
 interface CurrentRow {
-  time?: string;
-  temperature_2m?: number;
-  relative_humidity_2m?: number;
-  wind_speed_10m?: number;
-  precipitation?: number;
-  snow_depth?: number;
-  freezing_level_height?: number;
-  wave_height?: number;
-  swell_wave_height?: number;
-  sea_surface_temperature?: number;
-  grass_pollen?: number;
-  olive_pollen?: number;
-  birch_pollen?: number;
-  alder_pollen?: number;
-  ragweed_pollen?: number;
+  time?: (string) | undefined;
+  temperature_2m?: (number) | undefined;
+  relative_humidity_2m?: (number) | undefined;
+  wind_speed_10m?: (number) | undefined;
+  precipitation?: (number) | undefined;
+  snow_depth?: (number) | undefined;
+  freezing_level_height?: (number) | undefined;
+  wave_height?: (number) | undefined;
+  swell_wave_height?: (number) | undefined;
+  sea_surface_temperature?: (number) | undefined;
+  grass_pollen?: (number) | undefined;
+  olive_pollen?: (number) | undefined;
+  birch_pollen?: (number) | undefined;
+  alder_pollen?: (number) | undefined;
+  ragweed_pollen?: (number) | undefined;
 }
 
 interface OpenMeteoResponse {
-  current?: CurrentRow;
-  hourly?: {
+  current?: (CurrentRow) | undefined;
+  hourly?: ({
     time?: string[];
     precipitation_probability?: (number | null)[];
     precipitation?: (number | null)[];
+  }) | undefinedion?: ((number | null)[]) | undefined;
   };
 }
 
@@ -76,7 +77,7 @@ async function optional(
 
 export async function resolvePlace(
   fetchImpl: typeof fetch,
-  args: { lat?: unknown; lon?: unknown; place?: unknown },
+  args: { lat?: (unknown) | undefined; lon?: (unknown) | undefined; place?: (unknown) | undefined },
 ): Promise<Coordinates> {
   const lat = asNumber(args.lat);
   const lon = asNumber(args.lon);
@@ -94,7 +95,7 @@ export async function resolvePlace(
   const response = await fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error(`El buscador de lugares respondió ${response.status}`);
   const payload = (await response.json()) as {
-    results?: { name?: string; latitude?: number; longitude?: number; country_code?: string }[];
+    results?: ({ name?: string; latitude?: number; longitude?: number; country_code?: string }[]) | undefineder) | undefined; country_code?: (string) | undefined }[];
   };
   const hit = payload.results?.[0];
   if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {

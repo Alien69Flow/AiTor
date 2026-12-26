@@ -16,14 +16,15 @@ export interface YouTubePlayerLike {
 }
 
 export interface YouTubePlayerOptions {
-  videoId?: string;
-  width?: string | number;
-  height?: string | number;
-  playerVars?: Record<string, string | number>;
-  events?: {
+  videoId?: (string) | undefined;
+  width?: (string | number) | undefined;
+  height?: (string | number) | undefined;
+  playerVars?: (Record<string, string | number>) | undefined;
+  events?: ({
     onReady?: (event: { target: YouTubePlayerLike }) => void;
     onError?: (event: { target: YouTubePlayerLike; data: number }) => void;
     onStateChange?: (event: { target: YouTubePlayerLike; data: number }) => void;
+  }) | undefined data: number }) => void) | undefined;
   };
 }
 
@@ -41,8 +42,8 @@ interface YouTubeNamespace {
 
 declare global {
   interface Window {
-    YT?: YouTubeNamespace;
-    onYouTubeIframeAPIReady?: () => void;
+    YT?: (YouTubeNamespace) | undefined;
+    onYouTubeIframeAPIReady?: (() => void) | undefined;
   }
 }
 

@@ -124,13 +124,13 @@ export interface globeLayerDef {
 	color: string;
 	Icon: LucideIcon;
 	/** OpenWeatherMap tile layer id, proxied server-side */
-	owm?: string;		/**
+	owm?: (string) | undefined;		/**
 		 * NASA GIBS raster tile config (open, no API key). Each layer links its own
 		 * TileMatrixSet — asking for the wrong level returns `TILEMATRIXSET is
 		 * invalid for LAYER` — and its own TIME availability window, so level and
 		 * date policy live here instead of being hard-coded in the renderer.
 		 */
-		gibs?: {
+		gibs?: ({
 			/** GIBS layer identifier (WMTS) */
 			layer: string;
 			/** GoogleMapsCompatible level linked by that layer (6, 8, 9…) */
@@ -155,20 +155,23 @@ export interface globeLayerDef {
 			 * `dateOffsetHours` esas capas fallarían casi todos los días.
 			 */
 			timeless?: boolean;
+		}) | undefinedn casi todos los días.
+			 */
+			timeless?: (boolean) | undefined;
 		};
 	/**
 	 * Familia del campo de teselas: encender una capa apaga a sus hermanas.
 	 * Se asigna en `RASTER_FAMILY_BY_KEY`, no capa por capa, para que el catálogo
 	 * no se pueda quedar con dos campos incompatibles encendidos.
 	 */
-	rasterFamily?: RasterFamily;
+	rasterFamily?: (RasterFamily) | undefined;
 	requiredTier: Tier;
 	/** Data source attribution */
-	source?: string;
+	source?: (string) | undefined;
 	/** How fresh is the data */
-	freshness?: string;
+	freshness?: (string) | undefined;
 	/** Brief description */
-	description?: string;
+	description?: (string) | undefined;
 }
 
 /**
@@ -201,11 +204,11 @@ export interface EarthShell {
 	 */
 	kind: "shell" | "sphere";
 	/** Capa del globo que la representa, si la hay. */
-	layer?: EnvLayerKey;
+	layer?: (EnvLayerKey) | undefined;
 	/** Instrumento que la mide, cuando existe. */
-	source?: string;
+	source?: (string) | undefined;
 	/** Qué queda fuera y por qué, cuando la capa no mide todo lo que abarca. */
-	note?: string;
+	note?: (string) | undefined;
 }
 
 export const EARTH_SHELLS: EarthShell[] = [

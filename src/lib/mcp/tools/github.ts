@@ -46,12 +46,12 @@ export function toBase64(text: string): string {
 }
 
 function repo(args: Record<string, unknown>): { owner: string; repo: string } {
-  const owner = typeof args.owner === "string" && args.owner.trim() ? args.owner.trim() : DEFAULT_OWNER;
-  const name = typeof args.repo === "string" && args.repo.trim() ? args.repo.trim() : DEFAULT_REPO;
+  const owner = typeof args["owner"] === "string" && args["owner"].trim() ? args["owner"].trim() : DEFAULT_OWNER;
+  const name = typeof args["repo"] === "string" && args["repo"].trim() ? args["repo"].trim() : DEFAULT_REPO;
   return { owner, repo: name };
 }
 
-function port(context: { github?: McpGitHub }): McpGitHub {
+function port(context: { github?: (McpGitHub) | undefined }): McpGitHub {
   if (!context.github) {
     throw new Error(
       "Esta ejecución no tiene acceso a GitHub: usa el chat con sesión iniciada, que sí lo tiene.",
@@ -93,7 +93,7 @@ export const githubTools: McpTool[] = [
       },
     },
     run: async (args, context) => {
-      const action = typeof args.action === "string" ? args.action : "tree";
+      const action = typeof args["action"] === "string" ? args["action"] : "tree";
       if (!["repo_info", "tree", "contents", "get_file", "commits", "pull_requests", "check_runs"].includes(action)) {
         throw new Error(`Acción de lectura no permitida: ${action}`);
       }
@@ -103,9 +103,9 @@ export const githubTools: McpTool[] = [
           action,
           owner,
           repo: name,
-          path: typeof args.path === "string" ? args.path : undefined,
-          branch: typeof args.branch === "string" ? args.branch : undefined,
-          ref: typeof args.branch === "string" ? args.branch : undefined,
+          path: typeof args["path"] === "string" ? args["path"] : undefined,
+          branch: typeof args["branch"] === "string" ? args["branch"] : undefined,
+          ref: typeof args["branch"] === "string" ? args["branch"] : undefined,
         });
         return toolResult({ owner, repo: name, action, data });
       } catch (error) {
@@ -138,23 +138,23 @@ export const githubTools: McpTool[] = [
       },
     },
     run: async (args, context) => {
-      const title = typeof args.title === "string" ? args.title.trim() : "";
-      const path = typeof args.path === "string" ? args.path.trim().replace(/^\/+/, "") : "";
-      const content = typeof args.content === "string" ? args.content : "";
+      const title = typeof args["title"] === "string" ? args["title"].trim() : "";
+      const path = typeof args["path"] === "string" ? args["path"].trim().replace(/^\/+/, "") : "";
+      const content = typeof args["content"] === "string" ? args["content"] : "";
       if (!title || !path) throw new Error("`title` y `path` son obligatorios");
       if (!content.trim()) throw new Error("`content` está vacío: no hay cambio que proponer");
       if (path.includes("..")) throw new Error("La ruta no puede salirse del repositorio");
 
       const { owner, repo: name } = repo(args);
-      const base = typeof args.base === "string" && args.base.trim() ? args.base.trim() : "main";
+      const base = typeof args["base"] === "string" && args["base"].trim() ? args["base"].trim() : "main";
       const head = branchName(title);
-      const message = typeof args.message === "string" && args.message.trim() ? args.message.trim() : title;
-      const body = typeof args.body === "string" ? args.body : "";
+      const message = typeof args["message"] === "string" && args["message"].trim() ? args["message"].trim() : title;
+      const body = typeof args["body"] === "string" ? args["body"] : "";
 
       const github = port(context);
       try {
         const baseRef = (await github.call({ action: "get_ref", owner, repo: name, branch: base })) as {
-          object?: { sha?: string };
+          object?: ({ sha?: string }) | undefined | undefined };
         };
         const baseSha = baseRef?.object?.sha;
         if (!baseSha) throw new Error(`No pude leer la rama ${base}`);
@@ -170,7 +170,7 @@ export const githubTools: McpTool[] = [
             repo: name,
             path,
             branch: base,
-          })) as { sha?: string };
+          })) as { sha?: (string) | undefined };
           existingSha = existing?.sha;
         } catch {
           existingSha = undefined;
@@ -196,7 +196,7 @@ export const githubTools: McpTool[] = [
           title,
           body,
           draft: true,
-        })) as { number?: number; html_url?: string };
+        })) as { number?: (number) | undefined; html_url?: (string) | undefined };
 
         return toolResult({
           owner,

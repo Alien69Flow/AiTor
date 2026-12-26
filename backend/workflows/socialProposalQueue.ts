@@ -9,12 +9,12 @@ export type ProposalStatus = 'pending' | 'approved' | 'rejected' | 'published' |
 
 export interface ProposalRecord extends SocialContent {
   status: ProposalStatus;
-  approvedBy?: string;
-  approvedAt?: Date;
-  rejectedBy?: string;
-  rejectedAt?: Date;
-  rejectionReason?: string;
-  publishedAt?: Date;
+  approvedBy?: (string) | undefined;
+  approvedAt?: (Date) | undefined;
+  rejectedBy?: (string) | undefined;
+  rejectedAt?: (Date) | undefined;
+  rejectionReason?: (string) | undefined;
+  publishedAt?: (Date) | undefined;
   createdAt: Date;
   expiresAt: Date;
 }
@@ -104,7 +104,7 @@ export class ProposalQueue {
   /**
    * Rechaza una propuesta
    */
-  static async rejectProposal(proposalId: string, reason?: string): Promise<boolean> {
+  static async rejectProposal(proposalId: string, reason?: (string) | undefined): Promise<boolean> {
     const proposal = this.proposals.get(proposalId);
     
     if (!proposal) {

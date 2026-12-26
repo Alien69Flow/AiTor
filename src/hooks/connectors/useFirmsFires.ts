@@ -14,7 +14,7 @@ export interface FireDetection {
    * el respaldo son los incendios abiertos de EONET, y el globo lo dice en vez
    * de atribuir a FIRMS un punto que no ha medido.
    */
-  source?: string;
+  source?: (string) | undefined;
 }
 
 /**
@@ -24,8 +24,8 @@ export interface FireDetection {
 export function useFirmsFires(enabled: boolean, country = "ESP", intervalMs = 1_800_000) {
   return usePolledConnector<FireDetection[]>(
     async (signal) => {
-      const json = await safeFetchJson<{ fires?: FireDetection[]; error?: string }>(
-        `${SUPABASE_URL}/functions/v1/globe-feeds?feed=firms&country=${encodeURIComponent(country)}`,
+      const json = await safeFetchJson<{ fires?: (FireDetection[]) | undefined; error?: (string) | undefined }>(
+        `/api/services/globe-feeds?feed=firms&country=${encodeURIComponent(country)}`,
         { signal, timeoutMs: 12000 },
       );
       if (json.error) throw new Error(json.error);

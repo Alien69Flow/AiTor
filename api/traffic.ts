@@ -83,16 +83,16 @@ const MAX_FLIGHTS = 600;
 const MAX_SHIPS = 500;
 
 interface AdsbAircraft {
-  hex?: string;
-  flight?: string;
-  t?: string;
-  alt_baro?: number | string;
-  alt_geom?: number;
-  gs?: number;
-  track?: number;
-  lat?: number;
-  lon?: number;
-  category?: string;
+  hex?: (string) | undefined;
+  flight?: (string) | undefined;
+  t?: (string) | undefined;
+  alt_baro?: (number | string) | undefined;
+  alt_geom?: (number) | undefined;
+  gs?: (number) | undefined;
+  track?: (number) | undefined;
+  lat?: (number) | undefined;
+  lon?: (number) | undefined;
+  category?: (string) | undefined;
 }
 
 /**
@@ -104,7 +104,7 @@ export function isFabricatedId(id: string | null | undefined): boolean {
   return typeof id === "string" && /^mock/i.test(id.trim());
 }
 
-async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
+async function getJson<T>(url: string, init?: (RequestInit) | undefined): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: { "user-agent": "aitor-intel/1.0", ...(init?.headers ?? {}) },
@@ -175,7 +175,7 @@ export function mapOpenSkyStates(states: OpenSkyRow[], now = new Date()): Flight
 async function fetchAir(): Promise<{ flights: Flight[]; source: string | null; reason: string | null }> {
   const results = await Promise.allSettled(
     ADS_B_CENTERS.map((center) =>
-      getJson<{ ac?: AdsbAircraft[] }>(
+      getJson<{ ac?: (AdsbAircraft[]) | undefined }>(
         `https://api.adsb.lol/v2/point/${center.lat}/${center.lon}/${center.radiusNm}`,
       ),
     ),
@@ -204,7 +204,7 @@ async function fetchAir(): Promise<{ flights: Flight[]; source: string | null; r
 
   // Respaldo: OpenSky desde el servidor (su CORS sólo permite su propio origen).
   try {
-    const payload = await getJson<{ states?: OpenSkyRow[] }>(
+    const payload = await getJson<{ states?: (OpenSkyRow[]) | undefined }>(
       "https://opensky-network.org/api/states/all?lamin=-55&lomin=-170&lamax=70&lomax=180",
     );
     const flights = mapOpenSkyStates(payload.states ?? []).slice(0, MAX_FLIGHTS);
@@ -225,18 +225,18 @@ async function fetchAir(): Promise<{ flights: Flight[]; source: string | null; r
 }
 
 interface DigitrafficLocation {
-  mmsi?: number;
-  geometry?: { coordinates?: [number, number] };
-  properties?: { mmsi?: number; sog?: number; cog?: number; heading?: number; timestampExternal?: number };
+  mmsi?: (number) | undefined;
+  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
+  properties?: ({ mmsi?: number; sog?: number; cog?: number; heading?: number; timestampExternal?: number }) | undefineding?: (number) | undefined; timestampExternal?: (number) | undefined };
 }
 
 interface DigitrafficVessel {
-  mmsi?: number;
-  name?: string;
-  destination?: string | null;
+  mmsi?: (number) | undefined;
+  name?: (string) | undefined;
+  destination?: (string | null) | undefined;
   /** El catálogo usa `shipType`; se acepta el nombre antiguo por si cambia. */
-  shipType?: number;
-  shipTypeCode?: number;
+  shipType?: (number) | undefined;
+  shipTypeCode?: (number) | undefined;
 }
 
 /**
@@ -277,7 +277,7 @@ async function fetchMarine(): Promise<{
   const coverage = "Báltico y aguas finlandesas (Digitraffic, CC BY 4.0)";
   try {
     const [locations, vessels] = await Promise.all([
-      getJson<{ features?: DigitrafficLocation[] }>("https://meri.digitraffic.fi/api/ais/v1/locations"),
+      getJson<{ features?: (DigitrafficLocation[]) | undefined }>("https://meri.digitraffic.fi/api/ais/v1/locations"),
       // El catálogo de nombres es grande pero necesario: un mapa de MMSI sin
       // nombre no dice qué barco es.
       getJson<DigitrafficVessel[]>("https://meri.digitraffic.fi/api/ais/v1/vessels").catch(() => []),

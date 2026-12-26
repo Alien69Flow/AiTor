@@ -17,7 +17,7 @@ interface DaoCityProps {
   onSend: (prompt: string) => Promise<void>;
   onChat: () => void;
   /** Opens the real module a district operates. */
-  onOpenTab?: (tab: WorkspaceTab) => void;
+  onOpenTab?: ((tab: WorkspaceTab) => void) | undefined;
 }
 
 /** Each district maps to the module where its work actually happens. */

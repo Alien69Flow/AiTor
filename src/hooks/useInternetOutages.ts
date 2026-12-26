@@ -16,10 +16,10 @@ export interface OutageEvent {
 
 /** Raw row of the `globe-feeds?feed=outages` edge function. */
 interface RawOutage {
-  code?: string;
-  name?: string;
-  events?: number;
-  score?: number;
+  code?: (string) | undefined;
+  name?: (string) | undefined;
+  events?: (number) | undefined;
+  score?: (number) | undefined;
 }
 
 function centroid(code: string): [number, number] | null {
@@ -35,7 +35,7 @@ export function useInternetOutages(enabled = true) {
 
   const fetchOutages = useCallback(async () => {
     try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/globe-feeds?feed=outages`, {
+      const res = await fetch(`/api/services/globe-feeds?feed=outages`, {
         headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
       });
       const json = await res.json();

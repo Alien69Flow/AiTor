@@ -7,7 +7,7 @@ import { LAST_TRICK_POINTS, cardPoints, createTrickGame, legalCards, playCard, w
 const RANK_LABEL: Record<string, string> = { "1": "A", "10": "S", "11": "C", "12": "R" };
 const SUIT_LABEL: Record<string, string> = { oros: "●", copas: "♥", espadas: "♠", bastos: "♣" };
 
-function CardFace({ card, dim }: { card: PlayingCard; dim?: boolean }) {
+function CardFace({ card, dim }: { card: PlayingCard; dim?: (boolean) | undefined }) {
 	return (
 		<span
 			className={`flex h-16 w-11 flex-col items-center justify-center rounded-sm border font-mono ${
@@ -24,8 +24,8 @@ export function GuinoteGame({
 	best = 0,
 	onRun,
 }: {
-	best?: number;
-	onRun?: (score: number) => void;
+	best?: (number) | undefined;
+	onRun?: ((score: number) => void) | undefined;
 }) {
 	const [state, setState] = useState<TrickState>(() => createTrickGame("guinote", (Date.now() % 5000) + 1));
 	const [marca, setMarca] = useState(best);

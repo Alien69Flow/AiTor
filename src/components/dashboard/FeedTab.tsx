@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -63,13 +64,13 @@ export function FeedTab() {
   const fetchNews = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("crypto-feed", {
+      const { data, error } = await invokeService("crypto-feed", {
         body: { action: "news" },
       });
       if (error) throw error;
       const items = data?.data || data?.results || [];
       setNews(
-        items.map((r: { title?: string; description?: string; markdown?: string; url?: string }) => ({
+        items.map((r: { title?: (string) | undefined; description?: (string) | undefined; markdown?: (string) | undefined; url?: (string) | undefined }) => ({
           title: r.title || "Untitled",
           description: (r.description || r.markdown || "").substring(0, 300),
           url: r.url || "#",

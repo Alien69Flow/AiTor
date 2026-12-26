@@ -15,7 +15,7 @@ import { copyConversation, downloadConversation } from "@/lib/chat-export";
 
 interface ConversationExportProps {
   messages: Message[];
-  className?: string;
+  className?: (string) | undefined;
 }
 
 /**

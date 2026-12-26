@@ -28,28 +28,30 @@ export type FrequencyType = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'year
 
 /** JSON que el modelo devuelve para un post suelto (todos los campos son opcionales porque el LLM puede omitirlos). */
 interface ContentDraft {
-  content?: string;
-  hashtags?: string[];
+  content?: (string) | undefined;
+  hashtags?: (string[]) | undefined;
 }
 
 /** Un día del calendario semanal. */
 interface WeeklyDraft {
-  platform?: string;
-  day?: string;
-  bestTime?: string;
-  content?: string;
-  hashtags?: string[];
-  theme?: string;
+  platform?: (string) | undefined;
+  day?: (string) | undefined;
+  bestTime?: (string) | undefined;
+  content?: (string) | undefined;
+  hashtags?: (string[]) | undefined;
+  theme?: (string) | undefined;
 }
 
 /** Plan mensual: una lista de publicaciones ya fechadas. */
 interface MonthlyPlan {
-  posts?: Array<{
+  posts?: (Array<{
     platform?: string;
     content?: string;
     hashtags?: string[];
     scheduledDate?: string;
     theme?: string;
+  }>) | undefinedledDate?: (string) | undefined;
+    theme?: (string) | undefined;
   }>;
 }
 
@@ -58,9 +60,9 @@ export interface SocialContent {
   platform: SocialPlatform;
   contentType: ContentType;
   content: string;
-  hashtags?: string[];
-  media?: { type: 'image' | 'video' | 'link'; url: string }[];
-  scheduledTime?: Date;
+  hashtags?: (string[]) | undefined;
+  media?: ({ type: 'image' | 'video' | 'link'; url: string }[]) | undefined;
+  scheduledTime?: (Date) | undefined;
   frequency: FrequencyType;
   metadata: {
     generatedAt: Date;
@@ -75,8 +77,8 @@ export interface SocialMediaProfile {
   username: string;
   displayName: string;
   apiConnected: boolean;
-  followers?: number;
-  lastPosted?: Date;
+  followers?: (number) | undefined;
+  lastPosted?: (Date) | undefined;
 }
 
 const SOCIAL_MEDIA_PROFILES: SocialMediaProfile[] = [
@@ -235,10 +237,10 @@ export class SocialMediaManager {
   static async generateContent(
     frequency: FrequencyType,
     options: {
-      platform?: SocialPlatform;
-      theme?: string;
-      tone?: SocialContent['metadata']['tone'];
-      customContext?: string;
+      platform?: (SocialPlatform) | undefined;
+      theme?: (string) | undefined;
+      tone?: (SocialContent['metadata']['tone']) | undefined;
+      customContext?: (string) | undefined;
     } = {}
   ): Promise<{ proposals: SocialContent[]; summary: string }> {
     console.log(`[SocialManager] Generando contenido ${frequency} para plataforma: ${options.platform || 'todas'}`);
@@ -428,7 +430,7 @@ export class SocialMediaManager {
   /**
    * Rechaza una propuesta
    */
-  static async rejectProposal(proposalId: string, reason?: string): Promise<boolean> {
+  static async rejectProposal(proposalId: string, reason?: (string) | undefined): Promise<boolean> {
     return await ProposalQueue.rejectProposal(proposalId, reason);
   }
 
@@ -502,7 +504,7 @@ export class SocialMediaManager {
     try {
       const jsonMatch = response.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]) as { posts?: WeeklyDraft[] };
+        const parsed = JSON.parse(jsonMatch[0]) as { posts?: (WeeklyDraft[]) | undefined };
         return parsed.posts ?? [];
       }
     } catch (e) {

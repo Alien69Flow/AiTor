@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Info, RefreshCw, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -45,11 +46,11 @@ export function MarketSignalsPanel() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("crypto-signals", {
+      const { data, error } = await invokeService("crypto-signals", {
         body: { action: "polymarket" },
       });
       if (error) throw error;
-      const rows = (data as { polymarket?: unknown } | null)?.polymarket;
+      const rows = (data as { polymarket?: (unknown) | undefined } | null)?.polymarket;
       setEvents(Array.isArray(rows) ? (rows as MarketEventLike[]) : []);
     } catch (e) {
       console.error(e);

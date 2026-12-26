@@ -83,10 +83,10 @@ export const ROLE_LABELS: Record<AircraftRole, string> = {
 
 /** Lo mínimo que hace falta para clasificar un contacto. */
 export interface AircraftIdentity {
-  icao24?: string | null;
-  callsign?: string | null;
-  aircraftType?: string | null;
-  aircraftCategory?: string | null;
+  icao24?: (string | null) | undefined;
+  callsign?: (string | null) | undefined;
+  aircraftType?: (string | null) | undefined;
+  aircraftCategory?: (string | null) | undefined;
 }
 
 /**

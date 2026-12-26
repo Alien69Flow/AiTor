@@ -161,10 +161,10 @@ export interface ViewSpan {
  */
 export function viewSpan(input: {
   altitudeM: number;
-  metresPerPixel?: number;
-  viewportWidthPx?: number;
-  fovYRad?: number;
-  aspect?: number;
+  metresPerPixel?: (number) | undefined;
+  viewportWidthPx?: (number) | undefined;
+  fovYRad?: (number) | undefined;
+  aspect?: (number) | undefined;
 }): ViewSpan {
   const { altitudeM, metresPerPixel, viewportWidthPx } = input;
   const fovYRad = Number.isFinite(input.fovYRad) && (input.fovYRad as number) > 0 ? (input.fovYRad as number) : Math.PI / 3;
@@ -193,7 +193,7 @@ export function viewSpan(input: {
  * (2·asin(R/(R+h))) no pasa del menor de los dos campos de visión; por eso se
  * calcula en vez de tabularse.
  */
-export function describeView(altitudeM: number, view: { fovYRad?: number; aspect?: number } = {}): string {
+export function describeView(altitudeM: number, view: { fovYRad?: (number) | undefined; aspect?: (number) | undefined } = {}): string {
   if (!Number.isFinite(altitudeM)) return "Sin datos";
 
   const fovYRad = Number.isFinite(view.fovYRad) && (view.fovYRad as number) > 0 ? (view.fovYRad as number) : Math.PI / 3;

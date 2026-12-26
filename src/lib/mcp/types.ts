@@ -17,20 +17,20 @@ export const MCP_TIER_RANK: Record<McpTier, number> = { free: 0, pro: 1, dao: 2 
  *  entienden tanto MCP como la API de Gemini (objeto plano de propiedades). */
 export interface JsonSchema {
   type: "object";
-  properties?: Record<string, JsonSchemaProperty>;
-  required?: string[];
-  additionalProperties?: boolean;
+  properties?: (Record<string, JsonSchemaProperty>) | undefined;
+  required?: (string[]) | undefined;
+  additionalProperties?: (boolean) | undefined;
   [key: string]: unknown;
 }
 
 export interface JsonSchemaProperty {
   type: "string" | "number" | "integer" | "boolean" | "array" | "object";
-  description?: string;
-  enum?: string[];
-  items?: JsonSchemaProperty;
-  minimum?: number;
-  maximum?: number;
-  default?: unknown;
+  description?: (string) | undefined;
+  enum?: (string[]) | undefined;
+  items?: (JsonSchemaProperty) | undefined;
+  minimum?: (number) | undefined;
+  maximum?: (number) | undefined;
+  default?: (unknown) | undefined;
 }
 
 export interface McpToolDefinition {
@@ -40,7 +40,7 @@ export interface McpToolDefinition {
   description: string;
   inputSchema: JsonSchema;
   /** Plan mínimo que puede verla y ejecutarla. Por defecto, `free`. */
-  minTier?: McpTier;
+  minTier?: (McpTier) | undefined;
 }
 
 export interface McpTextContent {
@@ -51,9 +51,9 @@ export interface McpTextContent {
 export interface McpToolResult {
   content: McpTextContent[];
   /** `true` cuando la herramienta falló al ejecutarse (no es un error de protocolo). */
-  isError?: boolean;
+  isError?: (boolean) | undefined;
   /** Mismo contenido que `content`, ya parseado, para quien no quiera releer texto. */
-  structuredContent?: Record<string, unknown>;
+  structuredContent?: (Record<string, unknown>) | undefined;
 }
 
 export interface McpServerInfo {
@@ -64,15 +64,15 @@ export interface McpServerInfo {
 
 export interface JsonRpcRequest {
   jsonrpc: "2.0";
-  id?: string | number | null;
+  id?: (string | number | null) | undefined;
   method: string;
-  params?: Record<string, unknown>;
+  params?: (Record<string, unknown>) | undefined;
 }
 
 export interface JsonRpcErrorBody {
   code: number;
   message: string;
-  data?: unknown;
+  data?: (unknown) | undefined;
 }
 
 export type JsonRpcResponse =

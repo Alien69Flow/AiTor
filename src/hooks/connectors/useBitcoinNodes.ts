@@ -21,10 +21,10 @@ export interface BitcoinNode {
 }
 
 interface BitcoinNodesPayload {
-  total?: number;
-  countries?: { code: string; count: number }[];
-  unavailable?: boolean;
-  reason?: string | null;
+  total?: (number) | undefined;
+  countries?: ({ code: string; count: number }[]) | undefined;
+  unavailable?: (boolean) | undefined;
+  reason?: (string | null) | undefined;
 }
 
 /** Centro de la caja `[minLat, minLon, maxLat, maxLon]` del país. */

@@ -87,7 +87,7 @@ const FIELDS = { title: "title", summary: "summary", evidence: "evidence", activ
  */
 export function normalizeThreadRef(raw: unknown): ThreadRef | null {
   if (typeof raw !== "object" || raw === null) return null;
-  const { surface, externalId } = raw as { surface?: unknown; externalId?: unknown };
+  const { surface, externalId } = raw as { surface?: (unknown) | undefined; externalId?: (unknown) | undefined };
   if (surface !== "telegram" && surface !== "web") return null;
   if (typeof externalId !== "string" || !THREAD_TOKEN.test(externalId)) return null;
   if (!externalId.startsWith(PREFIX[surface])) return null;
@@ -152,7 +152,7 @@ export function rollUpSummary(
 }
 
 function usableTurn(raw: unknown): raw is HistoryMessage {
-  const turn = raw as { role?: unknown; content?: unknown };
+  const turn = raw as { role?: (unknown) | undefined; content?: (unknown) | undefined };
   return (
     (turn?.role === "user" || turn?.role === "assistant") &&
     typeof turn.content === "string" &&

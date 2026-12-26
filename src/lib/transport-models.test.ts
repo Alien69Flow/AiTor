@@ -25,7 +25,7 @@ interface GlbHeader {
   json: {
     meshes: { primitives: { attributes: Record<string, number>; indices: number }[] }[];
     accessors: { count: number; type: string; componentType: number; bufferView: number }[];
-    bufferViews: { byteLength: number; byteOffset?: number }[];
+    bufferViews: { byteLength: number; byteOffset?: (number) | undefined }[];
     buffers: { byteLength: number }[];
   };
   binLength: number;
@@ -61,7 +61,7 @@ describe("modelos 3D de transporte", () => {
         expect.arrayContaining(["POSITION", "NORMAL", "COLOR_0"]),
       );
 
-      const positions = glb.json.accessors[primitive.attributes.POSITION];
+      const positions = glb.json.accessors[primitive.attributes["POSITION"]];
       const indices = glb.json.accessors[primitive.indices];
       expect(positions.type).toBe("VEC3");
       expect(positions.count).toBeGreaterThan(20);

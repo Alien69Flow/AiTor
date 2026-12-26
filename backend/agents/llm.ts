@@ -2,9 +2,9 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 export interface GeminiModelOptions {
   /** Por defecto `gemini-2.5-flash`, el que entra en el plan gratuito. */
-  modelName?: string;
-  maxOutputTokens?: number;
-  temperature?: number;
+  modelName?: (string) | undefined;
+  maxOutputTokens?: (number) | undefined;
+  temperature?: (number) | undefined;
 }
 
 /**

@@ -55,7 +55,7 @@ const PROVIDER_LABEL: Record<SocialProvider, string> = {
   wechat: "WeChat",
 };
 
-const PROVIDER_ICON: Record<SocialProvider, (props: { className?: string }) => JSX.Element> = {
+const PROVIDER_ICON: Record<SocialProvider, (props: { className?: (string) | undefined }) => JSX.Element> = {
   google: GoogleIcon,
   apple: AppleIcon,
   microsoft: MicrosoftIcon,
@@ -132,13 +132,13 @@ const authSchema = z.object({
 
 interface AuthMethodsProps {
   /** Where the OAuth callback should land. Defaults to the current origin. */
-  redirectTo?: string;
+  redirectTo?: (string) | undefined;
   /** Renders the email + password form under the social buttons. */
-  showEmailForm?: boolean;
+  showEmailForm?: (boolean) | undefined;
   /** Two columns on wide cards, four on the full page. */
-  columns?: 2 | 4;
-  onSignedIn?: () => void;
-  className?: string;
+  columns?: (2 | 4) | undefined;
+  onSignedIn?: (() => void) | undefined;
+  className?: (string) | undefined;
 }
 
 /**

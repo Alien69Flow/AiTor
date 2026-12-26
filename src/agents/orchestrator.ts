@@ -14,7 +14,7 @@ export interface WorkflowInput {
   subagents: SubAgentRegistry;
   knowledge: KnowledgeBase;
   /** Pasajes por delegación. Tres es lo que cabe en una respuesta legible. */
-  limit?: number;
+  limit?: (number) | undefined;
 }
 
 /**

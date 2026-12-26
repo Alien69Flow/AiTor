@@ -3,9 +3,9 @@ import { useState, useEffect } from "react";
 export interface UserLocation {
   lat: number;
   lon: number;
-  city?: string;
-  country?: string;
-  accuracy?: number;
+  city?: (string) | undefined;
+  country?: (string) | undefined;
+  accuracy?: (number) | undefined;
 }
 
 export function useUserLocation() {

@@ -1,0 +1,130 @@
+{
+  "functions": [
+    {
+      "name": "air-traffic",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "cesium-tiles",
+      "classification": "unknown",
+      "signal": "unknown: no executable caller",
+      "outcome": "left"
+    },
+    {
+      "name": "chat",
+      "classification": "external caller",
+      "signal": "external caller: Telegram and health API depend on URL",
+      "outcome": "left"
+    },
+    {
+      "name": "chat-thread",
+      "classification": "unknown",
+      "signal": "unknown: no confirmed caller",
+      "outcome": "left"
+    },
+    {
+      "name": "crypto-feed",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "crypto-price",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "crypto-signals",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "firecrawl-osint",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "firecrawl-search",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "github-proxy",
+      "classification": "external caller",
+      "signal": "external caller: API MCP depends on URL",
+      "outcome": "left"
+    },
+    {
+      "name": "globe-feeds",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "marine-traffic",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "noaa-space-weather",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "openweather",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "osint-aggregator",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "ufo-feed",
+      "classification": "cron target",
+      "signal": "cron target: trusted scheduler refresh",
+      "outcome": "left"
+    },
+    {
+      "name": "verify-crypto-payment",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "verify-dao-holdings",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "wallet-auth",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "weather-grid",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    },
+    {
+      "name": "web3-recipient",
+      "classification": "internal-only",
+      "signal": "internal-only: confirmed owned frontend consumer; custom Response contract",
+      "outcome": "migrated"
+    }
+  ]
+}

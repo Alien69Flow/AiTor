@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { useAppKit } from "@reown/appkit/react";
@@ -38,7 +39,7 @@ export function useDaoAccess() {
       const signature = await signMessageAsync({ message, account: address as `0x${string}` });
       // Necesita saber quién eres, así que va al proyecto de identidad: el
       // gateway del proyecto de datos no puede validar este token.
-      const { data, error: fnError } = await authClient.functions.invoke("verify-dao-holdings", {
+      const { data, error: fnError } = await invokeService("verify-dao-holdings", {
         body: { address, message, signature },
       });
       if (fnError) throw new Error(fnError.message);

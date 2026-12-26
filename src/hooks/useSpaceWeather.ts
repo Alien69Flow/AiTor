@@ -41,7 +41,7 @@ export function useSpaceWeather(intervalMs = 120_000) {
           const latest = raw[raw.length - 1];
           const value = Array.isArray(latest)
             ? latest[1]
-            : (latest as { Kp?: unknown } | null)?.Kp;
+            : (latest as { Kp?: (unknown) | undefined } | null)?.Kp;
           const kp = typeof value === "number" ? value : Number(value);
           kpIndex = Number.isFinite(kp) ? kp : 0;
         }

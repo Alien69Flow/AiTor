@@ -21,9 +21,9 @@ import type { JsonRpcRequest, McpTier } from "./types";
 
 export interface McpCaller {
   tier: McpTier;
-  db?: McpDatabase;
+  db?: (McpDatabase) | undefined;
   /** Identidad verificada, cuando el montaje la conoce: la cuota es por usuario. */
-  userId?: string;
+  userId?: (string) | undefined;
 }
 
 export interface McpAgentResult {
@@ -36,9 +36,9 @@ export interface McpHttpOptions {
   /** Devuelve el llamante verificado, o null si no hay sesión válida. */
   resolveCaller: (request: Request) => Promise<McpCaller | null>;
   /** Ejecuta el bucle con el modelo. Sin esto, sólo se sirve el protocolo. */
-  agent?: (prompt: string, caller: McpCaller) => Promise<McpAgentResult>;
+  agent?: ((prompt: string, caller: McpCaller) => Promise<McpAgentResult>) | undefined;
   /** Inyectable para pruebas. */
-  fetchImpl?: typeof fetch;
+  fetchImpl?: (typeof fetch) | undefined;
 }
 
 const CORS_HEADERS = {
@@ -86,7 +86,7 @@ export function createMcpHttpHandler(options: McpHttpOptions) {
       return json(response);
     }
 
-    const prompt = (body as { prompt?: unknown } | null)?.prompt;
+    const prompt = (body as { prompt?: (unknown) | undefined } | null)?.prompt;
     if (typeof prompt === "string" && prompt.trim()) {
       if (!options.agent) {
         return json({ error: "El agente no está configurado en este despliegue" }, 501);

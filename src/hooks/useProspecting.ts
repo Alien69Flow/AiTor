@@ -3,23 +3,23 @@ import { useCallback, useState } from "react";
 export interface Prospect {
   id: string;
   name: string;
-  username?: string;
+  username?: (string) | undefined;
   platform: "twitter" | "linkedin" | "facebook" | "instagram";
-  bio?: string;
+  bio?: (string) | undefined;
   followers: number;
-  location?: string;
+  location?: (string) | undefined;
   verified: boolean;
   lastSeen: Date;
   /** Engagement signals that suggest buying intent */
   intentScore: number; // 0-100
   topics: string[]; // detected interest areas
-  profileUrl?: string;
+  profileUrl?: (string) | undefined;
 }
 
 export type ProspectionResult = {
   success: boolean;
   prospects: Prospect[];
-  error?: string;
+  error?: (string) | undefined;
   executedAt: Date;
 };
 
@@ -40,7 +40,7 @@ export function useProspecting() {
   const searchTwitter = useCallback(
     async (query: string, maxResults = 10): Promise<Prospect[]> => {
       // Try env-provided bearer token first
-      const bearer = process.env.TWITTER_BEARER_TOKEN;
+      const bearer = process.env["TWITTER_BEARER_TOKEN"];
       if (!bearer) {
         console.warn("[TWITTER] No TWITTER_BEARER_TOKEN env var – returning empty results");
         return [];
@@ -84,8 +84,8 @@ export function useProspecting() {
   );
 
   const searchLinkedIn = useCallback(
-    async (company?: string, location?: string, maxResults = 10): Promise<Prospect[]> => {
-      const token = process.env.LINKEDIN_ACCESS_TOKEN;
+    async (company?: (string) | undefined, location?: (string) | undefined, maxResults = 10): Promise<Prospect[]> => {
+      const token = process.env["LINKEDIN_ACCESS_TOKEN"];
       if (!token) {
         console.warn("[LINKEDIN] No LINKEDIN_ACCESS_TOKEN env var – returning empty results");
         return [];
@@ -132,7 +132,7 @@ export function useProspecting() {
   );
 
   const prospect = useCallback(
-    async (platform: "twitter" | "linkedin", query: string, options?: { maxResults?: number }): Promise<ProspectionResult> => {
+    async (platform: "twitter" | "linkedin", query: string, options?: ({ maxResults?: number }) | undefined | undefined }): Promise<ProspectionResult> => {
       setLoading(true);
       setLastResult({ success: false, prospects: [], error: "", executedAt: new Date() });
 

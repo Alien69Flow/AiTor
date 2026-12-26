@@ -36,8 +36,8 @@ export function UnoGame({
 	best = 0,
 	onRun,
 }: {
-	best?: number;
-	onRun?: (score: number) => void;
+	best?: (number) | undefined;
+	onRun?: ((score: number) => void) | undefined;
 }) {
 	const [state, setState] = useState<UnoState>(() => unoStart(Math.floor(Date.now() % 90_000)));
 	const [marca, setMarca] = useState(best);

@@ -154,7 +154,7 @@ export const SUPERCLUSTER_NODES: ClusterNode[] = [
 export interface StageFact {
   title: string;
   rows: { label: string; value: string }[];
-  note?: string;
+  note?: (string) | undefined;
 }
 
 /**

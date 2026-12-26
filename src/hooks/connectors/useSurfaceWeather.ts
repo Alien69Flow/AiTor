@@ -64,13 +64,15 @@ const OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
 interface OpenMeteoResponse {
   latitude: number;
   longitude: number;
-  current?: {
+  current?: ({
     time: string;
     surface_pressure?: number;
     wind_speed_10m?: number;
     wind_direction_10m?: number;
     temperature_2m?: number;
     relative_humidity_2m?: number;
+  }) | undefinedber) | undefined;
+    relative_humidity_2m?: (number) | undefined;
   };
 }
 

@@ -19,7 +19,7 @@ import type { McpToolDefinition, McpToolResult, McpTier } from "@/lib/mcp";
  */
 
 /** Endpoint del agente. Se puede apuntar al backend Node en desarrollo. */
-const AGENT_ENDPOINT = (import.meta.env.VITE_MCP_ENDPOINT as string) || "/api/mcp";
+const AGENT_ENDPOINT = (import.meta.env["VITE_MCP_ENDPOINT"] as string) || "/api/mcp";
 
 async function sessionToken(): Promise<string | null> {
   const { data } = await authClient.auth.getSession();
@@ -84,7 +84,7 @@ const GITHUB_READ_ACTIONS = [
  *    allowlist, y exige rol `admin`. Ahí sí hace falta la sesión.
  */
 async function githubCall(params: Record<string, unknown>): Promise<unknown> {
-  const action = typeof params.action === "string" ? params.action : "";
+  const action = typeof params["action"] === "string" ? params["action"] : "";
   if ((GITHUB_READ_ACTIONS as readonly string[]).includes(action)) {
     return publicGithubCall(params);
   }
@@ -104,7 +104,7 @@ async function githubCall(params: Record<string, unknown>): Promise<unknown> {
   });
 
   const payload = (await response.json().catch(() => null)) as
-    | { error?: string; message?: string }
+    | { error?: (string) | undefined; message?: (string) | undefined }
     | null;
 
   if (response.status === 404) {
@@ -131,7 +131,7 @@ async function publicGithubCall(params: Record<string, unknown>): Promise<unknow
   });
 
   const payload = (await response.json().catch(() => null)) as
-    | { error?: string; message?: string }
+    | { error?: (string) | undefined; message?: (string) | undefined }
     | null;
 
   if (response.status === 404) {
@@ -153,7 +153,7 @@ export async function getSessionTier(): Promise<McpTier> {
   if (!userId) return DEFAULT_TIER;
   try {
     const rows = await restSelect("profiles", "tier", 1, { id: userId });
-    const tier = rows[0]?.tier;
+    const tier = rows[0]?.["tier"];
     return tier === "pro" || tier === "dao" ? tier : DEFAULT_TIER;
   } catch {
     return DEFAULT_TIER;
@@ -212,13 +212,13 @@ export interface AgentVideo {
 export interface AgentAnswer {
   answer: string;
   /** Monólogo del modelo antes de responder; vacío si no lo publicó. */
-  reasoning?: string;
+  reasoning?: (string) | undefined;
   /** Imágenes que generaron las herramientas durante el turno. */
-  images?: AgentImage[];
+  images?: (AgentImage[]) | undefined;
   /** Música o voz generada durante el turno. */
-  audios?: AgentAudio[];
+  audios?: (AgentAudio[]) | undefined;
   /** Clips de vídeo generados durante el turno. */
-  videos?: AgentVideo[];
+  videos?: (AgentVideo[]) | undefined;
   toolCalls: Array<{ name: string; args: Record<string, unknown>; isError: boolean }>;
 }
 
@@ -229,34 +229,34 @@ export interface AgentAnswer {
  * servidor descarta), así que el hook sólo tiene que añadirlo al mensaje.
  */
 export interface AgentStreamHandlers {
-  onDelta?: (text: string) => void;
+  onDelta?: ((text: string) => void) | undefined;
   /**
    * Razonamiento del modelo, en su propio canal: llega antes que la respuesta
    * y nunca se mezcla con ella. El chat lo pinta plegado.
    */
-  onThought?: (text: string) => void;
+  onThought?: ((text: string) => void) | undefined;
   /** Imagen recién generada por una herramienta, en cuanto está lista. */
-  onImage?: (image: AgentImage) => void;
+  onImage?: ((image: AgentImage) => void) | undefined;
   /** Audio recién generado (música o voz). */
-  onAudio?: (audio: AgentAudio) => void;
+  onAudio?: ((audio: AgentAudio) => void) | undefined;
   /** Clip listo, por el mismo camino que la imagen. */
-  onVideo?: (video: AgentVideo) => void;
-  onTool?: (name: string, isError: boolean) => void;
+  onVideo?: ((video: AgentVideo) => void) | undefined;
+  onTool?: ((name: string, isError: boolean) => void) | undefined;
 }
 
 interface AgentStreamEvent {
-  type?: string;
-  text?: string;
-  name?: string;
-  isError?: boolean;
-  answer?: string;
-  reasoning?: string;
+  type?: (string) | undefined;
+  text?: (string) | undefined;
+  name?: (string) | undefined;
+  isError?: (boolean) | undefined;
+  answer?: (string) | undefined;
+  reasoning?: (string) | undefined;
   /** Evento `image`: base64 aparte para no tocar el texto de la respuesta. */
-  mimeType?: string;
-  data?: string;
-  alt?: string;
-  message?: string;
-  toolCalls?: AgentAnswer["toolCalls"];
+  mimeType?: (string) | undefined;
+  data?: (string) | undefined;
+  alt?: (string) | undefined;
+  message?: (string) | undefined;
+  toolCalls?: (AgentAnswer["toolCalls"]) | undefined;
 }
 
 /**

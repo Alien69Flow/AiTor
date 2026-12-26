@@ -12,11 +12,11 @@ export interface NasaEvent {
 
 /** One event of the NASA EONET v3 feed (geometry is chronological). */
 interface EonetEvent {
-  id?: string;
-  title?: string;
-  link?: string;
-  categories?: { title?: string }[];
-  geometry?: { date?: string; coordinates?: [number, number] }[];
+  id?: (string) | undefined;
+  title?: (string) | undefined;
+  link?: (string) | undefined;
+  categories?: ({ title?: string }[]) | undefined undefined }[];
+  geometry?: ({ date?: string; coordinates?: [number, number] }[]) | undefineder, number]) | undefined }[];
 }
 
 const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=30";

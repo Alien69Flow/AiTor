@@ -34,7 +34,7 @@ describe("cinturones de Van Allen", () => {
   });
 
   it("un anillo tiene los puntos pedidos y todos a su radio", () => {
-    const ring-3 = beltRing(3.5, 60);
+    const ring = beltRing(3.5, 60);
     expect(ring.points).toHaveLength(60);
     for (const point of ring.points) {
       expect(Math.hypot(point.x, point.y, point.z)).toBeCloseTo(3.5, 6);
@@ -43,7 +43,7 @@ describe("cinturones de Van Allen", () => {
 
   it("el plano del anillo es el del ecuador magnético, no el geográfico", () => {
     const axis = dipoleAxis();
-    const ring-3 = beltRing(5.5, 120);
+    const ring = beltRing(5.5, 120);
     for (const point of ring.points) {
       const dot = point.x * axis.x + point.y * axis.y + point.z * axis.z;
       expect(Math.abs(dot)).toBeLessThan(1e-9);

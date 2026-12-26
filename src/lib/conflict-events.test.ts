@@ -17,7 +17,7 @@ import {
  *  - el navegador pide `/api/gdelt` con el tema y la ventana, no GDELT a pelo.
  */
 
-const feature = (name: string, lat: number, lon: number, date: string, tone?: number) => ({
+const feature = (name: string, lat: number, lon: number, date: string, tone?: (number) | undefined) => ({
   geometry: { type: "Point", coordinates: [lon, lat] as [number, number] },
   properties: {
     name,

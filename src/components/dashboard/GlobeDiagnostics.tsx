@@ -10,7 +10,7 @@ interface Diagnostics {
   owmLatLonWorking: boolean;
   airTrafficWorking: boolean;
   marineTrafficWorking: boolean;
-  layerStats: Record<string, { active: boolean; error?: string }>;
+  layerStats: Record<string, { active: boolean; error?: (string) | undefined }>;
 }
 
 export function GlobeDiagnostics() {
@@ -35,7 +35,7 @@ export function GlobeDiagnostics() {
     // Test OpenWeatherMap tile
     try {
       const tileRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/openweather?tile=clouds_new&z=4&x=8&y=5`,
+        `/api/services/openweather?tile=clouds_new&z=4&x=8&y=5`,
         {
           headers: {
             apikey: SUPABASE_KEY,
@@ -57,7 +57,7 @@ export function GlobeDiagnostics() {
     // Test OpenWeatherMap lat/lon
     try {
       const weatherRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/openweather?lat=41.6&lon=-0.9`,
+        `/api/services/openweather?lat=41.6&lon=-0.9`,
         {
           headers: {
             apikey: SUPABASE_KEY,
@@ -80,7 +80,7 @@ export function GlobeDiagnostics() {
     // Test Air Traffic
     try {
       const airRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/air-traffic`,
+        `/api/services/air-traffic`,
         {
           headers: {
             apikey: SUPABASE_KEY,
@@ -98,7 +98,7 @@ export function GlobeDiagnostics() {
     // Test Marine Traffic
     try {
       const marineRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/marine-traffic`,
+        `/api/services/marine-traffic`,
         {
           headers: {
             apikey: SUPABASE_KEY,

@@ -92,8 +92,8 @@ export function TacticalConsole({
   forceExpanded,
   onClose,
 }: {
-  forceExpanded?: boolean;
-  onClose?: () => void;
+  forceExpanded?: (boolean) | undefined;
+  onClose?: (() => void) | undefined;
 }) {
   const sw = useSpaceWeather();
   const [internalExpanded, setInternalExpanded] = useState(false);

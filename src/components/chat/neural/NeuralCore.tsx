@@ -845,9 +845,9 @@ function Panel({
 }: {
   title: string;
   icon: ReactNode;
-  aside?: ReactNode;
+  aside?: (ReactNode) | undefined;
   children: ReactNode;
-  className?: string;
+  className?: (string) | undefined;
 }) {
   return (
     <section className={`border border-border/60 bg-card/45 p-2.5 backdrop-blur-xl ${className}`}>
@@ -863,7 +863,7 @@ function Panel({
   );
 }
 
-function Stat({ label, value, tone = "primary" }: { label: string; value: string; tone?: "primary" | "secondary" }) {
+function Stat({ label, value, tone = "primary" }: { label: string; value: string; tone?: ("primary" | "secondary") | undefined }) {
   return (
     <div className="flex items-baseline justify-between gap-2 font-mono text-[9px]">
       <span className="text-muted-foreground">{label}</span>

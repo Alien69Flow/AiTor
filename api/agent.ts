@@ -51,7 +51,7 @@ export interface LookupOutput {
 
 function isLookupInput(input: unknown): input is LookupInput {
   if (typeof input !== "object" || input === null) return false;
-  const question = (input as { question?: unknown }).question;
+  const question = (input as { question?: (unknown) | undefined }).question;
   return typeof question === "string" && question.trim().length > 0;
 }
 
@@ -120,7 +120,7 @@ export async function runAgent(
 export function answerFrom(run: WorkflowRunResult): string | null {
   const output = run.outputs[0]?.output;
   if (typeof output !== "object" || output === null) return null;
-  const context = (output as { context?: unknown }).context;
+  const context = (output as { context?: (unknown) | undefined }).context;
   return typeof context === "string" ? context : null;
 }
 

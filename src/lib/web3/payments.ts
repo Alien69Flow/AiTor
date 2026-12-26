@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tier } from "@/lib/globe-layers";
 import {
@@ -35,7 +36,7 @@ const cached: Record<string, RecipientInfo> = {};
 export async function resolvePaymentRecipient(chain: PayChain): Promise<RecipientInfo> {
 	const key = `${PAYMENT_DOMAIN}:${chain}`;
 	if (cached[key]) return cached[key];
-	const { data, error } = await supabase.functions.invoke("web3-recipient", {
+	const { data, error } = await invokeService("web3-recipient", {
 		body: { domain: PAYMENT_DOMAIN, chain },
 	});
 	if (error) throw new Error(error.message);

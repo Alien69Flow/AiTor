@@ -14,12 +14,12 @@ export interface AIModel {
    * `available: true` escrito a mano era una afirmación sin evidencia, y con
    * una clave revocada el modelo seguía apareciendo vivo.
    */
-  routable?: boolean;
-  oracleType?: 'primary' | 'advanced' | 'blockchain' | 'external';
-  oracleIcon?: string;
-  contextWindow?: string;
-  speed?: 'instant' | 'fast' | 'medium' | 'slow';
-  recommended?: boolean;
+  routable?: (boolean) | undefined;
+  oracleType?: ('primary' | 'advanced' | 'blockchain' | 'external') | undefined;
+  oracleIcon?: (string) | undefined;
+  contextWindow?: (string) | undefined;
+  speed?: ('instant' | 'fast' | 'medium' | 'slow') | undefined;
+  recommended?: (boolean) | undefined;
 }
 
 export const AI_MODELS: AIModel[] = [

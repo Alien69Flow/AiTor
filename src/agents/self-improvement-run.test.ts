@@ -157,7 +157,7 @@ describe("camino real de la puerta", () => {
       result.audit.some(
         (event) =>
           event.type === "approval_required" &&
-          (event.data as { approved?: boolean }).approved === true,
+          (event.data as { approved?: (boolean) | undefined }).approved === true,
       ),
     ).toBe(true);
   });

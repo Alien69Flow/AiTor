@@ -11,10 +11,10 @@ type StageStatus = "loading" | "ready" | "error";
 interface LiveStageProps {
   signal: LiveSignal;
   /** Reason already recorded for this signal, if a previous attempt failed. */
-  blockedReason?: string | null;
+  blockedReason?: (string | null) | undefined;
   onUnavailable: (signal: LiveSignal, reason: string) => void;
   /** El reproductor arrancó: la cámara emite, aunque el informe semanal diga que no. */
-  onLive?: (signal: LiveSignal) => void;
+  onLive?: ((signal: LiveSignal) => void) | undefined;
 }
 
 /**

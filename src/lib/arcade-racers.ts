@@ -59,7 +59,7 @@ export interface KartState {
 
 export interface KartInput {
   steer: -1 | 0 | 1;
-  brake?: boolean;
+  brake?: (boolean) | undefined;
 }
 
 export function kartStart(): KartState {

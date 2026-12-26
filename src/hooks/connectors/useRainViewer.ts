@@ -13,7 +13,7 @@ export interface RainViewerData {
 
 interface RainViewerApi {
   host: string;
-  radar?: { past?: RainViewerFrame[]; nowcast?: RainViewerFrame[] };
+  radar?: ({ past?: RainViewerFrame[]; nowcast?: RainViewerFrame[] }) | undefinedViewerFrame[]) | undefined };
 }
 
 const RAINVIEWER_URL = "https://api.rainviewer.com/public/weather-maps.json";

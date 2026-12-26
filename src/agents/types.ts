@@ -32,7 +32,7 @@ export interface Citation extends Passage {
 export interface KnowledgeBase {
   readonly documents: ProjectDocument[];
   /** Pasajes más relevantes para la pregunta, ya ordenados. */
-  retrieve(question: string, limit?: number): Citation[];
+  retrieve(question: string, limit?: (number) | undefined): Citation[];
 }
 
 /** Lo que el orquestador entrega al sub-agente para que trabaje. */
@@ -62,7 +62,7 @@ export interface SubAgentRegistry {
 
 export interface SkillTask {
   question: string;
-  limit?: number;
+  limit?: (number) | undefined;
 }
 
 /** Lo que el orquestador presta a la skill: por aquí sale la delegación. */

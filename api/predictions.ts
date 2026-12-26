@@ -62,10 +62,10 @@ export interface VenueRequest {
   venue: VenueId;
   limit: number;
   /** Polymarket: evento cuyas opciones se quieren listar. */
-  slug?: string | null;
+  slug?: (string | null) | undefined;
   /** Polymarket: token del CLOB para el histórico de precios. */
-  token?: string | null;
-  interval?: PredictionInterval | null;
+  token?: (string | null) | undefined;
+  interval?: (PredictionInterval | null) | undefined;
 }
 
 /**
@@ -137,9 +137,9 @@ export function parseReaderPayload(text: string): unknown {
 
 /** Desenvuelve el sobre `{ data: { content } }` del lector si lo hubiera. */
 function unwrapReaderEnvelope(payload: unknown): unknown {
-  const data = (payload as { data?: unknown })?.data;
+  const data = (payload as { data?: (unknown) | undefined })?.data;
   if (!data || typeof data !== "object" || Array.isArray(data) || !("content" in data)) return payload;
-  const { content, httpStatus } = data as { content?: unknown; httpStatus?: unknown };
+  const { content, httpStatus } = data as { content?: (unknown) | undefined; httpStatus?: (unknown) | undefined };
   if (typeof httpStatus === "number" && (httpStatus < 200 || httpStatus >= 300)) {
     throw new Error(`el lector recibió HTTP ${httpStatus} del origen`);
   }
@@ -224,9 +224,9 @@ function compactGammaMarket(market: unknown): Record<string, unknown> | null {
 
 function compactGammaEvent(event: unknown): Record<string, unknown> | null {
   const base = pickFields(event, GAMMA_EVENT_FIELDS);
-  const markets = (event as { markets?: unknown })?.markets;
+  const markets = (event as { markets?: (unknown) | undefined })?.markets;
   if (!base || !Array.isArray(markets)) return base;
-  base.markets = markets
+  base["markets"] = markets
     .slice(0, GAMMA_MAX_MARKETS)
     .map(compactGammaMarket)
     .filter((market): market is Record<string, unknown> => market !== null);
@@ -241,7 +241,7 @@ function compactGammaEvent(event: unknown): Record<string, unknown> | null {
 export function compactGammaPayload(payload: unknown): unknown {
   if (Array.isArray(payload)) {
     const rows = payload as unknown[];
-    const isEventList = rows.some((row) => Array.isArray((row as { markets?: unknown })?.markets));
+    const isEventList = rows.some((row) => Array.isArray((row as { markets?: (unknown) | undefined })?.markets));
     const compacted = rows
       .map((row) => (isEventList ? compactGammaEvent(row) : compactGammaMarket(row)))
       .filter((row): row is Record<string, unknown> => row !== null);
@@ -249,7 +249,7 @@ export function compactGammaPayload(payload: unknown): unknown {
     // que un array vacío silencioso.
     return compacted.length ? compacted : payload;
   }
-  const markets = (payload as { markets?: unknown } | null)?.markets;
+  const markets = (payload as { markets?: (unknown) | undefined } | null)?.markets;
   if (Array.isArray(markets)) {
     const compacted = markets
       .map(compactGammaMarket)
@@ -292,9 +292,9 @@ export const GAMMA_READER_MAX_EVENTS = 30;
 export const VENUE_CACHE_SECONDS = 60;
 
 export interface VenueFetchDeps {
-  fetchImpl?: typeof fetch;
-  timeoutMs?: number;
-  readerTimeoutMs?: number;
+  fetchImpl?: (typeof fetch) | undefined;
+  timeoutMs?: (number) | undefined;
+  readerTimeoutMs?: (number) | undefined;
 }
 
 export interface VenueResult {
@@ -303,14 +303,14 @@ export interface VenueResult {
   body: unknown;
   egress: Egress;
   /** Detalle del último fallo, útil para el cliente y para depurar. */
-  reason?: string;
+  reason?: (string) | undefined;
 }
 
 async function requestJson(
   fetchImpl: typeof fetch,
   url: string,
   timeoutMs: number,
-): Promise<{ ok: boolean; status: number; body: unknown; reason?: string }> {
+): Promise<{ ok: boolean; status: number; body: unknown; reason?: (string) | undefined }> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -384,15 +384,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const query = req.query ?? {};
-  const venue = query.venue;
+  const venue = query["venue"];
   if (!isVenueId(venue)) {
     res.status(400).json({ error: "unknown venue; use polymarket, kalshi or limitless" });
     return;
   }
 
-  const slug = typeof query.slug === "string" ? query.slug : null;
-  const token = typeof query.token === "string" ? query.token : null;
-  const interval = typeof query.interval === "string" ? query.interval : null;
+  const slug = typeof query["slug"] === "string" ? query["slug"] : null;
+  const token = typeof query["token"] === "string" ? query["token"] : null;
+  const interval = typeof query["interval"] === "string" ? query["interval"] : null;
 
   if (slug !== null && !isSafeSlug(slug)) {
     res.status(400).json({ error: "slug inválido" });
@@ -408,7 +408,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   const safeInterval: PredictionInterval | null = interval !== null && isSafeInterval(interval) ? interval : null;
 
-  const limit = typeof query.limit === "string" ? Number(query.limit) : 25;
+  const limit = typeof query["limit"] === "string" ? Number(query["limit"]) : 25;
 
   try {
     const result = await fetchVenue({ venue, limit, slug, token, interval: safeInterval });

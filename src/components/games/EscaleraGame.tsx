@@ -21,7 +21,7 @@ const JUMP_KEYS = ["Space", "ArrowUp", "KeyW"];
  * le da uno por fotograma del reloj. Así un tirón del navegador no atraviesa
  * plataformas, que es justo lo que la prueba de `platformer.ts` vigila.
  */
-export function EscaleraGame({ seed = 1 }: { seed?: number }) {
+export function EscaleraGame({ seed = 1 }: { seed?: (number) | undefined }) {
 	const [run, setRun] = useState<PlatformerState>(() => createPlatformer(seed));
 	const [best, setBest] = useState(() => readArcadeBest("escalera-orbital"));
 	const [playing, setPlaying] = useState(false);

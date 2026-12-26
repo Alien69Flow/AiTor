@@ -59,9 +59,9 @@ export interface PassOptions {
    * hay nada que comparar y la pasada se rechaza: no se da por bueno lo que no
    * se ha medido.
    */
-  readonly measure?: (outputs: readonly ToolResult[]) => EvalReport;
-  readonly maxSteps?: number;
-  readonly now?: () => Date;
+  readonly measure?: ((outputs: readonly ToolResult[]) => EvalReport) | undefined;
+  readonly maxSteps?: (number) | undefined;
+  readonly now?: (() => Date) | undefined;
 }
 
 export type PassStatus = "rejected" | "waiting_approval" | "promoted";

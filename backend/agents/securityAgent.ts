@@ -21,7 +21,7 @@ export interface SecurityFinding {
   description: string;
   affected: string;
   recommendation: string;
-  references?: string[];
+  references?: (string[]) | undefined;
 }
 
 export interface SecurityReport {
@@ -38,7 +38,7 @@ export interface SecurityReport {
   };
   findings: SecurityFinding[];
   recommendations: string[];
-  nextScan?: Date;
+  nextScan?: (Date) | undefined;
 }
 
 const securityPrompt = PromptTemplate.fromTemplate(`
@@ -80,20 +80,20 @@ Analiza y responde en formato JSON:
 
 /** `npm audit --json`: severidad con su recuento y desglose por paquete. */
 interface NpmAuditSeverity {
-  count?: number;
-  byDependency?: Record<string, NpmAuditDependency>;
+  count?: (number) | undefined;
+  byDependency?: (Record<string, NpmAuditDependency>) | undefined;
 }
 
 /** Dependencia dentro de un bloque de severidad de `npm audit`. */
 interface NpmAuditDependency {
-  vulns?: string[];
+  vulns?: (string[]) | undefined;
 }
 
 /** Entrada de `npm outdated --json`. */
 interface NpmOutdatedPackage {
-  current?: string;
-  latest?: string;
-  wanted?: string;
+  current?: (string) | undefined;
+  latest?: (string) | undefined;
+  wanted?: (string) | undefined;
 }
 
 export class SecurityAgent {

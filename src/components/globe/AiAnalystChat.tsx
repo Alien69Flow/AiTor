@@ -10,8 +10,8 @@ interface ChatMessage {
 }
 
 interface AiAnalystChatProps {
-  onSendMessage?: (text: string) => void;
-  className?: string;
+  onSendMessage?: ((text: string) => void) | undefined;
+  className?: (string) | undefined;
 }
 
 const SUGGESTIONS = [

@@ -22,9 +22,9 @@ import type { McpDatabase, McpTier } from "../src/lib/mcp";
 export interface McpRouterConfig {
   supabaseUrl: string;
   supabaseAnonKey: string;
-  geminiKey?: string;
+  geminiKey?: (string) | undefined;
   /** Inyectable para pruebas: evita salir a la red. */
-  fetchImpl?: typeof fetch;
+  fetchImpl?: (typeof fetch) | undefined;
 }
 
 interface Caller {
@@ -49,7 +49,7 @@ export function createMcpRouter(config: McpRouterConfig): Router {
         signal: AbortSignal.timeout(8_000),
       });
       if (!response.ok) return null;
-      const user = (await response.json()) as { id?: string };
+      const user = (await response.json()) as { id?: (string) | undefined };
       return typeof user.id === "string" ? user.id : null;
     } catch {
       return null;
@@ -113,7 +113,7 @@ export function createMcpRouter(config: McpRouterConfig): Router {
       return res.status(401).json({ error: "No autorizado" });
     }
 
-    const body = req.body as { jsonrpc?: string; method?: string; prompt?: string } | undefined;
+    const body = req.body as { jsonrpc?: (string) | undefined; method?: (string) | undefined; prompt?: (string) | undefined } | undefined;
 
     if (body && typeof body.prompt === "string" && body.prompt.trim()) {
       if (!config.geminiKey) {

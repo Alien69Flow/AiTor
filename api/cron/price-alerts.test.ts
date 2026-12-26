@@ -90,12 +90,12 @@ function call(headers: Record<string, string> = {}, method = "GET"): Promise<Res
 function stubNetwork(
   prices: Record<string, number> | null,
   telegramOk = true,
-  extra: { usgs?: unknown; gdelt?: unknown } = {},
+  extra: { usgs?: (unknown) | undefined; gdelt?: (unknown) | undefined } = {},
 ) {
-  const calls: { url: string; body?: string }[] = [];
+  const calls: { url: string; body?: (string) | undefined }[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: RequestInit) => {
+    vi.fn(async (url: string, init?: (RequestInit) | undefined) => {
       const target = String(url);
       calls.push({ url: target, body: init?.body ? String(init.body) : undefined });
       if (target.includes("coingecko")) {
@@ -130,7 +130,7 @@ function stubNetwork(
   return calls;
 }
 
-const telegramCalls = (calls: { url: string; body?: string }[]) =>
+const telegramCalls = (calls: { url: string; body?: (string) | undefined }[]) =>
   calls.filter((call) => call.url.includes("api.telegram.org"));
 
 beforeEach(() => {

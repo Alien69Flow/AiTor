@@ -53,13 +53,13 @@ export interface LiveSignal {
   category: LiveCategoryId;
   videoId: string;
   /** Channel id, used for the always-current `live_stream?channel=` embed. */
-  channelId?: string;
+  channelId?: (string) | undefined;
   /** Live state measured when this list was verified. */
   liveAtBuild: boolean;
   location: string;
   /** Public page of the stream, used as the fallback when embedding fails. */
   pageUrl: string;
-  note?: string;
+  note?: (string) | undefined;
 }
 
 export const LIVE_VERIFIED_ON = "25 oct 2026";

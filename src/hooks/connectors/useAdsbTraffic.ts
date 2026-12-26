@@ -17,10 +17,10 @@ export function useAdsbTraffic(enabled: boolean, intervalMs = 15_000, maxAircraf
   return usePolledConnector<Flight[]>(
     async () => {
       const { data, error } = await supabase.functions.invoke<{
-        flights?: Flight[];
-        unavailable?: boolean;
-        reason?: string | null;
-        mock?: boolean;
+        flights?: (Flight[]) | undefined;
+        unavailable?: (boolean) | undefined;
+        reason?: (string | null) | undefined;
+        mock?: (boolean) | undefined;
       }>("air-traffic", { body: {} });
 
       if (error) throw new Error(error.message);

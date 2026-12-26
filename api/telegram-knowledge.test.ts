@@ -48,7 +48,7 @@ function stubFetch(messages: string[]): { chatBodies: Array<Record<string, unkno
   const chatBodies: Array<Record<string, unknown>> = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
+    vi.fn(async (url: string, init?: ({ method?: string; body?: string }) | undefinedody?: (string) | undefined }) => {
       const target = String(url);
       if (target.includes("/functions/v1/chat")) {
         chatBodies.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);

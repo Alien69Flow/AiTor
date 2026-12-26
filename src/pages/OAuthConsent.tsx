@@ -8,13 +8,13 @@ import { Helmet } from "react-helmet-async";
 
 /** Respuesta del endpoint experimental de consentimiento OAuth. */
 type OAuthPayload = {
-  redirect_url?: string;
-  redirect_to?: string;
-  scope?: string;
-  client?: { name?: string; client_name?: string; redirect_uri?: string };
+  redirect_url?: (string) | undefined;
+  redirect_to?: (string) | undefined;
+  scope?: (string) | undefined;
+  client?: ({ name?: string; client_name?: string; redirect_uri?: string }) | undefinedned; redirect_uri?: (string) | undefined };
 };
 
-type OAuthError = { message?: string } | null;
+type OAuthError = { message?: (string) | undefined } | null;
 
 type OAuthApi = {
   getAuthorizationDetails: (id: string) => Promise<{ data: OAuthPayload | null; error: OAuthError }>;

@@ -89,7 +89,7 @@ export function miningPoints(state: MiningState): number {
 
 export interface WithdrawalResult {
 	ok: boolean;
-	reason?: string;
+	reason?: (string) | undefined;
 	state: MiningState;
 }
 

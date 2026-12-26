@@ -18,7 +18,7 @@ export const wagmiConfig = wagmiAdapter.wagmiConfig;
 let initialized = false;
 
 export function initAppKit() {
-  if (initialized) return;
+  if (typeof window === "undefined" || initialized) return;
   initialized = true;
   createAppKit({
     adapters: [wagmiAdapter],

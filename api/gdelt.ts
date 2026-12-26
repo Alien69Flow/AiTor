@@ -103,7 +103,7 @@ class UpstreamError extends Error {
   status: number;
   retryAfter?: string;
 
-  constructor(status: number, message: string, retryAfter?: string) {
+  constructor(status: number, message: string, retryAfter?: (string) | undefined) {
     super(message);
     this.status = status;
     this.retryAfter = retryAfter;

@@ -38,10 +38,10 @@ interface NuforcSnapshot {
   dateFrom: string | null;
   dateTo: string | null;
   /** Newest sighting in the source dataset, and how old it is. */
-  datasetLatest?: string | null;
-  datasetAgeDays?: number | null;
+  datasetLatest?: (string | null) | undefined;
+  datasetAgeDays?: (number | null) | undefined;
   /** The mirror has not grown past `STALE_DAYS`; the UI says so. */
-  stale?: boolean;
+  stale?: (boolean) | undefined;
   records: { date: string; location: string; shape: string | null; duration: string | null; summary: string }[];
 }
 

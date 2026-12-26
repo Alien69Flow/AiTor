@@ -139,7 +139,7 @@ export interface ModelHealth {
   available: boolean;
   reason: ModelSignal;
   /** Sólo en el informe con `probe=1`: lo que pasó al llamar de verdad. */
-  probe?: OracleProbe;
+  probe?: (OracleProbe) | undefined;
 }
 
 export interface ChatHealth {
@@ -151,7 +151,7 @@ export interface ChatHealth {
   defaultModel: string;
   fallbackModel: string;
   /** Presente sólo con `probe=1`: llamada mínima real a cada oráculo. */
-  probe?: { at: string; ok: number; total: number };
+  probe?: ({ at: string; ok: number; total: number }) | undefined;
 }
 
 /**
@@ -226,7 +226,7 @@ export interface OracleProbe {
   status: number | null;
   ms: number;
   /** Motivo recortado y sin credenciales. */
-  error?: string;
+  error?: (string) | undefined;
 }
 
 /** Lo que el handler inyecta: la llamada real, para poder probar sin red. */
@@ -257,7 +257,7 @@ function safeError(error: unknown, status: number | null): string {
 export async function probeOracles(
   env: (name: string) => string | undefined,
   call: OracleProbeCall,
-  options: { timeoutMs?: number; now?: () => number; models?: readonly string[] } = {},
+  options: { timeoutMs?: (number) | undefined; now?: (() => number) | undefined; models?: (readonly string[]) | undefined } = {},
 ): Promise<OracleProbe[]> {
   const timeoutMs = options.timeoutMs ?? 12_000;
   const now = options.now ?? (() => Date.now());

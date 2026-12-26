@@ -281,8 +281,8 @@ export interface Attempt<Ok> {
   ok: boolean;
   /** Código HTTP; `0` significa que ni hubo respuesta (clave ausente, red). */
   status: number;
-  errorText?: string;
-  value?: Ok;
+  errorText?: (string) | undefined;
+  value?: (Ok) | undefined;
 }
 
 export interface ResolvedAttempt<Ok> {

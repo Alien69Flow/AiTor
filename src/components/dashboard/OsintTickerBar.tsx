@@ -4,9 +4,9 @@ import type { NasaEvent } from "@/hooks/useNasaEvents";
 import type { TickerItem } from "@/hooks/useUnifiedIntel";
 
 interface OsintTickerBarProps {
-  tickerItems?: TickerItem[];
-  earthquakes?: Earthquake[];
-  nasaEvents?: NasaEvent[];
+  tickerItems?: (TickerItem[]) | undefined;
+  earthquakes?: (Earthquake[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
 }
 
 export function OsintTickerBar({ tickerItems = [], earthquakes = [], nasaEvents = [] }: OsintTickerBarProps) {
@@ -41,7 +41,7 @@ export function OsintTickerBar({ tickerItems = [], earthquakes = [], nasaEvents 
     return fallback;
   })();
 
-  const tagColor = (sev?: TickerItem["severity"]) => {
+  const tagColor = (sev?: (TickerItem["severity"]) | undefined) => {
     if (sev === "CRITICAL") return "#f87171";
     if (sev === "HIGH") return "#fb923c";
     if (sev === "MEDIUM") return "#fbbf24";

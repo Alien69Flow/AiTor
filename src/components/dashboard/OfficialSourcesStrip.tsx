@@ -26,7 +26,7 @@ function Chip({ label, url, desc }: { label: string; url: string; desc: string }
 }
 
 interface OfficialSourcesStripProps {
-  className?: string;
+  className?: (string) | undefined;
 }
 
 /**
@@ -88,7 +88,7 @@ export function OfficialSourcesStrip({ className = "" }: OfficialSourcesStripPro
 }
 
 /** Historical record: documented cases with the archive that holds each file. */
-export function HistoricCasesStrip({ className = "" }: { className?: string }) {
+export function HistoricCasesStrip({ className = "" }: { className?: (string) | undefined }) {
   return (
     <section aria-label="Registro histórico" className={`flex flex-col gap-2 ${className}`}>
       <div className="flex items-center gap-1.5">

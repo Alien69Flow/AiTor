@@ -31,13 +31,13 @@ export const maxDuration = 60;
 
 // Proyecto de identidad: firma la sesión y tiene `profiles`.
 const AUTH_URL =
-  process.env.AUTH_SUPABASE_URL ||
-  process.env.VITE_AUTH_SUPABASE_URL ||
+  process.env["AUTH_SUPABASE_URL"] ||
+  process.env["VITE_AUTH_SUPABASE_URL"] ||
   "https://pnyigikagdxqaogbiift.supabase.co";
 
 const AUTH_KEY =
-  process.env.AUTH_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.VITE_AUTH_SUPABASE_PUBLISHABLE_KEY ||
+  process.env["AUTH_SUPABASE_PUBLISHABLE_KEY"] ||
+  process.env["VITE_AUTH_SUPABASE_PUBLISHABLE_KEY"] ||
   "sb_publishable_c4VVYw8uPzt7-24KvOre6A_91csa5Xp";
 
 /**
@@ -46,9 +46,9 @@ const AUTH_KEY =
  * arranque en frío no se queda con un valor vacío de la primera carga.
  */
 const rawGeminiKey = () =>
-  process.env.GEMINI_API_KEY ||
-  process.env.GOOGLE_API_KEY ||
-  process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+  process.env["GEMINI_API_KEY"] ||
+  process.env["GOOGLE_API_KEY"] ||
+  process.env["GOOGLE_GENERATIVE_AI_API_KEY"] ||
   "";
 
 /**
@@ -102,8 +102,8 @@ interface ToolDefinition {
 
 interface ToolResult {
   content: { type: "text"; text: string }[];
-  isError?: boolean;
-  structuredContent?: Record<string, unknown>;
+  isError?: (boolean) | undefined;
+  structuredContent?: (Record<string, unknown>) | undefined;
   /**
    * Imagen recién generada, para el cliente.
    *
@@ -112,18 +112,18 @@ interface ToolResult {
    * leer) y engordaría cada ronda. `runAgentStream` la emite como evento
    * `image` y al modelo sólo le llega que ya se mostró.
    */
-  image?: { mimeType: string; data: string; alt: string };
+  image?: ({ mimeType: string; data: string; alt: string }) | undefined;
   /**
    * Audio generado (música o voz). Igual que la imagen: viaja al navegador por
    * su propio canal y el modelo sólo ve un `note` de que ya está en pantalla.
    */
-  audio?: { mimeType: string; data: string; alt: string };
+  audio?: ({ mimeType: string; data: string; alt: string }) | undefined;
   /**
    * Clip ya generado, con el mismo trato que imagen y audio: el base64 nunca
    * entra en `structuredContent` (el modelo no puede leer megas de vídeo) y se
    * emite como evento `video` para que el chat lo reproduzca.
    */
-  video?: { mimeType: string; data: string; alt: string };
+  video?: ({ mimeType: string; data: string; alt: string }) | undefined;
 }
 
 /** Catálogo en orden. Se exporta para que las pruebas lo comprueben sin red. */
@@ -431,7 +431,7 @@ async function verifiedUserId(token: string): Promise<string | null> {
       signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) return null;
-    const user = (await response.json()) as { id?: unknown };
+    const user = (await response.json()) as { id?: (unknown) | undefined };
     return typeof user.id === "string" ? user.id : null;
   } catch {
     return null;
@@ -481,7 +481,7 @@ async function resolveCaller(authorization: string | undefined, ip: string): Pro
   let tier: Tier = "free";
   try {
     const rows = await selectRows(token, "profiles", "tier", 1, { id: userId });
-    const value = rows[0]?.tier;
+    const value = rows[0]?.["tier"];
     if (value === "pro" || value === "dao") tier = value;
   } catch {
     // Sin tabla o sin permiso de lectura el plan es el gratuito: un fallo de
@@ -513,16 +513,16 @@ function encodeRepoPath(path: unknown): string {
  * ampliar la cuota; sin él, la lectura funciona igual contra el límite anónimo.
  */
 async function githubRead(params: Record<string, unknown>): Promise<unknown> {
-  const owner = typeof params.owner === "string" ? params.owner : DEFAULT_OWNER;
-  const repo = typeof params.repo === "string" ? params.repo : DEFAULT_REPO;
-  const action = typeof params.action === "string" ? params.action : "tree";
+  const owner = typeof params["owner"] === "string" ? params["owner"] : DEFAULT_OWNER;
+  const repo = typeof params["repo"] === "string" ? params["repo"] : DEFAULT_REPO;
+  const action = typeof params["action"] === "string" ? params["action"] : "tree";
   if (!/^[\w.-]{1,100}$/.test(owner) || !/^[\w.-]{1,100}$/.test(repo)) {
     throw new Error("Repositorio inválido: owner y repo deben ser nombres de GitHub");
   }
-  const path = encodeRepoPath(params.path);
-  const branch = typeof params.branch === "string" ? params.branch : undefined;
+  const path = encodeRepoPath(params["path"]);
+  const branch = typeof params["branch"] === "string" ? params["branch"] : undefined;
   const ref = encodeURIComponent(
-    typeof params.ref === "string" ? params.ref : branch || "main",
+    typeof params["ref"] === "string" ? params["ref"] : branch || "main",
   );
   const base = `${GITHUB_API}/repos/${owner}/${repo}`;
 
@@ -541,7 +541,7 @@ async function githubRead(params: Record<string, unknown>): Promise<unknown> {
   const url = urls[action];
   if (!url) throw new Error(`Acción de lectura no permitida: ${action}`);
 
-  const token = process.env.GITHUB_TOKEN || process.env.GITHUB_PAT || "";
+  const token = process.env["GITHUB_TOKEN"] || process.env["GITHUB_PAT"] || "";
   const response = await fetch(url, {
     headers: {
       accept: "application/vnd.github+json",
@@ -553,7 +553,7 @@ async function githubRead(params: Record<string, unknown>): Promise<unknown> {
   });
 
   const payload = (await response.json().catch(() => null)) as
-    | { message?: string }
+    | { message?: (string) | undefined }
     | unknown[]
     | null;
 
@@ -582,7 +582,7 @@ async function githubCall(caller: Caller, params: Record<string, unknown>): Prom
   if (!caller.userId || !caller.token) {
     throw new Error("GitHub necesita una sesión iniciada en el agente");
   }
-  const action = typeof params.action === "string" ? params.action : "";
+  const action = typeof params["action"] === "string" ? params["action"] : "";
   if (READ_ACTIONS.includes(action)) {
     return githubRead(params);
   }
@@ -598,7 +598,7 @@ async function githubCall(caller: Caller, params: Record<string, unknown>): Prom
   });
 
   const payload = (await response.json().catch(() => null)) as
-    | { error?: string; message?: string }
+    | { error?: (string) | undefined; message?: (string) | undefined }
     | null;
 
   if (response.status === 404) {
@@ -627,9 +627,9 @@ function branchName(title: string, now = new Date()): string {
 
 function targetRepo(args: Record<string, unknown>) {
   const owner =
-    typeof args.owner === "string" && args.owner.trim() ? args.owner.trim() : DEFAULT_OWNER;
+    typeof args["owner"] === "string" && args["owner"].trim() ? args["owner"].trim() : DEFAULT_OWNER;
   const name =
-    typeof args.repo === "string" && args.repo.trim() ? args.repo.trim() : DEFAULT_REPO;
+    typeof args["repo"] === "string" && args["repo"].trim() ? args["repo"].trim() : DEFAULT_REPO;
   return { owner, repo: name };
 }
 
@@ -646,37 +646,37 @@ const READ_ACTIONS = [
 ];
 
 async function runGitRepo(args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
-  const action = typeof args.action === "string" ? args.action : "tree";
+  const action = typeof args["action"] === "string" ? args["action"] : "tree";
   if (!READ_ACTIONS.includes(action)) throw new Error(`Acción de lectura no permitida: ${action}`);
   const { owner, repo } = targetRepo(args);
   const data = await githubCall(caller, {
     action,
     owner,
     repo,
-    path: typeof args.path === "string" ? args.path : undefined,
-    branch: typeof args.branch === "string" ? args.branch : undefined,
-    ref: typeof args.branch === "string" ? args.branch : undefined,
+    path: typeof args["path"] === "string" ? args["path"] : undefined,
+    branch: typeof args["branch"] === "string" ? args["branch"] : undefined,
+    ref: typeof args["branch"] === "string" ? args["branch"] : undefined,
   });
   return ok({ owner, repo, action, data });
 }
 
 async function runGitPropose(args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
-  const title = typeof args.title === "string" ? args.title.trim() : "";
-  const path = typeof args.path === "string" ? args.path.trim().replace(/^\/+/, "") : "";
-  const content = typeof args.content === "string" ? args.content : "";
+  const title = typeof args["title"] === "string" ? args["title"].trim() : "";
+  const path = typeof args["path"] === "string" ? args["path"].trim().replace(/^\/+/, "") : "";
+  const content = typeof args["content"] === "string" ? args["content"] : "";
   if (!title || !path) throw new Error("`title` y `path` son obligatorios");
   if (!content.trim()) throw new Error("`content` está vacío: no hay cambio que proponer");
   if (path.includes("..")) throw new Error("La ruta no puede salirse del repositorio");
 
   const { owner, repo } = targetRepo(args);
-  const base = typeof args.base === "string" && args.base.trim() ? args.base.trim() : "main";
+  const base = typeof args["base"] === "string" && args["base"].trim() ? args["base"].trim() : "main";
   const head = branchName(title);
   const message =
-    typeof args.message === "string" && args.message.trim() ? args.message.trim() : title;
-  const body = typeof args.body === "string" ? args.body : "";
+    typeof args["message"] === "string" && args["message"].trim() ? args["message"].trim() : title;
+  const body = typeof args["body"] === "string" ? args["body"] : "";
 
   const baseRef = (await githubCall(caller, { action: "get_ref", owner, repo, branch: base })) as {
-    object?: { sha?: string };
+    object?: ({ sha?: string }) | undefined | undefined };
   };
   const baseSha = baseRef?.object?.sha;
   if (!baseSha) throw new Error(`No pude leer la rama ${base}`);
@@ -698,7 +698,7 @@ async function runGitPropose(args: Record<string, unknown>, caller: Caller): Pro
       repo,
       path,
       branch: base,
-    })) as { sha?: string };
+    })) as { sha?: (string) | undefined };
     existingSha = existing?.sha;
   } catch {
     existingSha = undefined;
@@ -724,7 +724,7 @@ async function runGitPropose(args: Record<string, unknown>, caller: Caller): Pro
     title,
     body,
     draft: true,
-  })) as { number?: number; html_url?: string };
+  })) as { number?: (number) | undefined; html_url?: (string) | undefined };
 
   return ok({
     owner,
@@ -765,7 +765,7 @@ type ParsedTle = { name: string; line1: string; line2: string };
 function positionOf(tle: ParsedTle, date: Date): { lat: number; lon: number; altKm: number } | null {
   try {
     const satrec = satellite.twoline2satrec(tle.line1, tle.line2);
-    if (!satrec || (satrec as { error?: number }).error) return null;
+    if (!satrec || (satrec as { error?: (number) | undefined }).error) return null;
     const pv = satellite.propagate(satrec, date);
     if (!pv || typeof pv.position === "boolean" || !pv.position) return null;
     const geo = satellite.eciToGeodetic(
@@ -782,9 +782,9 @@ function positionOf(tle: ParsedTle, date: Date): { lat: number; lon: number; alt
 }
 
 async function runSatellites(args: Record<string, unknown>): Promise<ToolResult> {
-  const group = args.group === "active" ? "active" : "stations";
-  const match = typeof args.match === "string" ? args.match.trim().toUpperCase() : "";
-  const limit = asInt(args.limit, 10, 1, 50);
+  const group = args["group"] === "active" ? "active" : "stations";
+  const match = typeof args["match"] === "string" ? args["match"].trim().toUpperCase() : "";
+  const limit = asInt(args["limit"], 10, 1, 50);
 
   const response = await fetch(TLE_URL[group], { signal: AbortSignal.timeout(12_000) });
   if (!response.ok) throw new Error(`CelesTrak respondió ${response.status}`);
@@ -820,13 +820,13 @@ async function runSatellites(args: Record<string, unknown>): Promise<ToolResult>
 
 async function runOsint(args: Record<string, unknown>): Promise<ToolResult> {
   const query =
-    typeof args.query === "string" && args.query.trim()
-      ? args.query.trim()
+    typeof args["query"] === "string" && args["query"].trim()
+      ? args["query"].trim()
       : "(conflict OR strike OR missile OR sanctions OR election OR market OR inflation OR crypto OR UAP OR satellite)";
-  const timespan = ["1h", "6h", "24h", "7d"].includes(String(args.timespan))
-    ? String(args.timespan)
+  const timespan = ["1h", "6h", "24h", "7d"].includes(String(args["timespan"]))
+    ? String(args["timespan"])
     : "24h";
-  const limit = asInt(args.limit, 15, 1, 50);
+  const limit = asInt(args["limit"], 15, 1, 50);
 
   const url =
     `${GDELT_DOC}?query=${encodeURIComponent(query)}` +
@@ -839,7 +839,7 @@ async function runOsint(args: Record<string, unknown>): Promise<ToolResult> {
   if (!response.ok) throw new Error(`GDELT respondió ${response.status}`);
 
   const payload = (await response.json()) as {
-    articles?: { title?: string; url?: string; domain?: string; seendate?: string; tone?: string | number }[];
+    articles?: ({ title?: string; url?: string; domain?: string; seendate?: string; tone?: string | number }[]) | undefinedndate?: (string) | undefined; tone?: (string | number) | undefined }[];
   };
 
   const articles = (payload.articles ?? [])
@@ -919,13 +919,13 @@ function pollenLevelOf(grains: number): number {
 }
 
 interface WeatherCurrent {
-  time?: string;
+  time?: (string) | undefined;
   [key: string]: unknown;
 }
 
 interface WeatherResponse {
-  current?: WeatherCurrent;
-  hourly?: { time?: string[]; precipitation_probability?: (number | null)[]; precipitation?: (number | null)[] };
+  current?: (WeatherCurrent) | undefined;
+  hourly?: ({ time?: string[]; precipitation_probability?: (number | null)[]; precipitation?: (number | null)[] }) | undefinedtation?: ((number | null)[]) | undefined };
 }
 
 /** Una fuente opcional caída no puede tumbar la herramienta. */
@@ -940,9 +940,9 @@ async function optionalWeather(url: string): Promise<WeatherResponse | null> {
 }
 
 async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
-  let lat = asNumber(args.lat);
-  let lon = asNumber(args.lon);
-  let name = typeof args.place === "string" ? args.place.trim() : "";
+  let lat = asNumber(args["lat"]);
+  let lon = asNumber(args["lon"]);
+  let name = typeof args["place"] === "string" ? args["place"].trim() : "";
 
   if (lat === null || lon === null) {
     if (!name) throw new Error("Indica `place` (nombre) o `lat` + `lon`");
@@ -952,7 +952,7 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
     );
     if (!response.ok) throw new Error(`El buscador de lugares respondió ${response.status}`);
     const payload = (await response.json()) as {
-      results?: { name?: string; latitude?: number; longitude?: number; country_code?: string }[];
+      results?: ({ name?: string; latitude?: number; longitude?: number; country_code?: string }[]) | undefineder) | undefined; country_code?: (string) | undefined }[];
     };
     const hit = payload.results?.[0];
     if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {
@@ -975,10 +975,10 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
   const now = forecast.current;
   if (!now) throw new Error("Open-Meteo no devolvió el estado actual");
 
-  const temperatureC = asNumber(now.temperature_2m) ?? 0;
-  const humidityPercent = asNumber(now.relative_humidity_2m) ?? 0;
-  const windKmh = asNumber(now.wind_speed_10m) ?? 0;
-  const precipitationMm = asNumber(now.precipitation) ?? 0;
+  const temperatureC = asNumber(now["temperature_2m"]) ?? 0;
+  const humidityPercent = asNumber(now["relative_humidity_2m"]) ?? 0;
+  const windKmh = asNumber(now["wind_speed_10m"]) ?? 0;
+  const precipitationMm = asNumber(now["precipitation"]) ?? 0;
   const index = dryingIndexOf(temperatureC, humidityPercent, windKmh, precipitationMm);
 
   const [marine, air] = await Promise.all([
@@ -1001,7 +1001,7 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
     }
   }
 
-  const waveHeightM = asNumber(marine?.current?.wave_height);
+  const waveHeightM = asNumber(marine?.current?.["wave_height"]);
   const hourlyTime = forecast.hourly?.time ?? [];
   const probabilities = forecast.hourly?.precipitation_probability ?? [];
   const precipitations = forecast.hourly?.precipitation ?? [];
@@ -1024,8 +1024,8 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
     },
     drying: { index, verdict: dryingVerdictOf(index) },
     snow: {
-      snowDepthCm: Math.round((asNumber(now.snow_depth) ?? 0) * 100),
-      freezingLevelM: asNumber(now.freezing_level_height),
+      snowDepthCm: Math.round((asNumber(now["snow_depth"]) ?? 0) * 100),
+      freezingLevelM: asNumber(now["freezing_level_height"]),
     },
     sea:
       waveHeightM === null
@@ -1033,8 +1033,8 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
         : {
             available: true,
             waveHeightM,
-            swellHeightM: asNumber(marine?.current?.swell_wave_height),
-            seaTemperatureC: asNumber(marine?.current?.sea_surface_temperature),
+            swellHeightM: asNumber(marine?.current?.["swell_wave_height"]),
+            seaTemperatureC: asNumber(marine?.current?.["sea_surface_temperature"]),
             flag: seaFlagOf(waveHeightM),
             flagNote: "La bandera se deduce del oleaje; en playa manda la del socorrista.",
           },
@@ -1192,7 +1192,7 @@ export function pcmToWav(
  * otra velocidad.
  */
 export function parseTtsAudio(payload: {
-  candidates?: { content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[];
+  candidates?: ({ content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[]) | undefined undefined | undefined undefinedata?: (string) | undefined } }[] } }[];
 }): { data: string; mimeType: string } | null {
   const part = (payload.candidates?.[0]?.content?.parts ?? []).find(
     (candidate) => candidate.inlineData?.data,
@@ -1216,7 +1216,7 @@ export function parseTtsAudio(payload: {
  * la letra o la estructura, que se devuelven aparte.
  */
 export function parseMusicAudio(payload: {
-  steps?: { type?: string; content?: { type?: string; data?: string; text?: string; mimeType?: string }[] }[];
+  steps?: ({ type?: string; content?: { type?: string; data?: string; text?: string; mimeType?: string }[] }[]) | undefined string }[]) | undefinedstring) | undefined; mimeType?: (string) | undefined }[] }[];
 }): { data: string; mimeType: string; lyrics: string } | null {
   let audio: { data: string; mimeType: string } | null = null;
   const text: string[] = [];
@@ -1273,7 +1273,7 @@ async function generateImage(prompt: string, aspect: string): Promise<GeneratedI
     }
 
     const payload = (await response.json()) as {
-      candidates?: { content?: { parts?: GeminiPart[] } }[];
+      candidates?: ({ content?: { parts?: GeminiPart[] } }[]) | undefined undefined | undefined } }[];
     };
     const part = (payload.candidates?.[0]?.content?.parts ?? []).find(
       (candidate) => candidate.inlineData?.data,
@@ -1348,9 +1348,9 @@ async function generateSpeech(
 }
 
 async function runMusic(args: Record<string, unknown>): Promise<ToolResult> {
-  const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1_000) : "";
+  const prompt = typeof args["prompt"] === "string" ? args["prompt"].trim().slice(0, 1_000) : "";
   if (prompt.length < 3) throw new Error("`prompt` es obligatorio para componer música");
-  const duration = args.duration === "song" ? "song" : "clip";
+  const duration = args["duration"] === "song" ? "song" : "clip";
 
   const track = await generateMusic(prompt, duration);
   const note = track.lyrics
@@ -1370,9 +1370,9 @@ async function runMusic(args: Record<string, unknown>): Promise<ToolResult> {
 }
 
 async function runSpeech(args: Record<string, unknown>): Promise<ToolResult> {
-  const text = typeof args.text === "string" ? args.text.trim().slice(0, 2_000) : "";
+  const text = typeof args["text"] === "string" ? args["text"].trim().slice(0, 2_000) : "";
   if (text.length < 2) throw new Error("`text` es obligatorio para generar la voz");
-  const voice = TTS_VOICES.includes(String(args.voice)) ? String(args.voice) : "Kore";
+  const voice = TTS_VOICES.includes(String(args["voice"])) ? String(args["voice"]) : "Kore";
 
   const speech = await generateSpeech(text, voice);
   return {
@@ -1388,9 +1388,9 @@ async function runSpeech(args: Record<string, unknown>): Promise<ToolResult> {
 }
 
 async function runImage(args: Record<string, unknown>): Promise<ToolResult> {
-  const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1_200) : "";
+  const prompt = typeof args["prompt"] === "string" ? args["prompt"].trim().slice(0, 1_200) : "";
   if (prompt.length < 3) throw new Error("`prompt` es obligatorio para generar una imagen");
-  const aspect = IMAGE_ASPECTS.includes(String(args.aspect)) ? String(args.aspect) : "1:1";
+  const aspect = IMAGE_ASPECTS.includes(String(args["aspect"])) ? String(args["aspect"]) : "1:1";
 
   const generated = await generateImage(prompt, aspect);
   return {
@@ -1432,7 +1432,7 @@ export function aemetKeyState(value: string | undefined): "ok" | "missing" {
   return value && value.trim().length > 0 ? "ok" : "missing";
 }
 
-const rawAemetKey = () => process.env.AEMET_API_KEY || "";
+const rawAemetKey = () => process.env["AEMET_API_KEY"] || "";
 
 export type AemetEnvelope =
   | { state: "ok"; dataUrl: string }
@@ -1440,9 +1440,9 @@ export type AemetEnvelope =
 
 /** Lee el sobre de AEMET: 200 con URL de datos, o el error tal cual lo cuenta. */
 export function parseAemetEnvelope(payload: {
-  estado?: number | string;
-  descripcion?: string;
-  datos?: string;
+  estado?: (number | string) | undefined;
+  descripcion?: (string) | undefined;
+  datos?: (string) | undefined;
 }): AemetEnvelope {
   const status = Number(payload?.estado ?? 0);
   if (status === 200 && typeof payload.datos === "string" && /^https?:\/\//.test(payload.datos)) {
@@ -1480,23 +1480,23 @@ export function summarizeAemetForecast(payload: unknown): {
   dias: AemetDay[];
 } {
   const first = Array.isArray(payload) ? (payload[0] as Record<string, unknown> | undefined) : undefined;
-  const prediccion = first?.prediccion as { dia?: unknown[] } | undefined;
+  const prediccion = first?.["prediccion"] as { dia?: (unknown[]) | undefined } | undefined;
   const dias: AemetDay[] = (prediccion?.dia ?? []).slice(0, 4).map((raw) => {
     const day = (raw ?? {}) as Record<string, unknown>;
-    const temperatura = (day.temperatura ?? {}) as Record<string, unknown>;
-    const prob = Array.isArray(day.probPrecipitacion)
-      ? (day.probPrecipitacion[0] as { value?: unknown } | undefined)?.value
+    const temperatura = (day["temperatura"] ?? {}) as Record<string, unknown>;
+    const prob = Array.isArray(day["probPrecipitacion"])
+      ? (day["probPrecipitacion"][0] as { value?: (unknown) | undefined } | undefined)?.value
       : undefined;
     return {
-      fecha: typeof day.fecha === "string" ? day.fecha.slice(0, 10) : "",
-      maxima: aemetNumber(temperatura.maxima),
-      minima: aemetNumber(temperatura.minima),
+      fecha: typeof day["fecha"] === "string" ? day["fecha"].slice(0, 10) : "",
+      maxima: aemetNumber(temperatura["maxima"]),
+      minima: aemetNumber(temperatura["minima"]),
       lluvia: aemetNumber(prob),
     };
   });
   return {
-    municipio: typeof first?.municipio === "string" ? first.municipio : "",
-    provincia: typeof first?.provincia === "string" ? first.provincia : "",
+    municipio: typeof first?.["municipio"] === "string" ? first["municipio"] : "",
+    provincia: typeof first?.["provincia"] === "string" ? first["provincia"] : "",
     dias,
   };
 }
@@ -1517,16 +1517,16 @@ export function summarizeAemetObservation(payload: unknown): {
   const rows = Array.isArray(payload) ? (payload as Record<string, unknown>[]) : [];
   const last = rows[rows.length - 1];
   return {
-    idema: typeof last?.idema === "string" ? last.idema : "",
-    ubi: typeof last?.ubi === "string" ? last.ubi : "",
+    idema: typeof last?.["idema"] === "string" ? last["idema"] : "",
+    ubi: typeof last?.["ubi"] === "string" ? last["ubi"] : "",
     muestras: rows.length,
     ultima: last
       ? {
-          hora: typeof last.fint === "string" ? last.fint : "",
-          temperatura: aemetNumber(last.ta),
-          humedad: aemetNumber(last.hr),
-          viento: aemetNumber(last.vv),
-          presion: aemetNumber(last.pres),
+          hora: typeof last["fint"] === "string" ? last["fint"] : "",
+          temperatura: aemetNumber(last["ta"]),
+          humedad: aemetNumber(last["hr"]),
+          viento: aemetNumber(last["vv"]),
+          presion: aemetNumber(last["pres"]),
         }
       : null,
   };
@@ -1557,7 +1557,7 @@ async function fetchAemet(resource: string): Promise<unknown> {
   if (!response.ok) throw new Error(`AEMET respondió ${response.status}`);
 
   const envelope = parseAemetEnvelope(
-    (await response.json()) as { estado?: number; descripcion?: string; datos?: string },
+    (await response.json()) as { estado?: (number) | undefined; descripcion?: (string) | undefined; datos?: (string) | undefined },
   );
   if (envelope.state === "error") {
     throw new Error(`AEMET: ${envelope.message}${envelope.status ? ` (estado ${envelope.status})` : ""}`);
@@ -1569,8 +1569,8 @@ async function fetchAemet(resource: string): Promise<unknown> {
 }
 
 async function runAemet(args: Record<string, unknown>): Promise<ToolResult> {
-  const action = args.action === "estacion" ? "estacion" : "municipio";
-  const code = String(args.code ?? "").trim();
+  const action = args["action"] === "estacion" ? "estacion" : "municipio";
+  const code = String(args["code"] ?? "").trim();
   if (!/^\d{4,5}$/.test(code)) {
     throw new Error(
       "`code` debe ser numérico: INE de 5 dígitos (28079) para previsión o idema (3195) para estación",
@@ -1648,10 +1648,11 @@ export type VideoOperationState =
  * operación que ya terminó vacía.
  */
 export function parseVideoOperation(payload: {
-  done?: boolean;
-  error?: { message?: string };
-  response?: {
+  done?: (boolean) | undefined;
+  error?: ({ message?: string }) | undefined | undefined };
+  response?: ({
     generateVideoResponse?: { generatedSamples?: { video?: { uri?: string; mimeType?: string } }[] };
+  }) | undefinedundefined | undefined undefinedype?: (string) | undefined } }[] };
   };
 }): VideoOperationState {
   if (payload.error?.message) return { state: "failed", error: payload.error.message.slice(0, 200) };
@@ -1694,7 +1695,7 @@ async function startVideo(
       continue;
     }
 
-    const payload = (await response.json()) as { name?: string };
+    const payload = (await response.json()) as { name?: (string) | undefined };
     if (payload.name) return { model, operation: payload.name };
     lastError = `${model} no devolvió el nombre de la operación`;
   }
@@ -1745,13 +1746,13 @@ const VIDEO_WAIT_NOTE =
   "recogerlo. No digas que el vídeo está listo.";
 
 async function runVideo(args: Record<string, unknown>): Promise<ToolResult> {
-  const operation = typeof args.operation === "string" ? args.operation.trim() : "";
+  const operation = typeof args["operation"] === "string" ? args["operation"].trim() : "";
   if (operation) return await collectVideo(operation);
 
-  const prompt = typeof args.prompt === "string" ? args.prompt.trim().slice(0, 1_200) : "";
+  const prompt = typeof args["prompt"] === "string" ? args["prompt"].trim().slice(0, 1_200) : "";
   if (prompt.length < 3) throw new Error("`prompt` es obligatorio para generar un vídeo");
-  const aspect = VIDEO_ASPECTS.includes(String(args.aspect)) ? String(args.aspect) : "16:9";
-  const seconds = VIDEO_SECONDS.includes(Number(args.seconds)) ? Number(args.seconds) : 6;
+  const aspect = VIDEO_ASPECTS.includes(String(args["aspect"])) ? String(args["aspect"]) : "16:9";
+  const seconds = VIDEO_SECONDS.includes(Number(args["seconds"])) ? Number(args["seconds"]) : 6;
 
   const started = await startVideo(prompt, aspect, seconds);
   return {
@@ -1831,13 +1832,13 @@ async function collectVideo(operation: string): Promise<ToolResult> {
 }
 
 async function runDbSelect(args: Record<string, unknown>, caller: Caller): Promise<ToolResult> {
-  const table = String(args.table ?? "");
+  const table = String(args["table"] ?? "");
   const allowed = READABLE_TABLES[table];
   if (!allowed) throw new Error(`Tabla no permitida: ${table}`);
 
   const requestedColumns =
-    typeof args.columns === "string" && args.columns.trim()
-      ? args.columns.split(",").map((column) => column.trim()).filter(Boolean)
+    typeof args["columns"] === "string" && args["columns"].trim()
+      ? args["columns"].split(",").map((column) => column.trim()).filter(Boolean)
       : [...allowed];
   const unknown = requestedColumns.filter((column) => !allowed.includes(column));
   if (unknown.length > 0) {
@@ -1845,7 +1846,7 @@ async function runDbSelect(args: Record<string, unknown>, caller: Caller): Promi
   }
 
   const filters: Record<string, string> = {};
-  const raw = args.filters;
+  const raw = args["filters"];
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
       if (!allowed.includes(key)) throw new Error(`No se puede filtrar ${table} por ${key}`);
@@ -1856,7 +1857,7 @@ async function runDbSelect(args: Record<string, unknown>, caller: Caller): Promi
 
   if (!caller.token) throw new Error("Necesitas iniciar sesión para leer tus datos");
 
-  const limit = asInt(args.limit, 10, 1, 50);
+  const limit = asInt(args["limit"], 10, 1, 50);
   const rows = await selectRows(caller.token, table, requestedColumns.join(","), limit, filters);
   return ok({ table, columns: requestedColumns, count: rows.length, rows });
 }
@@ -1895,7 +1896,7 @@ async function callTool(
 /* ------------------------------ protocolo ------------------------------ */
 
 function handleJsonRpc(
-  body: { id?: string | number | null; method?: string; params?: Record<string, unknown> },
+  body: { id?: (string | number | null) | undefined; method?: (string) | undefined; params?: (Record<string, unknown>) | undefined },
   caller: Caller,
 ) {
   const id = body.id ?? null;
@@ -1924,8 +1925,8 @@ function handleJsonRpc(
     case "tools/list":
       return json({ jsonrpc: "2.0", id, result: { tools: visible } });
     case "tools/call": {
-      const name = String(body.params?.name ?? "");
-      const args = (body.params?.arguments ?? {}) as Record<string, unknown>;
+      const name = String(body.params?.["name"] ?? "");
+      const args = (body.params?.["arguments"] ?? {}) as Record<string, unknown>;
       // `.catch` no es decorativo: el rechazo por plan insuficiente sale de
       // `callTool` antes de su propio try, y sin capturarlo la promesa quedaba
       // sin manejar y el handler terminaba en un 500 sin JSON-RPC de vuelta.
@@ -1980,9 +1981,9 @@ const schemaTypes: Record<string, string> = {
 };
 
 function toGeminiSchema(property: Record<string, unknown>): Record<string, unknown> {
-  const schema: Record<string, unknown> = { type: schemaTypes[String(property.type)] ?? "STRING" };
-  if (property.description) schema.description = property.description;
-  if (property.enum) schema.enum = property.enum;
+  const schema: Record<string, unknown> = { type: schemaTypes[String(property["type"])] ?? "STRING" };
+  if (property["description"]) schema["description"] = property["description"];
+  if (property["enum"]) schema["enum"] = property["enum"];
   return schema;
 }
 
@@ -1990,15 +1991,15 @@ function geminiTools(tools: ToolDefinition[]) {
   return [
     {
       functionDeclarations: tools.map((tool) => {
-        const properties = (tool.inputSchema.properties ?? {}) as Record<string, Record<string, unknown>>;
+        const properties = (tool.inputSchema["properties"] ?? {}) as Record<string, Record<string, unknown>>;
         const parameters: Record<string, unknown> = {
           type: "OBJECT",
           properties: Object.fromEntries(
             Object.entries(properties).map(([key, value]) => [key, toGeminiSchema(value)]),
           ),
         };
-        if (Array.isArray(tool.inputSchema.required) && tool.inputSchema.required.length) {
-          parameters.required = tool.inputSchema.required;
+        if (Array.isArray(tool.inputSchema["required"]) && tool.inputSchema["required"].length) {
+          parameters["required"] = tool.inputSchema["required"];
         }
         return { name: tool.name, description: tool.description, parameters };
       }),
@@ -2014,7 +2015,7 @@ async function resolveModel(): Promise<string> {
   });
   if (!response.ok) throw new Error(`Gemini /models respondió ${response.status}`);
   const payload = (await response.json()) as {
-    models?: { name: string; supportedGenerationMethods?: string[] }[];
+    models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined undefined }[];
   };
   const names = (payload.models ?? [])
     .filter((model) => (model.supportedGenerationMethods ?? []).includes("generateContent"))
@@ -2025,13 +2026,13 @@ async function resolveModel(): Promise<string> {
 }
 
 interface GeminiPart {
-  text?: string;
+  text?: (string) | undefined;
   /** Marca de razonamiento: va al panel plegable, nunca a la respuesta. */
-  thought?: boolean;
-  functionCall?: { name?: string; args?: Record<string, unknown> };
-  functionResponse?: { name: string; response: Record<string, unknown> };
+  thought?: (boolean) | undefined;
+  functionCall?: ({ name?: string; args?: Record<string, unknown> }) | undefineding, unknown>) | undefined };
+  functionResponse?: ({ name: string; response: Record<string, unknown> }) | undefined;
   /** Bytes de una imagen generada (base64) o adjunta. */
-  inlineData?: { mimeType?: string; data?: string };
+  inlineData?: ({ mimeType?: string; data?: string }) | undefinedata?: (string) | undefined };
 }
 
 async function generate(model: string, body: Record<string, unknown>) {
@@ -2046,7 +2047,7 @@ async function generate(model: string, body: Record<string, unknown>) {
     throw new Error(`Gemini ${response.status}: ${detail.slice(0, 200)}`);
   }
   const payload = (await response.json()) as {
-    candidates?: { content?: { role?: string; parts?: GeminiPart[] } }[];
+    candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined undefined(GeminiPart[]) | undefined } }[];
   };
   const content = payload.candidates?.[0]?.content;
   if (!content?.parts?.length) throw new Error("Gemini devolvió una respuesta sin partes");
@@ -2104,7 +2105,7 @@ async function* streamGenerate(model: string, body: Record<string, unknown>): As
       if (!data || data === "[DONE]") continue;
 
       let payload: {
-        candidates?: { content?: { parts?: (GeminiPart & { thought?: boolean })[] } }[];
+        candidates?: ({ content?: { parts?: (GeminiPart & { thought?: boolean })[] } }[]) | undefined undefined | undefinedundefined })[] } }[];
       };
       try {
         payload = JSON.parse(data);
@@ -2369,11 +2370,11 @@ export default async function mcp(req: VercelRequest, res: VercelResponse) {
         geminiKeyState: geminiKeyState(rawGeminiKey()),
         // Clave aparte, con su propia fila en Conexiones: AEMET es opcional.
         aemetKeyState: aemetKeyState(rawAemetKey()),
-        envVarSeen: process.env.GEMINI_API_KEY
+        envVarSeen: process.env["GEMINI_API_KEY"]
           ? "GEMINI_API_KEY"
-          : process.env.GOOGLE_API_KEY
+          : process.env["GOOGLE_API_KEY"]
             ? "GOOGLE_API_KEY"
-            : process.env.GOOGLE_GENERATIVE_AI_API_KEY
+            : process.env["GOOGLE_GENERATIVE_AI_API_KEY"]
               ? "GOOGLE_GENERATIVE_AI_API_KEY"
               : null,
         tools: TOOLS.length,
@@ -2402,11 +2403,11 @@ export default async function mcp(req: VercelRequest, res: VercelResponse) {
 
   const body = (typeof req.body === "string" ? safeParse(req.body) : req.body) as
     | {
-        id?: string | number | null;
-        method?: string;
-        params?: Record<string, unknown>;
-        prompt?: unknown;
-        stream?: unknown;
+        id?: (string | number | null) | undefined;
+        method?: (string) | undefined;
+        params?: (Record<string, unknown>) | undefined;
+        prompt?: (unknown) | undefined;
+        stream?: (unknown) | undefined;
       }
     | null;
 

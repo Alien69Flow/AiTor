@@ -3,7 +3,7 @@ import { authClient } from "@/integrations/supabase/client";
 import { TIER_RANK, type Tier } from "@/lib/globe-layers";
 import { readPlanExpiry, resolveTier, type PlanExpiry } from "@/lib/tier-access";
 
-type CreditRow = { paid_tier?: string; paid_until?: string | null };
+type CreditRow = { paid_tier?: (string) | undefined; paid_until?: (string | null) | undefined };
 
 /**
  * Fila de créditos del usuario.

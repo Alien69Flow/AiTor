@@ -14,7 +14,7 @@ function fakeGithub(overrides: Record<string, unknown> = {}) {
   const port: McpGitHub = {
     call: async (params) => {
       calls.push(params);
-      const action = String(params.action);
+      const action = String(params["action"]);
       if (action in overrides) return overrides[action];
       if (action === "get_ref") return { object: { sha: "sha-de-main" } };
       if (action === "get_file") throw new Error("GitHub: 404 Not Found");
@@ -46,7 +46,7 @@ describe("github.propose", () => {
       context(port),
     );
 
-    expect(calls.map((call) => call.action)).toEqual([
+    expect(calls.map((call) => call["action"])).toEqual([
       "get_ref",
       "create_branch",
       "get_file",
@@ -54,19 +54,19 @@ describe("github.propose", () => {
       "create_pull_request",
     ]);
 
-    const branch = calls.find((call) => call.action === "create_branch")!;
-    expect(String(branch.new_branch)).toMatch(/^aitor\/mejora-del-globo-\d{8}$/);
-    expect(branch.from_sha).toBe("sha-de-main");
+    const branch = calls.find((call) => call["action"] === "create_branch")!;
+    expect(String(branch["new_branch"])).toMatch(/^aitor\/mejora-del-globo-\d{8}$/);
+    expect(branch["from_sha"]).toBe("sha-de-main");
 
-    const write = calls.find((call) => call.action === "create_or_update_file")!;
-    expect(write.branch).toBe(branch.new_branch);
-    expect(write.sha).toBeUndefined();
-    expect(Buffer.from(String(write.content), "base64").toString("utf8")).toBe("export const a = 1;\n");
+    const write = calls.find((call) => call["action"] === "create_or_update_file")!;
+    expect(write["branch"]).toBe(branch["new_branch"]);
+    expect(write["sha"]).toBeUndefined();
+    expect(Buffer.from(String(write["content"]), "base64").toString("utf8")).toBe("export const a = 1;\n");
 
-    const pull = calls.find((call) => call.action === "create_pull_request")!;
-    expect(pull.head).toBe(branch.new_branch);
-    expect(pull.base).toBe("main");
-    expect(pull.draft).toBe(true);
+    const pull = calls.find((call) => call["action"] === "create_pull_request")!;
+    expect(pull["head"]).toBe(branch["new_branch"]);
+    expect(pull["base"]).toBe("main");
+    expect(pull["draft"]).toBe(true);
 
     expect(text(result)).toContain("https://github.com/o/r/pull/42");
   });
@@ -74,16 +74,16 @@ describe("github.propose", () => {
   it("no escribe nunca en la rama base", async () => {
     const { calls, port } = fakeGithub();
     await propose.run({ title: "t", path: "a.ts", content: "x" }, context(port));
-    const writes = calls.filter((call) => call.action === "create_or_update_file");
-    expect(writes.every((call) => call.branch !== "main")).toBe(true);
-    expect(calls.some((call) => call.action === "create_pull_request" && call.base === "main")).toBe(true);
+    const writes = calls.filter((call) => call["action"] === "create_or_update_file");
+    expect(writes.every((call) => call["branch"] !== "main")).toBe(true);
+    expect(calls.some((call) => call["action"] === "create_pull_request" && call["base"] === "main")).toBe(true);
   });
 
   it("conserva el sha cuando el fichero ya existe", async () => {
     const { calls, port } = fakeGithub({ get_file: { sha: "sha-viejo" } });
     await propose.run({ title: "t", path: "a.ts", content: "x" }, context(port));
-    const write = calls.find((call) => call.action === "create_or_update_file")!;
-    expect(write.sha).toBe("sha-viejo");
+    const write = calls.find((call) => call["action"] === "create_or_update_file")!;
+    expect(write["sha"]).toBe("sha-viejo");
   });
 
   it("rechaza rutas que se salen del repositorio y contenido vacío", async () => {

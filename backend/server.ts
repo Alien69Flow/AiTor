@@ -46,7 +46,7 @@ app.get('/health', (req, res) => {
 });
 
 // Verify the caller's Supabase JWT and return the verified user id.
-async function verifyUser(authHeader?: string): Promise<string | null> {
+async function verifyUser(authHeader?: (string) | undefined): Promise<string | null> {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   if (!config.supabaseUrl || !config.supabaseAnonKey) return null;
   try {

@@ -13,10 +13,10 @@ interface TickerItem {
   text: string;
   severity: "CRITICAL" | "HIGH" | "LOW";
   time: string;
-  kind?: "OBS" | "ÓRBITA";
-  source?: string;
-  lat?: number;
-  lon?: number;
+  kind?: ("OBS" | "ÓRBITA") | undefined;
+  source?: (string) | undefined;
+  lat?: (number) | undefined;
+  lon?: (number) | undefined;
 }
 
 const severityStyle: Record<string, string> = {
@@ -26,12 +26,12 @@ const severityStyle: Record<string, string> = {
 };
 
 interface LiveTickerProps {
-  spaceWeather?: SpaceWeather;
-  earthquakes?: Earthquake[];
-  nasaEvents?: NasaEvent[];
-  tides?: TideObservation[];
-  iss?: IssPosition | null;
-  onLocate?: (lat: number, lon: number) => void;
+  spaceWeather?: (SpaceWeather) | undefined;
+  earthquakes?: (Earthquake[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
+  tides?: (TideObservation[]) | undefined;
+  iss?: (IssPosition | null) | undefined;
+  onLocate?: ((lat: number, lon: number) => void) | undefined;
 }
 
 export function LiveTicker({ spaceWeather, earthquakes = [], nasaEvents = [], tides = [], iss, onLocate }: LiveTickerProps) {
@@ -88,7 +88,7 @@ export function LiveTicker({ spaceWeather, earthquakes = [], nasaEvents = [], ti
       try {
         const AudioContextCtor =
           window.AudioContext ??
-          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          (window as unknown as { webkitAudioContext?: (typeof AudioContext) | undefined }).webkitAudioContext;
         if (!AudioContextCtor) return;
         const ctx = new AudioContextCtor();
         const osc = ctx.createOscillator();

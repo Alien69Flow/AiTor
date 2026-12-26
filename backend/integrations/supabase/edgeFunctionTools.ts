@@ -3,8 +3,8 @@ import type { ToolDefinition } from "../../agents/runtime/toolRegistry.js";
 import { SupabaseEdgeFunctionClient } from "./edgeFunctionClient.js";
 
 export interface EdgeFunctionToolInput {
-  body?: unknown;
-  accessToken?: string;
+  body?: (unknown) | undefined;
+  accessToken?: (string) | undefined;
 }
 
 /**
@@ -14,7 +14,7 @@ export interface EdgeFunctionToolInput {
 export function createEdgeFunctionTool(
   name: string,
   description: string,
-  options: { risk?: "low" | "medium" | "high" | "critical"; requiresApproval?: boolean } = {},
+  options: { risk?: ("low" | "medium" | "high" | "critical") | undefined; requiresApproval?: (boolean) | undefined } = {},
 ): ToolDefinition<EdgeFunctionToolInput> {
   const client = new SupabaseEdgeFunctionClient();
   return {

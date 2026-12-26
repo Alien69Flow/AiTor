@@ -11,7 +11,7 @@ import { runAgentTurn, type AgentTurnFailure } from "@/services/agent-turn";
 export interface MessageSkill {
   label: string;
   ok: boolean;
-  error?: string;
+  error?: (string) | undefined;
 }
 
 export interface Message {
@@ -19,23 +19,23 @@ export interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
-  imageData?: string;
+  imageData?: (string) | undefined;
   /**
    * Razonamiento del modelo antes de la respuesta, tal cual lo publicó.
    * Se guarda aparte del contenido a propósito: es un panel plegable, no texto
    * de la respuesta, y no debe acabar en el markdown ni en el portapapeles.
    */
-  reasoning?: string;
+  reasoning?: (string) | undefined;
   /** Imágenes generadas en el turno, ya como data URLs. */
-  images?: { url: string; alt: string }[];
+  images?: ({ url: string; alt: string }[]) | undefined;
   /** Música o voz generada en el turno, ya como data URLs. */
-  audios?: { url: string; alt: string }[];
+  audios?: ({ url: string; alt: string }[]) | undefined;
   /** Clips de vídeo generados en el turno, ya como data URLs. */
-  videos?: { url: string; alt: string }[];
+  videos?: ({ url: string; alt: string }[]) | undefined;
   /** Sources this turn consulted, so the transcript shows what the answer rests on. */
-  skills?: MessageSkill[];
+  skills?: (MessageSkill[]) | undefined;
   /** Present only when the backend stream reports real provider usage. */
-  usage?: TokenUsage;
+  usage?: (TokenUsage) | undefined;
 }
 
 export interface Conversation {
@@ -137,7 +137,7 @@ export function useChat() {
   }, [messages]);
 
   const sendMessage = useCallback(
-    async (content: string, model: string, imageData?: string) => {
+    async (content: string, model: string, imageData?: (string) | undefined) => {
       if (!content.trim()) return;
 
       // A stored choice can outlive its key (rotated, removed). If the last
@@ -206,11 +206,11 @@ export function useChat() {
        * burbuja aparece con el panel plegable y el texto se rellena debajo.
        */
       const patchAgent = (chunk: {
-        text?: string;
-        thought?: string;
-        image?: { url: string; alt: string };
-        audio?: { url: string; alt: string };
-        video?: { url: string; alt: string };
+        text?: (string) | undefined;
+        thought?: (string) | undefined;
+        image?: ({ url: string; alt: string }) | undefined;
+        audio?: ({ url: string; alt: string }) | undefined;
+        video?: ({ url: string; alt: string }) | undefined;
       }) => {
         if (chunk.text) agentText += chunk.text;
         if (chunk.thought) agentReasoning += chunk.thought;
@@ -444,7 +444,7 @@ export function useChat() {
               const body = await resp.text().catch(() => "");
               let reason: string | undefined;
               try {
-                const parsed = JSON.parse(body) as { error?: unknown };
+                const parsed = JSON.parse(body) as { error?: (unknown) | undefined };
                 if (typeof parsed?.error === "string") reason = parsed.error;
               } catch {
                 // Respuesta no JSON (HTML de proxy, texto plano): se usa tal cual.

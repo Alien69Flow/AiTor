@@ -1,7 +1,7 @@
 import type { WorkflowPlan } from "./types.js";
 
 export interface ModelGateway {
-  complete(input: { system: string; prompt: string; signal?: AbortSignal }): Promise<string>;
+  complete(input: { system: string; prompt: string; signal?: (AbortSignal) | undefined }): Promise<string>;
 }
 
 export interface Planner {

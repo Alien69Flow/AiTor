@@ -156,12 +156,12 @@ export const DEFAULT_RADAR_PRESET = pick(
 );
 
 /** Variante de envolturas por id; si no existe, la de por defecto. */
-export function readShellPreset(id?: string): ShellPreset {
+export function readShellPreset(id?: (string) | undefined): ShellPreset {
 	return SHELL_PRESETS.find((preset) => preset.id === id) ?? DEFAULT_SHELL_PRESET;
 }
 
 /** Variante de radar por id; si no existe, la de por defecto. */
-export function readRadarPreset(id?: string): RadarPreset {
+export function readRadarPreset(id?: (string) | undefined): RadarPreset {
 	return RADAR_PRESETS.find((preset) => preset.id === id) ?? DEFAULT_RADAR_PRESET;
 }
 

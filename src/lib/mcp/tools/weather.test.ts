@@ -96,8 +96,8 @@ describe("weather.outlook", () => {
     );
 
     const payload = result.structuredContent as {
-      sea: { available: boolean; note?: string };
-      pollen: { available: boolean; note?: string };
+      sea: { available: boolean; note?: (string) | undefined };
+      pollen: { available: boolean; note?: (string) | undefined };
     };
     expect(payload.sea.available).toBe(false);
     expect(payload.sea.note).toContain("tierra adentro");

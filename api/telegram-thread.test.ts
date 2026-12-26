@@ -146,7 +146,7 @@ const reply = (status: number, text: string) => ({
 const OK_STREAM = 'data: {"choices":[{"delta":{"content":"El mercado sube."}}]}\n\ndata: [DONE]\n\n';
 
 interface Captured {
-  chat?: { headers: Record<string, string>; body: Record<string, unknown> };
+  chat?: ({ headers: Record<string, string>; body: Record<string, unknown> }) | undefined;
   /** Todo lo que no sea Telegram ni la función `chat`. */
   unexpected: string[];
 }
@@ -156,7 +156,7 @@ function stubFetch(chat: () => unknown): Captured {
   const captured: Captured = { unexpected: [] };
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: { body?: string; headers?: Record<string, string> }) => {
+    vi.fn(async (url: string, init?: ({ body?: string; headers?: Record<string, string> }) | undefinedring, string>) | undefined }) => {
       const target = String(url);
 
       if (target.includes("/functions/v1/chat")) {

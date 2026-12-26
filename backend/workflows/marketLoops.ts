@@ -12,8 +12,8 @@ export interface PriceAlertConfig {
   condition: 'above' | 'below' | 'crosses';
   price: number;
   message: string;
-  notifyTelegram?: boolean;
-  notifyEmail?: boolean;
+  notifyTelegram?: (boolean) | undefined;
+  notifyEmail?: (boolean) | undefined;
 }
 
 export interface WhaleAlert {
@@ -69,7 +69,7 @@ class MarketLoopStore {
     this.tvlData.set(protocol, data);
   }
 
-  static getTVL(protocol?: string): TVLData | TVLData[] {
+  static getTVL(protocol?: (string) | undefined): TVLData | TVLData[] {
     if (protocol) {
       return this.tvlData.get(protocol) as TVLData;
     }
@@ -117,7 +117,7 @@ export class MarketLoops {
    */
   static startPriceMonitoring(
     prices: PriceData[],
-    onAlert?: (alert: PriceAlert) => void,
+    onAlert?: ((alert: PriceAlert) => void) | undefined,
     intervalMs: number = 60000
   ): void {
     if (this.priceCheckInterval) {
@@ -153,7 +153,7 @@ export class MarketLoops {
    */
   static startTVLTracking(
     protocols: string[],
-    onUpdate?: (data: TVLData[]) => void,
+    onUpdate?: ((data: TVLData[]) => void) | undefined,
     intervalMs: number = 300000
   ): void {
     if (this.tvlInterval) {
@@ -203,7 +203,7 @@ export class MarketLoops {
   /**
    * Obtiene alertas de whales recientes
    */
-  static getWhaleAlerts(limit?: number): WhaleAlert[] {
+  static getWhaleAlerts(limit?: (number) | undefined): WhaleAlert[] {
     return MarketLoopStore.getWhaleAlerts(limit);
   }
 

@@ -29,7 +29,7 @@ export interface EcosystemProduct {
   group: EcosystemGroup;
   Icon: LucideIcon;
   /** Imported logo asset; falls back to the icon when absent. */
-  logo?: "ace" | "adex" | "aitor" | "atrip" | "dao";
+  logo?: ("ace" | "adex" | "aitor" | "atrip" | "dao") | undefined;
   accent: string;
 }
 

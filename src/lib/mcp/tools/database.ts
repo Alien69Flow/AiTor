@@ -92,13 +92,13 @@ export const databaseTools: McpTool[] = [
       const db: McpDatabase | undefined = context.db;
       if (!db) throw new Error("Esta ejecución no tiene acceso a la base de datos");
 
-      if (!isReadableTable(args.table)) {
-        throw new Error(`Tabla no permitida: ${String(args.table)}`);
+      if (!isReadableTable(args["table"])) {
+        throw new Error(`Tabla no permitida: ${String(args["table"])}`);
       }
-      const table = args.table;
-      const columns = resolveColumns(table, args.columns);
-      const filters = resolveFilters(table, args.filters);
-      const requested = Number(args.limit);
+      const table = args["table"];
+      const columns = resolveColumns(table, args["columns"]);
+      const filters = resolveFilters(table, args["filters"]);
+      const requested = Number(args["limit"]);
       const limit = Math.min(50, Math.max(1, Number.isFinite(requested) ? Math.trunc(requested) : 10));
 
       const rows = await db.select(table, columns.join(","), limit, filters);

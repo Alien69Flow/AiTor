@@ -1,12 +1,12 @@
 export interface BriefStoryHashInput {
-  headline?: string;
-  source?: string;
-  threatLevel?: string;
-  category?: string;
-  country?: string;
+  headline?: (string) | undefined;
+  source?: (string) | undefined;
+  threatLevel?: (string) | undefined;
+  category?: (string) | undefined;
+  country?: (string) | undefined;
   /** v5: part of cache identity so same-story + different description
    *  don't collide on cached analyst output. */
-  description?: string;
+  description?: (string) | undefined;
 }
 
 export interface BriefStoryPromptInput {

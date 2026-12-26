@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { useAppKit } from "@reown/appkit/react";
@@ -26,7 +27,7 @@ export function useWalletAuth() {
         `Wallet: ${address}\nNonce: ${nonce}\nFecha: ${issuedAt}`;
       const signature = await signMessageAsync({ message, account: address as `0x${string}` });
 
-      const { data, error: fnError } = await supabase.functions.invoke("wallet-auth", {
+      const { data, error: fnError } = await invokeService("wallet-auth", {
         body: { address, message, signature },
       });
       if (fnError) throw new Error(fnError.message);

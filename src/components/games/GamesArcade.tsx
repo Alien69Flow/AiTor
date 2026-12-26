@@ -54,7 +54,7 @@ function GameCard({
 	title: string;
 	hint: string;
 	icon: React.ReactNode;
-	badge?: string;
+	badge?: (string) | undefined;
 	best: number;
 	children: React.ReactNode;
 }) {
@@ -92,10 +92,10 @@ export function ImpulseGame({
 	badge,
 	onRun,
 }: {
-	tolerance?: number;
-	speed?: number;
+	tolerance?: (number) | undefined;
+	speed?: (number) | undefined;
 	best: number;
-	badge?: string;
+	badge?: (string) | undefined;
 	onRun: (game: GameId, score: number) => void;
 }) {
 	const [position, setPosition] = useState(0);
@@ -256,9 +256,9 @@ export function MemoryGame({
 	badge,
 	onRun,
 }: {
-	nodeCount?: number;
+	nodeCount?: (number) | undefined;
 	best: number;
-	badge?: string;
+	badge?: (string) | undefined;
 	onRun: (game: GameId, score: number) => void;
 }) {
 	const [sequence, setSequence] = useState<number[]>([]);
@@ -395,11 +395,11 @@ export function ReactorGame({
   badge,
   onRun,
 }: {
-  seconds?: number;
-  rounds?: number;
-  seed?: number;
+  seconds?: (number) | undefined;
+  rounds?: (number) | undefined;
+  seed?: (number) | undefined;
   best: number;
-  badge?: string;
+  badge?: (string) | undefined;
   onRun: (game: GameId, score: number) => void;
 }) {
   const [roundIndex, setRoundIndex] = useState(0);
@@ -589,7 +589,7 @@ const HAND_CLASS: Record<HandOutcome, string> = {
 /** Manos por partida: tres decisiones, no una. */
 export const VEINTIUNA_HANDS = 3;
 
-function PlayingCard({ card, hidden }: { card?: Card; hidden?: boolean }) {
+function PlayingCard({ card, hidden }: { card?: (Card) | undefined; hidden?: (boolean) | undefined }) {
 	if (hidden || !card) {
 		return (
 			<div className="flex h-14 w-10 items-center justify-center rounded-sm border border-border/60 bg-muted/25 font-mono text-[12px] text-muted-foreground/35">
@@ -624,10 +624,10 @@ export function VeintiunaGame({
 	badge,
 	onRun,
 }: {
-	hands?: number;
-	seed?: number;
+	hands?: (number) | undefined;
+	seed?: (number) | undefined;
 	best: number;
-	badge?: string;
+	badge?: (string) | undefined;
 	onRun: (game: GameId, score: number) => void;
 }) {
 	const [deck, setDeck] = useState<Card[]>([]);

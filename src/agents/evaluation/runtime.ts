@@ -21,7 +21,7 @@ const RESPOND_TOOL = "evaluation-respond";
 
 const isReplyRequest = (value: unknown): value is ReplyRequest => {
   if (typeof value !== "object" || value === null) return false;
-  const candidate = value as { caseId?: unknown; input?: unknown };
+  const candidate = value as { caseId?: (unknown) | undefined; input?: (unknown) | undefined };
   return typeof candidate.caseId === "string" && typeof candidate.input === "string";
 };
 

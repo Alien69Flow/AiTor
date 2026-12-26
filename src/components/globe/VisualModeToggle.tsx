@@ -44,9 +44,9 @@ export function getVisualModeClass(mode: VisualMode): string {
 }
 
 interface VisualModeToggleProps {
-  mode?: VisualMode;
-  onModeChange?: (mode: VisualMode) => void;
-  className?: string;
+  mode?: (VisualMode) | undefined;
+  onModeChange?: ((mode: VisualMode) => void) | undefined;
+  className?: (string) | undefined;
 }
 
 export function VisualModeToggle({

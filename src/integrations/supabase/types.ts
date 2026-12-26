@@ -30,24 +30,24 @@ export type Database = {
         Insert: {
           amount_usd: number
           chain: string
-          created_at?: string
-          id?: string
+          created_at?: (string) | undefined
+          id?: (string) | undefined
           plan: Database["public"]["Enums"]["credit_tier"]
           recipient: string
           tx_hash: string
           user_id: string
-          wallet_address?: string | null
+          wallet_address?: (string | null) | undefined
         }
         Update: {
-          amount_usd?: number
-          chain?: string
-          created_at?: string
-          id?: string
-          plan?: Database["public"]["Enums"]["credit_tier"]
-          recipient?: string
-          tx_hash?: string
-          user_id?: string
-          wallet_address?: string | null
+          amount_usd?: (number) | undefined
+          chain?: (string) | undefined
+          created_at?: (string) | undefined
+          id?: (string) | undefined
+          plan?: (Database["public"]["Enums"]["credit_tier"]) | undefined
+          recipient?: (string) | undefined
+          tx_hash?: (string) | undefined
+          user_id?: (string) | undefined
+          wallet_address?: (string | null) | undefined
         }
         Relationships: []
       }
@@ -67,30 +67,30 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          category?: string | null
+          category?: (string | null) | undefined
           content: string
-          created_at?: string
-          embedding?: string | null
-          id?: string
-          is_public?: boolean
-          metadata?: NonNullable<Json>
-          source?: string | null
+          created_at?: (string) | undefined
+          embedding?: (string | null) | undefined
+          id?: (string) | undefined
+          is_public?: (boolean) | undefined
+          metadata?: (NonNullable<Json>) | undefined
+          source?: (string | null) | undefined
           title: string
-          updated_at?: string
-          url?: string | null
+          updated_at?: (string) | undefined
+          url?: (string | null) | undefined
         }
         Update: {
-          category?: string | null
-          content?: string
-          created_at?: string
-          embedding?: string | null
-          id?: string
-          is_public?: boolean
-          metadata?: NonNullable<Json>
-          source?: string | null
-          title?: string
-          updated_at?: string
-          url?: string | null
+          category?: (string | null) | undefined
+          content?: (string) | undefined
+          created_at?: (string) | undefined
+          embedding?: (string | null) | undefined
+          id?: (string) | undefined
+          is_public?: (boolean) | undefined
+          metadata?: (NonNullable<Json>) | undefined
+          source?: (string | null) | undefined
+          title?: (string) | undefined
+          updated_at?: (string) | undefined
+          url?: (string | null) | undefined
         }
         Relationships: []
       }
@@ -111,32 +111,32 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          category?: string | null
-          created_at?: string | null
-          date_reported?: string | null
-          description?: string | null
-          id?: string
-          lat?: number | null
+          category?: (string | null) | undefined
+          created_at?: (string | null) | undefined
+          date_reported?: (string | null) | undefined
+          description?: (string | null) | undefined
+          id?: (string) | undefined
+          lat?: (number | null) | undefined
           location: string
-          lon?: number | null
-          severity?: string | null
-          source?: string | null
-          source_url?: string | null
-          type?: string | null
+          lon?: (number | null) | undefined
+          severity?: (string | null) | undefined
+          source?: (string | null) | undefined
+          source_url?: (string | null) | undefined
+          type?: (string | null) | undefined
         }
         Update: {
-          category?: string | null
-          created_at?: string | null
-          date_reported?: string | null
-          description?: string | null
-          id?: string
-          lat?: number | null
-          location?: string
-          lon?: number | null
-          severity?: string | null
-          source?: string | null
-          source_url?: string | null
-          type?: string | null
+          category?: (string | null) | undefined
+          created_at?: (string | null) | undefined
+          date_reported?: (string | null) | undefined
+          description?: (string | null) | undefined
+          id?: (string) | undefined
+          lat?: (number | null) | undefined
+          location?: (string) | undefined
+          lon?: (number | null) | undefined
+          severity?: (string | null) | undefined
+          source?: (string | null) | undefined
+          source_url?: (string | null) | undefined
+          type?: (string | null) | undefined
         }
         Relationships: []
       }
@@ -150,18 +150,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          paid_tier?: Database["public"]["Enums"]["credit_tier"]
-          reset_at?: string
-          updated_at?: string
-          used?: number
+          paid_tier?: (Database["public"]["Enums"]["credit_tier"]) | undefined
+          reset_at?: (string) | undefined
+          updated_at?: (string) | undefined
+          used?: (number) | undefined
           user_id: string
         }
         Update: {
-          paid_tier?: Database["public"]["Enums"]["credit_tier"]
-          reset_at?: string
-          updated_at?: string
-          used?: number
-          user_id?: string
+          paid_tier?: (Database["public"]["Enums"]["credit_tier"]) | undefined
+          reset_at?: (string) | undefined
+          updated_at?: (string) | undefined
+          used?: (number) | undefined
+          user_id?: (string) | undefined
         }
         Relationships: []
       }
@@ -174,16 +174,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          created_at?: string
-          id?: string
+          created_at?: (string) | undefined
+          id?: (string) | undefined
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
-          created_at?: string
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
+          created_at?: (string) | undefined
+          id?: (string) | undefined
+          role?: (Database["public"]["Enums"]["app_role"]) | undefined
+          user_id?: (string) | undefined
         }
         Relationships: []
       }
@@ -210,8 +210,8 @@ export type Database = {
       }
       match_skills_documents: {
         Args: {
-          match_count?: number
-          match_threshold?: number
+          match_count?: (number) | undefined
+          match_threshold?: (number) | undefined
           query_embedding: string
         }
         Returns: {

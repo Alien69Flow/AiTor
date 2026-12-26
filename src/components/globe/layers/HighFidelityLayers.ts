@@ -77,7 +77,7 @@ export function createAuroraCurtains(kpIndex: number) {
       depthWrite: false,
     });
     const points = new THREE.Points(geom, mat);
-    points.userData.pole = pole;
+    points.userData["pole"] = pole;
     group.add(points);
   });
   return group;

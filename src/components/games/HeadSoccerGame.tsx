@@ -16,8 +16,8 @@ export function HeadSoccerGame({
 	best = 0,
 	onRun,
 }: {
-	best?: number;
-	onRun?: (score: number) => void;
+	best?: (number) | undefined;
+	onRun?: ((score: number) => void) | undefined;
 }) {
 	const [state, setState] = useState<SoccerState>(() => createSoccer((Date.now() % 3000) + 1));
 	const [running, setRunning] = useState(false);

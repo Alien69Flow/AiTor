@@ -31,7 +31,7 @@ vi.mock("@/lib/auth-provider-status", () => ({
     checked: true,
     refresh: refreshProviders,
   }),
-  providerStateLabel: (state?: string) =>
+  providerStateLabel: (state?: (string) | undefined) =>
     state === "missing-secret" ? "sin configurar" : state === "disabled" ? "no activado" : null,
 }));
 
@@ -157,8 +157,8 @@ describe("AuthMethods", () => {
     await user.type(screen.getByLabelText(/email/i), "soberano@alienflow.space");
     await user.click(screen.getByRole("button", { name: /Enviar código/i }));
 
-    await waitFor(() => expect(auth.signInWithOtp).toHaveBeenCalledTimes(1));
-    expect(auth.signInWithOtp.mock.calls[0][0]).toMatchObject({ email: "soberano@alienflow.space" });
+    await waitFor(() => expect(auth["signInWithOtp"]).toHaveBeenCalledTimes(1));
+    expect(auth["signInWithOtp"].mock.calls[0][0]).toMatchObject({ email: "soberano@alienflow.space" });
 
     const campoCodigo = await screen.findByLabelText(/código de 6 dígitos/i);
     expect(campoCodigo).toBeTruthy();
@@ -166,7 +166,7 @@ describe("AuthMethods", () => {
   });
 
   it("con el SMS sin proveedor traduce el error al panel donde se conecta", async () => {
-    auth.signInWithOtp.mockResolvedValueOnce({ error: new Error("Unable to get SMS provider") });
+    auth["signInWithOtp"].mockResolvedValueOnce({ error: new Error("Unable to get SMS provider") });
     const user = userEvent.setup();
     render(<AuthMethods />);
 
@@ -195,12 +195,12 @@ describe("AuthMethods", () => {
     await user.type(screen.getByLabelText(/email/i), "respaldo@alienflow.space");
     await user.click(screen.getByRole("button", { name: /Enviar enlace mágico/i }));
 
-    await waitFor(() => expect(auth.signInWithOtp).toHaveBeenCalledTimes(1));
-    expect(auth.signInWithOtp.mock.calls[0][0]).toMatchObject({
+    await waitFor(() => expect(auth["signInWithOtp"]).toHaveBeenCalledTimes(1));
+    expect(auth["signInWithOtp"].mock.calls[0][0]).toMatchObject({
       email: "respaldo@alienflow.space",
       options: expect.objectContaining({ shouldCreateUser: true }),
     });
-    expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+    expect(auth["signInWithOAuth"]).not.toHaveBeenCalled();
 
     // Tarjeta de enviado con caducidad explícita y reenvío en cuenta atrás.
     const tarjeta = await screen.findByText(/Enlace enviado a/i);
@@ -211,7 +211,7 @@ describe("AuthMethods", () => {
   });
 
   it("traduce el límite de envíos de Supabase en vez de enseñar el texto crudo", async () => {
-    auth.signInWithOtp.mockResolvedValueOnce({
+    auth["signInWithOtp"].mockResolvedValueOnce({
       error: new Error("For security purposes, you can only request this after 47 seconds"),
     });
     const user = userEvent.setup();
@@ -228,7 +228,7 @@ describe("AuthMethods", () => {
   });
 
   it("una passkey sin configurar explica en qué panel se activa", async () => {
-    auth.signInWithPasskey.mockResolvedValueOnce({
+    auth["signInWithPasskey"].mockResolvedValueOnce({
       error: new Error("passkey authentication is not enabled"),
     });
     const user = userEvent.setup();
@@ -240,7 +240,7 @@ describe("AuthMethods", () => {
   });
 
   it("la barra de sesión lista las identidades realmente enlazadas", async () => {
-    auth.getSession.mockResolvedValueOnce({
+    auth["getSession"].mockResolvedValueOnce({
       data: {
         session: {
           access_token: "tok",

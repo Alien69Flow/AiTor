@@ -102,16 +102,16 @@ function stringArray(value: unknown): string[] {
  * no tiene la forma esperada. Sin `hourly` no hay dato: no se inventa la serie.
  */
 export function readSeries(payload: unknown): TideSeries | null {
-  const hourly = (payload as { hourly?: unknown } | null)?.hourly;
+  const hourly = (payload as { hourly?: (unknown) | undefined } | null)?.hourly;
   if (!hourly || typeof hourly !== "object") return null;
   const row = hourly as Record<string, unknown>;
-  const time = stringArray(row.time);
+  const time = stringArray(row["time"]);
   if (time.length === 0) return null;
   return {
     time,
-    height: numArray(row.sea_level_height_msl),
-    currentKmh: numArray(row.ocean_current_velocity),
-    currentDirectionDeg: numArray(row.ocean_current_direction),
+    height: numArray(row["sea_level_height_msl"]),
+    currentKmh: numArray(row["ocean_current_velocity"]),
+    currentDirectionDeg: numArray(row["ocean_current_direction"]),
   };
 }
 

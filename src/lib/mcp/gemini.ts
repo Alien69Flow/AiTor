@@ -32,25 +32,25 @@ export type GeminiSchemaType =
 
 export interface GeminiSchema {
   type: GeminiSchemaType;
-  description?: string;
-  enum?: string[];
-  items?: GeminiSchema;
-  properties?: Record<string, GeminiSchema>;
-  required?: string[];
-  minimum?: number;
-  maximum?: number;
+  description?: (string) | undefined;
+  enum?: (string[]) | undefined;
+  items?: (GeminiSchema) | undefined;
+  properties?: (Record<string, GeminiSchema>) | undefined;
+  required?: (string[]) | undefined;
+  minimum?: (number) | undefined;
+  maximum?: (number) | undefined;
 }
 
 export interface GeminiFunctionDeclaration {
   name: string;
   description: string;
-  parameters?: GeminiSchema;
+  parameters?: (GeminiSchema) | undefined;
 }
 
 export interface GeminiPart {
-  text?: string;
-  functionCall?: { name: string; args?: Record<string, unknown> };
-  functionResponse?: { name: string; response: Record<string, unknown> };
+  text?: (string) | undefined;
+  functionCall?: ({ name: string; args?: Record<string, unknown> }) | undefined | undefined };
+  functionResponse?: ({ name: string; response: Record<string, unknown> }) | undefined;
 }
 
 export interface GeminiContent {
@@ -128,14 +128,14 @@ export function pickModel(names: string[]): string | null {
 
 export interface RateLimitVerdict {
   ok: boolean;
-  reason?: string;
-  retryAfterMs?: number;
+  reason?: (string) | undefined;
+  retryAfterMs?: (number) | undefined;
 }
 
 /** Límite de peticiones en memoria. Una instancia por proceso: es una defensa
  *  básica, no un sustituto de la cuota real de Google. */
 export function createRateLimiter(
-  options: { perMinute?: number; perDay?: number; now?: () => number } = {},
+  options: { perMinute?: (number) | undefined; perDay?: (number) | undefined; now?: (() => number) | undefined } = {},
 ) {
   const perMinute = options.perMinute ?? FREE_TIER_LIMITS.perMinute;
   const perDay = options.perDay ?? FREE_TIER_LIMITS.perDay;
@@ -165,8 +165,8 @@ export function createRateLimiter(
 export interface GeminiClientOptions {
   apiKey: string;
   /** Fijar el modelo salta el descubrimiento (útil para anclar uno concreto). */
-  model?: string;
-  fetch?: typeof fetch;
+  model?: (string) | undefined;
+  fetch?: (typeof fetch) | undefined;
 }
 
 export interface GeminiClient {
@@ -188,7 +188,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
     });
     if (!response.ok) throw new Error(`Gemini /models respondió ${response.status}`);
     const payload = (await response.json()) as {
-      models?: { name: string; supportedGenerationMethods?: string[] }[];
+      models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined undefined }[];
     };
     return (payload.models ?? [])
       .filter((model) => (model.supportedGenerationMethods ?? []).includes("generateContent"))
@@ -216,7 +216,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
       throw new Error(`Gemini ${response.status}: ${detail.slice(0, 300)}`);
     }
     const payload = (await response.json()) as {
-      candidates?: { content?: { role?: string; parts?: GeminiPart[] } }[];
+      candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined undefined(GeminiPart[]) | undefined } }[];
     };
     const content = payload.candidates?.[0]?.content;
     if (!content?.parts?.length) throw new Error("Gemini devolvió una respuesta sin partes");
@@ -244,9 +244,9 @@ export async function runToolLoop(options: {
   server: McpServer;
   context: McpToolContext;
   prompt: string;
-  systemInstruction?: string;
-  maxRounds?: number;
-  limiter?: ReturnType<typeof createRateLimiter>;
+  systemInstruction?: (string) | undefined;
+  maxRounds?: (number) | undefined;
+  limiter?: (ReturnType<typeof createRateLimiter>) | undefined;
 }): Promise<ToolLoopResult> {
   const maxRounds = options.maxRounds ?? 3;
   const limiter = options.limiter ?? createRateLimiter();
@@ -263,9 +263,9 @@ export async function runToolLoop(options: {
     }
 
     const body: Record<string, unknown> = { contents };
-    if (tools[0].functionDeclarations.length > 0) body.tools = tools;
+    if (tools[0].functionDeclarations.length > 0) body["tools"] = tools;
     if (options.systemInstruction) {
-      body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
+      body["systemInstruction"] = { parts: [{ text: options.systemInstruction }] };
     }
 
     const { model: usedModel, content } = await options.client.generateContent(body);

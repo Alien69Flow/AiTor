@@ -16,7 +16,7 @@ const GDELT_URL =
   "&format=geojson&maxrecords=100&timespan=24h";
 
 interface GdeltGeoJson {
-  features?: {
+  features?: ({
     properties?: {
       name?: string;
       html?: string;
@@ -27,16 +27,20 @@ interface GdeltGeoJson {
       seendate?: string;
     };
     geometry?: { coordinates?: [number, number] };
+  }[]) | undefinedndefined;
+      seendate?: (string) | undefined;
+    };
+    geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
   }[];
 }
 
-function extractUrl(html?: string, fallback?: string): string {
+function extractUrl(html?: (string) | undefined, fallback?: (string) | undefined): string {
   if (fallback) return fallback;
   const m = html?.match(/href="([^"]+)"/);
   return m?.[1] ?? "";
 }
 
-function extractTitle(html?: string, name?: string): string {
+function extractTitle(html?: (string) | undefined, name?: (string) | undefined): string {
   const m = html?.match(/>([^<]+)<\/a>/);
   return (m?.[1] ?? name ?? "GDELT event").trim();
 }

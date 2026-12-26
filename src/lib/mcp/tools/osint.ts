@@ -23,11 +23,11 @@ export interface OsintArticle {
 }
 
 interface GdeltArticle {
-  title?: string;
-  url?: string;
-  domain?: string;
-  seendate?: string;
-  tone?: string | number;
+  title?: (string) | undefined;
+  url?: (string) | undefined;
+  domain?: (string) | undefined;
+  seendate?: (string) | undefined;
+  tone?: (string | number) | undefined;
 }
 
 /** `20261029T101500Z` → ISO 8601; cualquier otra cosa se deja como estaba. */
@@ -90,11 +90,11 @@ export const osintTools: McpTool[] = [
       },
     },
     run: async (args, context) => {
-      const query = typeof args.query === "string" && args.query.trim() ? args.query.trim() : DEFAULT_QUERY;
-      const timespan = ["1h", "6h", "24h", "7d"].includes(String(args.timespan))
-        ? String(args.timespan)
+      const query = typeof args["query"] === "string" && args["query"].trim() ? args["query"].trim() : DEFAULT_QUERY;
+      const timespan = ["1h", "6h", "24h", "7d"].includes(String(args["timespan"]))
+        ? String(args["timespan"])
         : "24h";
-      const requested = Number(args.limit);
+      const requested = Number(args["limit"]);
       const limit = Math.min(50, Math.max(1, Number.isFinite(requested) ? Math.trunc(requested) : 15));
 
       const url =
@@ -107,7 +107,7 @@ export const osintTools: McpTool[] = [
       }
       if (!response.ok) throw new Error(`GDELT respondió ${response.status}`);
 
-      const payload = (await response.json()) as { articles?: GdeltArticle[] };
+      const payload = (await response.json()) as { articles?: (GdeltArticle[]) | undefined };
       const articles = mapArticles(payload.articles ?? [], limit);
 
       return toolResult({

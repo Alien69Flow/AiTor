@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useState, useEffect } from "react";
 import { Zap, RefreshCw, TrendingUp, TrendingDown, LayoutGrid, LayoutList, LineChart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +42,7 @@ export function SignalsTab() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("crypto-signals", {
+      const { data, error } = await invokeService("crypto-signals", {
         body: { action: "trending" },
       });
       if (error) throw error;
@@ -126,7 +127,7 @@ export function SignalsTab() {
                       </span>
                     </div>
                   )}
-                  {Array.isArray((coin as { sparkline_in_7d?: { price: number[] } }).sparkline_in_7d?.price) && (
+                  {Array.isArray((coin as { sparkline_in_7d?: ({ price: number[] }) | undefined }).sparkline_in_7d?.price) && (
                     <LineChart className="w-3 h-3 text-muted-foreground/40" />
                   )}
                 </div>

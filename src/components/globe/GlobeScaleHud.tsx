@@ -20,21 +20,21 @@ export interface ViewScale {
   metresPerPixel: number;
   viewportWidthPx: number;
   /** Campo de visión vertical de la cámara, para acotar la vista al horizonte. */
-  fovYRad?: number;
-  aspectRatio?: number;
+  fovYRad?: (number) | undefined;
+  aspectRatio?: (number) | undefined;
   /** Latitud de la cámara: el nivel de tesela equivalente depende de ella. */
-  latitudeDeg?: number;
+  latitudeDeg?: (number) | undefined;
   /** `true` cuando no se pudo proyectar sobre el globo y se usó el campo de visión. */
   estimated: boolean;
 }
 
 interface GlobeScaleHudProps {
   scale: ViewScale;
-  className?: string;
+  className?: (string) | undefined;
   /** Un paso de acercamiento. Sin handler no se pintan los botones. */
-  onZoomIn?: () => void;
+  onZoomIn?: (() => void) | undefined;
   /** Un paso de alejamiento. */
-  onZoomOut?: () => void;
+  onZoomOut?: (() => void) | undefined;
 }
 
 const BAR_MAX_PX = 132;

@@ -30,19 +30,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface SmartPollOptions {
   /** Intervalo objetivo en ms. */
   intervalMs: number;
-  enabled?: boolean;
+  enabled?: (boolean) | undefined;
   /** Pausa cuando la pestaña está oculta (por defecto true). */
-  pauseWhenHidden?: boolean;
+  pauseWhenHidden?: (boolean) | undefined;
   /** Refresca al volver a la pestaña si el último dato tiene más de intervalMs. */
-  refreshOnVisible?: boolean;
+  refreshOnVisible?: (boolean) | undefined;
   /** Multiplicador máximo del backoff (por defecto 4). */
-  maxBackoffMultiplier?: number;
+  maxBackoffMultiplier?: (number) | undefined;
   /** Fracción de jitter (0.1 = ±10%). */
-  jitterFraction?: number;
+  jitterFraction?: (number) | undefined;
   /** Timeout por petición. Debe ser menor que el lease del intervalo. */
-  timeoutMs?: number;
-  runImmediately?: boolean;
-  onError?: (error: unknown) => void;
+  timeoutMs?: (number) | undefined;
+  runImmediately?: (boolean) | undefined;
+  onError?: ((error: unknown) => void) | undefined;
 }
 
 export interface SmartPollState<T> {

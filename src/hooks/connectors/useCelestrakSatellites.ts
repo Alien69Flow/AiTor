@@ -11,22 +11,22 @@ export interface SatellitePosition {
 }
 
 interface GpJson {
-  OBJECT_NAME?: string;
-  NORAD_CAT_ID?: number;
-  TLE_LINE1?: string;
-  TLE_LINE2?: string;
-  EPOCH?: string;
-  MEAN_MOTION?: number;
-  ECCENTRICITY?: number;
-  INCLINATION?: number;
-  RA_OF_ASC_NODE?: number;
-  ARG_OF_PERICENTER?: number;
-  MEAN_ANOMALY?: number;
-  BSTAR?: number;
-  CLASSIFICATION_TYPE?: string;
-  ELEMENT_SET_NO?: number;
-  EPHEMERIS_TYPE?: number;
-  REV_AT_EPOCH?: number;
+  OBJECT_NAME?: (string) | undefined;
+  NORAD_CAT_ID?: (number) | undefined;
+  TLE_LINE1?: (string) | undefined;
+  TLE_LINE2?: (string) | undefined;
+  EPOCH?: (string) | undefined;
+  MEAN_MOTION?: (number) | undefined;
+  ECCENTRICITY?: (number) | undefined;
+  INCLINATION?: (number) | undefined;
+  RA_OF_ASC_NODE?: (number) | undefined;
+  ARG_OF_PERICENTER?: (number) | undefined;
+  MEAN_ANOMALY?: (number) | undefined;
+  BSTAR?: (number) | undefined;
+  CLASSIFICATION_TYPE?: (string) | undefined;
+  ELEMENT_SET_NO?: (number) | undefined;
+  EPHEMERIS_TYPE?: (number) | undefined;
+  REV_AT_EPOCH?: (number) | undefined;
 }
 
 const GP_ACTIVE = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=json";
@@ -71,7 +71,7 @@ async function loadRecords(signal: AbortSignal, max: number): Promise<Rec[]> {
       if (!tle) continue;
       try {
         const satrec = satellite.twoline2satrec(tle[0], tle[1]);
-        if (satrec && !(satrec as { error?: number }).error) {
+        if (satrec && !(satrec as { error?: (number) | undefined }).error) {
           out.push({ name: o.OBJECT_NAME ?? `NORAD ${o.NORAD_CAT_ID}`, satrec });
         }
       } catch {

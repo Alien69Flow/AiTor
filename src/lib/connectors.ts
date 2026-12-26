@@ -25,7 +25,7 @@ export interface LayerStatus {
 
 export async function safeFetchJson<T>(
   url: string,
-  opts: { timeoutMs?: number; init?: RequestInit; signal?: AbortSignal } = {},
+  opts: { timeoutMs?: (number) | undefined; init?: (RequestInit) | undefined; signal?: (AbortSignal) | undefined } = {},
 ): Promise<T> {
   const { timeoutMs = 9000, init, signal } = opts;
   const ctrl = new AbortController();
@@ -44,7 +44,7 @@ export async function safeFetchJson<T>(
 
 export async function safeFetchText(
   url: string,
-  opts: { timeoutMs?: number; signal?: AbortSignal } = {},
+  opts: { timeoutMs?: (number) | undefined; signal?: (AbortSignal) | undefined } = {},
 ): Promise<string> {
   const { timeoutMs = 9000, signal } = opts;
   const ctrl = new AbortController();
@@ -63,8 +63,8 @@ export async function safeFetchText(
 
 /** `requestIdleCallback` is still missing from some Safari builds. */
 type IdleCapableWindow = Window & {
-  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-  cancelIdleCallback?: (handle: number) => void;
+  requestIdleCallback?: ((cb: () => void, opts?: { timeout: number }) => number) | undefinedned) => number;
+  cancelIdleCallback?: ((handle: number) => void) | undefined;
 };
 
 /** Runs `cb` when the browser is idle (falls back to a macrotask). */

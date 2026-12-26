@@ -11,11 +11,11 @@
 export type HeaderValue = string | string[] | undefined;
 
 export interface ApiRequest {
-  method?: string;
+  method?: (string) | undefined;
   headers: Record<string, HeaderValue>;
   query?: Record<string, string | string[] | undefined>;
-  url?: string;
-  body?: unknown;
+  url?: (string) | undefined;
+  body?: (unknown) | undefined;
 }
 
 export interface ApiResponse {
@@ -23,7 +23,7 @@ export interface ApiResponse {
   status(code: number): ApiResponse;
   json(body: unknown): unknown;
   setHeader(name: string, value: string | number | string[]): unknown;
-  end(chunk?: string): unknown;
+  end(chunk?: (string) | undefined): unknown;
 }
 
 /** Primer valor de una cabecera, o "" si no viene. */

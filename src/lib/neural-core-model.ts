@@ -188,7 +188,7 @@ export interface TokenUsage {
 }
 
 /** Real usage when the provider reported it, otherwise the documented estimate. */
-export function messageTokens(content: string, usage?: TokenUsage | null): number {
+export function messageTokens(content: string, usage?: (TokenUsage | null) | undefined): number {
   return usage?.totalTokens ?? estimateTokens(content);
 }
 
@@ -196,10 +196,10 @@ export function messageTokens(content: string, usage?: TokenUsage | null): numbe
 export function parseUsage(raw: unknown): TokenUsage | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
-  const promptTokens = typeof value.prompt_tokens === "number" ? value.prompt_tokens : 0;
-  const completionTokens = typeof value.completion_tokens === "number" ? value.completion_tokens : 0;
+  const promptTokens = typeof value["prompt_tokens"] === "number" ? value["prompt_tokens"] : 0;
+  const completionTokens = typeof value["completion_tokens"] === "number" ? value["completion_tokens"] : 0;
   const totalTokens =
-    typeof value.total_tokens === "number" ? value.total_tokens : promptTokens + completionTokens;
+    typeof value["total_tokens"] === "number" ? value["total_tokens"] : promptTokens + completionTokens;
   if (promptTokens === 0 && completionTokens === 0 && totalTokens === 0) return null;
   return { promptTokens, completionTokens, totalTokens };
 }

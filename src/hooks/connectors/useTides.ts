@@ -3,8 +3,8 @@ import { safeFetchJson, usePolledConnector } from "@/lib/connectors";
 export interface TideObservation { station: string; name: string; lat: number; lon: number; heightM: number; time: string; source: string; provisional: boolean }
 const STATIONS = ["8518750", "9414290", "1612340"];
 interface TideResponse {
-  metadata?: { id: string; name: string; lat: string; lon: string };
-  data?: { t: string; v: string; q: string }[];
+  metadata?: ({ id: string; name: string; lat: string; lon: string }) | undefined;
+  data?: ({ t: string; v: string; q: string }[]) | undefined;
 }
 
 export function useTides() {

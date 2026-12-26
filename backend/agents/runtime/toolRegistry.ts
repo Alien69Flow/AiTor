@@ -19,7 +19,7 @@ export interface ToolDefinition<TInput = unknown> {
  */
 const readUsage = (value: unknown): ToolUsage | undefined => {
   if (typeof value !== "object" || value === null) return undefined;
-  const candidate = (value as { usage?: unknown }).usage;
+  const candidate = (value as { usage?: (unknown) | undefined }).usage;
   if (typeof candidate !== "object" || candidate === null) return undefined;
   const { model, inputTokens, outputTokens } = candidate as Record<string, unknown>;
   const usage: ToolUsage = {

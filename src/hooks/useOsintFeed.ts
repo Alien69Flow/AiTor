@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -27,7 +28,7 @@ export function useOsintFeed(refreshInterval = 300000) {
   const fetchNews = useCallback(async () => {
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
     try {
-      const { data, error } = await supabase.functions.invoke('firecrawl-osint');
+      const { data, error } = await invokeService('firecrawl-osint');
       if (error) throw error;
 
       setState({

@@ -16,7 +16,7 @@ interface EarthquakeData {
   lat: number;
   lon: number;
   depth: number;
-  url?: string;
+  url?: (string) | undefined;
 }
 
 interface NasaEvent {
@@ -24,8 +24,8 @@ interface NasaEvent {
   title: string;
   category: string;
   date: string;
-  lat?: number;
-  lon?: number;
+  lat?: (number) | undefined;
+  lon?: (number) | undefined;
 }
 
 interface OsintEvent {
@@ -35,15 +35,15 @@ interface OsintEvent {
   source: string;
   category: string;
   severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
-  summary?: string;
+  summary?: (string) | undefined;
   timestamp: string;
 }
 
 interface ChatFeedPanelProps {
-  earthquakes?: EarthquakeData[];
-  nasaEvents?: NasaEvent[];
-  osintEvents?: OsintEvent[];
-  cryptoPrices?: CryptoPrice[];
+  earthquakes?: (EarthquakeData[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
+  osintEvents?: (OsintEvent[]) | undefined;
+  cryptoPrices?: (CryptoPrice[]) | undefined;
 }
 
 interface FeedItem {

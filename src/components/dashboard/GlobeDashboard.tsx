@@ -51,7 +51,7 @@ interface GlobeDashboardProps {
    * es el que cruza de módulo; sin él los marcadores siguen ahí, pero no
    * llevan a ninguna parte.
    */
-  onOpenCamera?: (cameraId: string) => void;
+  onOpenCamera?: ((cameraId: string) => void) | undefined;
 }
 
 export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
@@ -346,7 +346,7 @@ export function GlobeDashboard({ onOpenCamera }: GlobeDashboardProps = {}) {
     setControlsOpen(false);
   }, []);
 
-  const legend = (onClose?: () => void, collapsed = true) => (
+  const legend = (onClose?: (() => void) | undefined, collapsed = true) => (
     <LegendPanel visibleLayers={visibleLayers} onToggleLayer={toggleLayer} counts={intel.counts}
       envLayers={envLayers} onToggleEnvLayer={toggleEnvLayer} onBulkEnvLayers={setEnvLayersBulk}
       tier={tier} hasAccess={hasAccess}

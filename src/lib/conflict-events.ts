@@ -59,7 +59,7 @@ export function conflictProxyUrl(hours = 12, maxrows = 250): string {
 }
 
 interface GkgFeature {
-  properties?: {
+  properties?: ({
     url?: string;
     name?: string;
     urlpubtimedate?: string;
@@ -67,8 +67,10 @@ interface GkgFeature {
     /** Tono del artículo. Se pide como `tone` y GKG lo devuelve así. */
     urltone?: string | number;
     tone?: string | number;
+  }) | undefinedltone?: (string | number) | undefined;
+    tone?: (string | number) | undefined;
   };
-  geometry?: { coordinates?: [number, number] };
+  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
 }
 
 const clean = (value: string | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
@@ -105,7 +107,7 @@ export function severityFromTone(tone: number | null): ConflictSeverity {
  * lugar se queda la más reciente, que es la que interesa en una capa «en vivo».
  */
 export function mapGkgConflictGeoJson(json: unknown): ConflictEvent[] {
-  const features = (json as { features?: GkgFeature[] } | null)?.features ?? [];
+  const features = (json as { features?: (GkgFeature[]) | undefined } | null)?.features ?? [];
   const byLocation = new Map<string, ConflictEvent>();
 
   features.forEach((feature) => {

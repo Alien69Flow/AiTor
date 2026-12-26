@@ -12,9 +12,10 @@ const CABLE_GEO =
   "https://raw.githubusercontent.com/telegeography/submarine-cable-map-data/master/public/api/v3/cable/cable-geo.json";
 
 interface CableGeoJson {
-  features?: {
+  features?: ({
     properties?: { id?: string; name?: string; color?: string };
     geometry?: { type: string; coordinates: unknown };
+  }[]) | undefinedgeometry?: ({ type: string; coordinates: unknown }) | undefined;
   }[];
 }
 

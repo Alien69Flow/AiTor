@@ -23,23 +23,23 @@ export type FirecrawlSource = "web" | "news" | "images";
 
 export interface FirecrawlSearchBody {
   query: string;
-  limit?: number;
+  limit?: (number) | undefined;
   /** Filtro temporal: `qdr:h`, `qdr:d`, `qdr:w`, `qdr:m`, `qdr:y` o `cdr:…`. */
-  tbs?: string;
-  country?: string;
+  tbs?: (string) | undefined;
+  country?: (string) | undefined;
   /** Con varias fuentes, `limit` se aplica **por fuente**, no en total. */
-  sources?: FirecrawlSource[];
+  sources?: (FirecrawlSource[]) | undefined;
   /** `{ formats: ["markdown"] }` para traer el contenido de cada resultado. */
-  scrapeOptions?: Record<string, unknown>;
+  scrapeOptions?: (Record<string, unknown>) | undefined;
 }
 
 /** Un resultado de /search. En v2 la forma es estable; se lee con cuidado. */
 export interface FirecrawlResult {
-  url?: string;
-  title?: string;
-  description?: string;
-  snippet?: string;
-  markdown?: string;
+  url?: (string) | undefined;
+  title?: (string) | undefined;
+  description?: (string) | undefined;
+  snippet?: (string) | undefined;
+  markdown?: (string) | undefined;
   [key: string]: unknown;
 }
 
@@ -50,7 +50,7 @@ export interface FirecrawlReply {
   payload: unknown;
   /** Resultados web normalizados. */
   results: FirecrawlResult[];
-  error?: string;
+  error?: (string) | undefined;
 }
 
 /**
@@ -62,9 +62,9 @@ export interface FirecrawlReply {
  * feed.
  */
 export function webResults(payload: unknown): FirecrawlResult[] {
-  const body = payload as { data?: unknown; web?: unknown } | null;
+  const body = payload as { data?: (unknown) | undefined; web?: (unknown) | undefined } | null;
   const data = body?.data;
-  const candidates = [(data as { web?: unknown } | null)?.web, data, body?.web];
+  const candidates = [(data as { web?: (unknown) | undefined } | null)?.web, data, body?.web];
   for (const candidate of candidates) {
     if (Array.isArray(candidate)) return candidate as unknown as FirecrawlResult[];
   }
@@ -87,7 +87,7 @@ export async function firecrawlSearch(
 
   const payload: unknown = await response.json().catch(() => null);
   const error =
-    payload && typeof (payload as { error?: unknown }).error === "string"
+    payload && typeof (payload as { error?: (unknown) | undefined }).error === "string"
       ? String((payload as { error: string }).error)
       : undefined;
 

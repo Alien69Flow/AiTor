@@ -25,10 +25,11 @@ const signal = LIVE_SIGNALS[0];
 
 class FakePlayer {
   options: {
-    events?: {
+    events?: ({
       onReady?: (event: { target: unknown }) => void;
       onError?: (event: { data: number }) => void;
       onStateChange?: (event: { data: number }) => void;
+    }) | undefinedata: number }) => void) | undefined;
     };
   };
 

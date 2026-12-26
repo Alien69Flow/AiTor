@@ -51,15 +51,15 @@ export interface UnifiedHotspotData {
   trend: string;
   topTokens: string[];
   type: string;
-  description?: string;
-  source?: string;
-  timestamp?: string;
-  reliability?: string;
+  description?: (string) | undefined;
+  source?: (string) | undefined;
+  timestamp?: (string) | undefined;
+  reliability?: (string) | undefined;
   /**
    * Presente sólo en los marcadores de cámara del Alien: permite que la ficha
    * ofrezca abrir el directo sin que el clic en el globo salte de módulo.
    */
-  cameraId?: string;
+  cameraId?: (string) | undefined;
 }
 
 export type HotspotData = UnifiedHotspotData;
@@ -143,11 +143,11 @@ function addSunLight(scene: THREE.Scene) {
 }
 
 interface GlobeSceneProps {
-  onHotspotClick?: (d: UnifiedHotspotData | null) => void;
-  onReady?: (navigateFn: (lat: number, lng: number, altitude: number) => void) => void;
-  externalMarkers?: UnifiedHotspotData[];
+  onHotspotClick?: ((d: UnifiedHotspotData | null) => void) | undefined;
+  onReady?: ((navigateFn: (lat: number, lng: number, altitude: number) => void) => void) | undefined;
+  externalMarkers?: (UnifiedHotspotData[]) | undefined;
   /** Active environmental / OSINT layers (shared with the Cesium engine). */
-  layers?: Set<EnvLayerKey>;
+  layers?: (Set<EnvLayerKey>) | undefined;
 }
 
 const ZARAGOZA = { lat: 41.65, lon: -0.88 };

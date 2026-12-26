@@ -249,11 +249,11 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
           const place = ENV_PLACES[i];
           const current = row.current;
           if (!place || !current) return;
-          const temperatureC = numberOrNull(current.temperature_2m) ?? 0;
-          const humidityPercent = numberOrNull(current.relative_humidity_2m) ?? 0;
-          const windKmh = numberOrNull(current.wind_speed_10m) ?? 0;
-          const precipitationMm = numberOrNull(current.precipitation) ?? 0;
-          const time = typeof current.time === "string" ? current.time : "";
+          const temperatureC = numberOrNull(current["temperature_2m"]) ?? 0;
+          const humidityPercent = numberOrNull(current["relative_humidity_2m"]) ?? 0;
+          const windKmh = numberOrNull(current["wind_speed_10m"]) ?? 0;
+          const precipitationMm = numberOrNull(current["precipitation"]) ?? 0;
+          const time = typeof current["time"] === "string" ? current["time"] : "";
 
           grid.drying.push({
             id: place.id,
@@ -269,8 +269,8 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
           });
           // Sólo las estaciones y los puntos con nieve real: marcar 52 ceros
           // de «0 cm» taparía el globo sin decir nada.
-          const snowDepthM = numberOrNull(current.snow_depth) ?? 0;
-          const snowfallCm = numberOrNull(current.snowfall) ?? 0;
+          const snowDepthM = numberOrNull(current["snow_depth"]) ?? 0;
+          const snowfallCm = numberOrNull(current["snowfall"]) ?? 0;
           if (place.kind === "ski" || snowDepthM > 0 || snowfallCm > 0) {
             grid.snow.push({
               id: place.id,
@@ -280,7 +280,7 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
               snowDepthM,
               snowfallCm,
               temperatureC,
-              freezingLevelM: numberOrNull(current.freezing_level_height),
+              freezingLevelM: numberOrNull(current["freezing_level_height"]),
               time,
             });
           }
@@ -307,7 +307,7 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
             dominantGrains: dominant.grains,
             level: dominant.level,
             species,
-            time: typeof current.time === "string" ? current.time : "",
+            time: typeof current["time"] === "string" ? current["time"] : "",
           });
         });
       }
@@ -317,7 +317,7 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
           const place = coast[i];
           const current = row.current;
           if (!place || !current) return;
-          const waveHeightM = numberOrNull(current.wave_height);
+          const waveHeightM = numberOrNull(current["wave_height"]);
           if (waveHeightM === null) return;
           grid.sea.push({
             id: place.id,
@@ -325,10 +325,10 @@ export function useEnvironmentGrid(enabled: EnvironmentOptions, intervalMs = 900
             lat: place.lat,
             lon: place.lon,
             waveHeightM,
-            swellHeightM: numberOrNull(current.swell_wave_height),
-            seaTempC: numberOrNull(current.sea_surface_temperature),
+            swellHeightM: numberOrNull(current["swell_wave_height"]),
+            seaTempC: numberOrNull(current["sea_surface_temperature"]),
             flag: seaFlag(waveHeightM),
-            time: typeof current.time === "string" ? current.time : "",
+            time: typeof current["time"] === "string" ? current["time"] : "",
           });
         });
       }

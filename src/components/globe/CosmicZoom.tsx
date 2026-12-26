@@ -767,7 +767,7 @@ function CosmicScene({
 
 interface CosmicZoomProps {
   /** log10(metres) to start at — seeded from the globe altitude so it is seamless. */
-  initialScale?: number;
+  initialScale?: (number) | undefined;
   onExit: () => void;
 }
 

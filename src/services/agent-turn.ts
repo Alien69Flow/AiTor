@@ -37,29 +37,29 @@ export interface AgentTurnOptions {
    * El bucle de herramientas no acepta adjuntos, así que con imagen se va por
    * el camino de siempre en vez de perder la imagen sin avisar.
    */
-  hasImage?: boolean;
+  hasImage?: (boolean) | undefined;
   /**
    * Con este callback la respuesta se pide en flujo y el chat la pinta según
    * llega; sin él se espera a la respuesta entera (más simple de probar).
    */
-  onDelta?: (text: string) => void;
+  onDelta?: ((text: string) => void) | undefined;
   /** Razonamiento en flujo, antes de la respuesta; puede llegar a trozos. */
-  onThought?: (text: string) => void;
+  onThought?: ((text: string) => void) | undefined;
   /** Imagen lista: el hook la cuelga del mensaje sin esperar al final. */
-  onImage?: (image: AgentImage) => void;
+  onImage?: ((image: AgentImage) => void) | undefined;
   /** Audio listo (música o voz), por el mismo camino. */
-  onAudio?: (audio: AgentAudio) => void;
+  onAudio?: ((audio: AgentAudio) => void) | undefined;
   /** Clip listo, por el mismo camino que la imagen. */
-  onVideo?: (video: AgentVideo) => void;
+  onVideo?: ((video: AgentVideo) => void) | undefined;
   /** Aviso de herramienta ejecutada, mientras el flujo sigue abierto. */
-  onTool?: (name: string, isError: boolean) => void;
+  onTool?: ((name: string, isError: boolean) => void) | undefined;
   /**
    * Por qué no hubo respuesta del agente. Sin esto el chat caía al modelo sin
    * herramientas en silencio y el usuario sólo veía una respuesta rara: así
    * puede decir «falta GEMINI_API_KEY» o «inicia sesión» en vez de dejarlo
    * adivinar.
    */
-  onFailure?: (failure: AgentTurnFailure) => void;
+  onFailure?: ((failure: AgentTurnFailure) => void) | undefined;
 }
 
 export type AgentTurnFailureKind = "no-session" | "no-key" | "unavailable";

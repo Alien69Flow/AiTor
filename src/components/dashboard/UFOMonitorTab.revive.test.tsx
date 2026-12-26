@@ -39,7 +39,7 @@ vi.mock("sonner", () => ({
 }));
 
 vi.mock("./LiveStage", () => ({
-  LiveStage: ({ signal, onLive }: { signal: { id: string; label: string }; onLive?: (s: unknown) => void }) => (
+  LiveStage: ({ signal, onLive }: { signal: { id: string; label: string }; onLive?: ((s: unknown) => void) | undefined }) => (
     <div data-testid="stage">
       {signal.label}
       <button type="button" onClick={() => onLive?.(signal)}>

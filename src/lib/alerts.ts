@@ -132,7 +132,7 @@ export function draftFromAlert(alert: Alert): AlertDraft {
  * creación, estado activo y (`uap`) los ids ya notificados: editar una alerta no
  * debe volver a avisar de lo mismo.
  */
-export function alertFromDraft(draft: AlertDraft, existing?: Alert): Alert {
+export function alertFromDraft(draft: AlertDraft, existing?: (Alert) | undefined): Alert {
   const base: AlertBase = {
     id: existing?.id ?? newId(),
     active: existing?.active ?? true,
@@ -170,7 +170,7 @@ export function priceConditionMet(alert: PriceAlert, price: number): boolean {
   return alert.direction === "above" ? price > alert.threshold : price < alert.threshold;
 }
 
-export function uapMatches(alert: UapAlert, record: { location?: string | null; description?: string | null; type?: string | null }): boolean {
+export function uapMatches(alert: UapAlert, record: { location?: (string | null) | undefined; description?: (string | null) | undefined; type?: (string | null) | undefined }): boolean {
   const haystack = [record.location, record.description, record.type].filter(Boolean).join(" ").toLowerCase();
   return haystack.includes(alert.keyword.toLowerCase());
 }
@@ -181,21 +181,21 @@ export function uapMatches(alert: UapAlert, record: { location?: string | null; 
  * vez de mostrarse como si funcionasen.
  */
 function migrateLegacy(raw: Record<string, unknown>): Alert | null {
-  const currency = raw.type === "price" || raw.type === undefined ? raw : null;
+  const currency = raw["type"] === "price" || raw["type"] === undefined ? raw : null;
   if (!currency) return null;
-  const threshold = Number(currency.threshold);
-  const direction = currency.direction === "below" ? "below" : "above";
+  const threshold = Number(currency["threshold"]);
+  const direction = currency["direction"] === "below" ? "below" : "above";
   if (!Number.isFinite(threshold) || threshold <= 0) return null;
 
   return {
-    id: typeof currency.id === "string" && currency.id ? currency.id : newId(),
+    id: typeof currency["id"] === "string" && currency["id"] ? currency["id"] : newId(),
     kind: "price",
-    coinId: typeof currency.coinId === "string" ? currency.coinId : "bitcoin",
+    coinId: typeof currency["coinId"] === "string" ? currency["coinId"] : "bitcoin",
     direction,
     threshold,
-    active: currency.active !== false,
-    triggered: currency.triggered === true,
-    createdAt: typeof currency.createdAt === "string" ? currency.createdAt : new Date().toISOString(),
+    active: currency["active"] !== false,
+    triggered: currency["triggered"] === true,
+    createdAt: typeof currency["createdAt"] === "string" ? currency["createdAt"] : new Date().toISOString(),
   };
 }
 

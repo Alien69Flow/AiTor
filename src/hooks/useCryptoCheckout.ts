@@ -1,3 +1,4 @@
+import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { parseUnits } from "viem";
 import { useAccount, useSwitchChain, useWriteContract } from "wagmi";
@@ -72,7 +73,7 @@ export function useCryptoCheckout() {
         setMessage("Verificando la transacción en la red…");
         // Acredita el pago al usuario de la sesión: sólo el proyecto de
         // identidad puede validar ese JWT y escribir sus créditos.
-        const { data, error } = await authClient.functions.invoke("verify-crypto-payment", {
+        const { data, error } = await invokeService("verify-crypto-payment", {
           body: { txHash: hash, chain, token, cycle, plan: "synapse", wallet: address },
         });
         if (error) throw new Error(error.message);

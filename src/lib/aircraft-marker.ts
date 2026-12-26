@@ -66,7 +66,7 @@ export const MARKER_EDGE = "#0B1220";
  */
 export function aircraftMarkerShape(
   category: string | null | undefined,
-  role?: AircraftRole | null,
+  role?: (AircraftRole | null) | undefined,
 ): string {
   const physical = aircraftSilhouette(category);
   if (physical !== "plane") return physical;
@@ -77,10 +77,10 @@ export function aircraftMarkerShape(
 export function aircraftMarkerIcon(
   category: string | null | undefined,
   color: string,
-  role?: AircraftRole | null,
+  role?: (AircraftRole | null) | undefined,
 ): string {
   const shape = aircraftMarkerShape(category, role);
-  const body = SILHOUETTES[shape] ?? SILHOUETTES.plane;
+  const body = SILHOUETTES[shape] ?? SILHOUETTES["plane"];
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">` +
     `<g fill="none" stroke="${MARKER_HALO}" stroke-opacity=".95" stroke-width="4.5" stroke-linejoin="round">${body}</g>` +
@@ -93,7 +93,7 @@ export function aircraftMarkerIcon(
 export function aircraftMarkerSvg(
   category: string | null | undefined,
   color: string,
-  role?: AircraftRole | null,
+  role?: (AircraftRole | null) | undefined,
 ): string {
   return decodeURIComponent(aircraftMarkerIcon(category, color, role).split(",")[1] ?? "");
 }

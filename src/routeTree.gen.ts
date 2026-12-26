@@ -14,6 +14,22 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable/oauth/consent'
+import { Route as ApiServicesAirTrafficRouteImport } from './routes/api/services/air-traffic'
+import { Route as ApiServicesCryptoFeedRouteImport } from './routes/api/services/crypto-feed'
+import { Route as ApiServicesCryptoPriceRouteImport } from './routes/api/services/crypto-price'
+import { Route as ApiServicesCryptoSignalsRouteImport } from './routes/api/services/crypto-signals'
+import { Route as ApiServicesFirecrawlOsintRouteImport } from './routes/api/services/firecrawl-osint'
+import { Route as ApiServicesFirecrawlSearchRouteImport } from './routes/api/services/firecrawl-search'
+import { Route as ApiServicesGlobeFeedsRouteImport } from './routes/api/services/globe-feeds'
+import { Route as ApiServicesMarineTrafficRouteImport } from './routes/api/services/marine-traffic'
+import { Route as ApiServicesNoaaSpaceWeatherRouteImport } from './routes/api/services/noaa-space-weather'
+import { Route as ApiServicesOpenweatherRouteImport } from './routes/api/services/openweather'
+import { Route as ApiServicesOsintAggregatorRouteImport } from './routes/api/services/osint-aggregator'
+import { Route as ApiServicesVerifyCryptoPaymentRouteImport } from './routes/api/services/verify-crypto-payment'
+import { Route as ApiServicesVerifyDaoHoldingsRouteImport } from './routes/api/services/verify-dao-holdings'
+import { Route as ApiServicesWalletAuthRouteImport } from './routes/api/services/wallet-auth'
+import { Route as ApiServicesWeatherGridRouteImport } from './routes/api/services/weather-grid'
+import { Route as ApiServicesWeb3RecipientRouteImport } from './routes/api/services/web3-recipient'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +56,95 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiServicesAirTrafficRoute = ApiServicesAirTrafficRouteImport.update({
+  id: '/api/services/air-traffic',
+  path: '/api/services/air-traffic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesCryptoFeedRoute = ApiServicesCryptoFeedRouteImport.update({
+  id: '/api/services/crypto-feed',
+  path: '/api/services/crypto-feed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesCryptoPriceRoute = ApiServicesCryptoPriceRouteImport.update({
+  id: '/api/services/crypto-price',
+  path: '/api/services/crypto-price',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesCryptoSignalsRoute =
+  ApiServicesCryptoSignalsRouteImport.update({
+    id: '/api/services/crypto-signals',
+    path: '/api/services/crypto-signals',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesFirecrawlOsintRoute =
+  ApiServicesFirecrawlOsintRouteImport.update({
+    id: '/api/services/firecrawl-osint',
+    path: '/api/services/firecrawl-osint',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesFirecrawlSearchRoute =
+  ApiServicesFirecrawlSearchRouteImport.update({
+    id: '/api/services/firecrawl-search',
+    path: '/api/services/firecrawl-search',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesGlobeFeedsRoute = ApiServicesGlobeFeedsRouteImport.update({
+  id: '/api/services/globe-feeds',
+  path: '/api/services/globe-feeds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesMarineTrafficRoute =
+  ApiServicesMarineTrafficRouteImport.update({
+    id: '/api/services/marine-traffic',
+    path: '/api/services/marine-traffic',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesNoaaSpaceWeatherRoute =
+  ApiServicesNoaaSpaceWeatherRouteImport.update({
+    id: '/api/services/noaa-space-weather',
+    path: '/api/services/noaa-space-weather',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesOpenweatherRoute = ApiServicesOpenweatherRouteImport.update({
+  id: '/api/services/openweather',
+  path: '/api/services/openweather',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesOsintAggregatorRoute =
+  ApiServicesOsintAggregatorRouteImport.update({
+    id: '/api/services/osint-aggregator',
+    path: '/api/services/osint-aggregator',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesVerifyCryptoPaymentRoute =
+  ApiServicesVerifyCryptoPaymentRouteImport.update({
+    id: '/api/services/verify-crypto-payment',
+    path: '/api/services/verify-crypto-payment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesVerifyDaoHoldingsRoute =
+  ApiServicesVerifyDaoHoldingsRouteImport.update({
+    id: '/api/services/verify-dao-holdings',
+    path: '/api/services/verify-dao-holdings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServicesWalletAuthRoute = ApiServicesWalletAuthRouteImport.update({
+  id: '/api/services/wallet-auth',
+  path: '/api/services/wallet-auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesWeatherGridRoute = ApiServicesWeatherGridRouteImport.update({
+  id: '/api/services/weather-grid',
+  path: '/api/services/weather-grid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiServicesWeb3RecipientRoute =
+  ApiServicesWeb3RecipientRouteImport.update({
+    id: '/api/services/web3-recipient',
+    path: '/api/services/web3-recipient',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +152,22 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/services/air-traffic': typeof ApiServicesAirTrafficRoute
+  '/api/services/crypto-feed': typeof ApiServicesCryptoFeedRoute
+  '/api/services/crypto-price': typeof ApiServicesCryptoPriceRoute
+  '/api/services/crypto-signals': typeof ApiServicesCryptoSignalsRoute
+  '/api/services/firecrawl-osint': typeof ApiServicesFirecrawlOsintRoute
+  '/api/services/firecrawl-search': typeof ApiServicesFirecrawlSearchRoute
+  '/api/services/globe-feeds': typeof ApiServicesGlobeFeedsRoute
+  '/api/services/marine-traffic': typeof ApiServicesMarineTrafficRoute
+  '/api/services/noaa-space-weather': typeof ApiServicesNoaaSpaceWeatherRoute
+  '/api/services/openweather': typeof ApiServicesOpenweatherRoute
+  '/api/services/osint-aggregator': typeof ApiServicesOsintAggregatorRoute
+  '/api/services/verify-crypto-payment': typeof ApiServicesVerifyCryptoPaymentRoute
+  '/api/services/verify-dao-holdings': typeof ApiServicesVerifyDaoHoldingsRoute
+  '/api/services/wallet-auth': typeof ApiServicesWalletAuthRoute
+  '/api/services/weather-grid': typeof ApiServicesWeatherGridRoute
+  '/api/services/web3-recipient': typeof ApiServicesWeb3RecipientRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +175,22 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/services/air-traffic': typeof ApiServicesAirTrafficRoute
+  '/api/services/crypto-feed': typeof ApiServicesCryptoFeedRoute
+  '/api/services/crypto-price': typeof ApiServicesCryptoPriceRoute
+  '/api/services/crypto-signals': typeof ApiServicesCryptoSignalsRoute
+  '/api/services/firecrawl-osint': typeof ApiServicesFirecrawlOsintRoute
+  '/api/services/firecrawl-search': typeof ApiServicesFirecrawlSearchRoute
+  '/api/services/globe-feeds': typeof ApiServicesGlobeFeedsRoute
+  '/api/services/marine-traffic': typeof ApiServicesMarineTrafficRoute
+  '/api/services/noaa-space-weather': typeof ApiServicesNoaaSpaceWeatherRoute
+  '/api/services/openweather': typeof ApiServicesOpenweatherRoute
+  '/api/services/osint-aggregator': typeof ApiServicesOsintAggregatorRoute
+  '/api/services/verify-crypto-payment': typeof ApiServicesVerifyCryptoPaymentRoute
+  '/api/services/verify-dao-holdings': typeof ApiServicesVerifyDaoHoldingsRoute
+  '/api/services/wallet-auth': typeof ApiServicesWalletAuthRoute
+  '/api/services/weather-grid': typeof ApiServicesWeatherGridRoute
+  '/api/services/web3-recipient': typeof ApiServicesWeb3RecipientRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,12 +199,70 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/services/air-traffic': typeof ApiServicesAirTrafficRoute
+  '/api/services/crypto-feed': typeof ApiServicesCryptoFeedRoute
+  '/api/services/crypto-price': typeof ApiServicesCryptoPriceRoute
+  '/api/services/crypto-signals': typeof ApiServicesCryptoSignalsRoute
+  '/api/services/firecrawl-osint': typeof ApiServicesFirecrawlOsintRoute
+  '/api/services/firecrawl-search': typeof ApiServicesFirecrawlSearchRoute
+  '/api/services/globe-feeds': typeof ApiServicesGlobeFeedsRoute
+  '/api/services/marine-traffic': typeof ApiServicesMarineTrafficRoute
+  '/api/services/noaa-space-weather': typeof ApiServicesNoaaSpaceWeatherRoute
+  '/api/services/openweather': typeof ApiServicesOpenweatherRoute
+  '/api/services/osint-aggregator': typeof ApiServicesOsintAggregatorRoute
+  '/api/services/verify-crypto-payment': typeof ApiServicesVerifyCryptoPaymentRoute
+  '/api/services/verify-dao-holdings': typeof ApiServicesVerifyDaoHoldingsRoute
+  '/api/services/wallet-auth': typeof ApiServicesWalletAuthRoute
+  '/api/services/weather-grid': typeof ApiServicesWeatherGridRoute
+  '/api/services/web3-recipient': typeof ApiServicesWeb3RecipientRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/privacy' | '/terms' | '/.lovable/oauth/consent'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/terms'
+    | '/.lovable/oauth/consent'
+    | '/api/services/air-traffic'
+    | '/api/services/crypto-feed'
+    | '/api/services/crypto-price'
+    | '/api/services/crypto-signals'
+    | '/api/services/firecrawl-osint'
+    | '/api/services/firecrawl-search'
+    | '/api/services/globe-feeds'
+    | '/api/services/marine-traffic'
+    | '/api/services/noaa-space-weather'
+    | '/api/services/openweather'
+    | '/api/services/osint-aggregator'
+    | '/api/services/verify-crypto-payment'
+    | '/api/services/verify-dao-holdings'
+    | '/api/services/wallet-auth'
+    | '/api/services/weather-grid'
+    | '/api/services/web3-recipient'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/privacy' | '/terms' | '/.lovable/oauth/consent'
+  to:
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/terms'
+    | '/.lovable/oauth/consent'
+    | '/api/services/air-traffic'
+    | '/api/services/crypto-feed'
+    | '/api/services/crypto-price'
+    | '/api/services/crypto-signals'
+    | '/api/services/firecrawl-osint'
+    | '/api/services/firecrawl-search'
+    | '/api/services/globe-feeds'
+    | '/api/services/marine-traffic'
+    | '/api/services/noaa-space-weather'
+    | '/api/services/openweather'
+    | '/api/services/osint-aggregator'
+    | '/api/services/verify-crypto-payment'
+    | '/api/services/verify-dao-holdings'
+    | '/api/services/wallet-auth'
+    | '/api/services/weather-grid'
+    | '/api/services/web3-recipient'
   id:
     | '__root__'
     | '/'
@@ -75,6 +270,22 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/.lovable/oauth/consent'
+    | '/api/services/air-traffic'
+    | '/api/services/crypto-feed'
+    | '/api/services/crypto-price'
+    | '/api/services/crypto-signals'
+    | '/api/services/firecrawl-osint'
+    | '/api/services/firecrawl-search'
+    | '/api/services/globe-feeds'
+    | '/api/services/marine-traffic'
+    | '/api/services/noaa-space-weather'
+    | '/api/services/openweather'
+    | '/api/services/osint-aggregator'
+    | '/api/services/verify-crypto-payment'
+    | '/api/services/verify-dao-holdings'
+    | '/api/services/wallet-auth'
+    | '/api/services/weather-grid'
+    | '/api/services/web3-recipient'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,6 +294,22 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiServicesAirTrafficRoute: typeof ApiServicesAirTrafficRoute
+  ApiServicesCryptoFeedRoute: typeof ApiServicesCryptoFeedRoute
+  ApiServicesCryptoPriceRoute: typeof ApiServicesCryptoPriceRoute
+  ApiServicesCryptoSignalsRoute: typeof ApiServicesCryptoSignalsRoute
+  ApiServicesFirecrawlOsintRoute: typeof ApiServicesFirecrawlOsintRoute
+  ApiServicesFirecrawlSearchRoute: typeof ApiServicesFirecrawlSearchRoute
+  ApiServicesGlobeFeedsRoute: typeof ApiServicesGlobeFeedsRoute
+  ApiServicesMarineTrafficRoute: typeof ApiServicesMarineTrafficRoute
+  ApiServicesNoaaSpaceWeatherRoute: typeof ApiServicesNoaaSpaceWeatherRoute
+  ApiServicesOpenweatherRoute: typeof ApiServicesOpenweatherRoute
+  ApiServicesOsintAggregatorRoute: typeof ApiServicesOsintAggregatorRoute
+  ApiServicesVerifyCryptoPaymentRoute: typeof ApiServicesVerifyCryptoPaymentRoute
+  ApiServicesVerifyDaoHoldingsRoute: typeof ApiServicesVerifyDaoHoldingsRoute
+  ApiServicesWalletAuthRoute: typeof ApiServicesWalletAuthRoute
+  ApiServicesWeatherGridRoute: typeof ApiServicesWeatherGridRoute
+  ApiServicesWeb3RecipientRoute: typeof ApiServicesWeb3RecipientRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +349,118 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/services/air-traffic': {
+      id: '/api/services/air-traffic'
+      path: '/api/services/air-traffic'
+      fullPath: '/api/services/air-traffic'
+      preLoaderRoute: typeof ApiServicesAirTrafficRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/crypto-feed': {
+      id: '/api/services/crypto-feed'
+      path: '/api/services/crypto-feed'
+      fullPath: '/api/services/crypto-feed'
+      preLoaderRoute: typeof ApiServicesCryptoFeedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/crypto-price': {
+      id: '/api/services/crypto-price'
+      path: '/api/services/crypto-price'
+      fullPath: '/api/services/crypto-price'
+      preLoaderRoute: typeof ApiServicesCryptoPriceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/crypto-signals': {
+      id: '/api/services/crypto-signals'
+      path: '/api/services/crypto-signals'
+      fullPath: '/api/services/crypto-signals'
+      preLoaderRoute: typeof ApiServicesCryptoSignalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/firecrawl-osint': {
+      id: '/api/services/firecrawl-osint'
+      path: '/api/services/firecrawl-osint'
+      fullPath: '/api/services/firecrawl-osint'
+      preLoaderRoute: typeof ApiServicesFirecrawlOsintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/firecrawl-search': {
+      id: '/api/services/firecrawl-search'
+      path: '/api/services/firecrawl-search'
+      fullPath: '/api/services/firecrawl-search'
+      preLoaderRoute: typeof ApiServicesFirecrawlSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/globe-feeds': {
+      id: '/api/services/globe-feeds'
+      path: '/api/services/globe-feeds'
+      fullPath: '/api/services/globe-feeds'
+      preLoaderRoute: typeof ApiServicesGlobeFeedsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/marine-traffic': {
+      id: '/api/services/marine-traffic'
+      path: '/api/services/marine-traffic'
+      fullPath: '/api/services/marine-traffic'
+      preLoaderRoute: typeof ApiServicesMarineTrafficRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/noaa-space-weather': {
+      id: '/api/services/noaa-space-weather'
+      path: '/api/services/noaa-space-weather'
+      fullPath: '/api/services/noaa-space-weather'
+      preLoaderRoute: typeof ApiServicesNoaaSpaceWeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/openweather': {
+      id: '/api/services/openweather'
+      path: '/api/services/openweather'
+      fullPath: '/api/services/openweather'
+      preLoaderRoute: typeof ApiServicesOpenweatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/osint-aggregator': {
+      id: '/api/services/osint-aggregator'
+      path: '/api/services/osint-aggregator'
+      fullPath: '/api/services/osint-aggregator'
+      preLoaderRoute: typeof ApiServicesOsintAggregatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/verify-crypto-payment': {
+      id: '/api/services/verify-crypto-payment'
+      path: '/api/services/verify-crypto-payment'
+      fullPath: '/api/services/verify-crypto-payment'
+      preLoaderRoute: typeof ApiServicesVerifyCryptoPaymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/verify-dao-holdings': {
+      id: '/api/services/verify-dao-holdings'
+      path: '/api/services/verify-dao-holdings'
+      fullPath: '/api/services/verify-dao-holdings'
+      preLoaderRoute: typeof ApiServicesVerifyDaoHoldingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/wallet-auth': {
+      id: '/api/services/wallet-auth'
+      path: '/api/services/wallet-auth'
+      fullPath: '/api/services/wallet-auth'
+      preLoaderRoute: typeof ApiServicesWalletAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/weather-grid': {
+      id: '/api/services/weather-grid'
+      path: '/api/services/weather-grid'
+      fullPath: '/api/services/weather-grid'
+      preLoaderRoute: typeof ApiServicesWeatherGridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/services/web3-recipient': {
+      id: '/api/services/web3-recipient'
+      path: '/api/services/web3-recipient'
+      fullPath: '/api/services/web3-recipient'
+      preLoaderRoute: typeof ApiServicesWeb3RecipientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -131,6 +470,22 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiServicesAirTrafficRoute: ApiServicesAirTrafficRoute,
+  ApiServicesCryptoFeedRoute: ApiServicesCryptoFeedRoute,
+  ApiServicesCryptoPriceRoute: ApiServicesCryptoPriceRoute,
+  ApiServicesCryptoSignalsRoute: ApiServicesCryptoSignalsRoute,
+  ApiServicesFirecrawlOsintRoute: ApiServicesFirecrawlOsintRoute,
+  ApiServicesFirecrawlSearchRoute: ApiServicesFirecrawlSearchRoute,
+  ApiServicesGlobeFeedsRoute: ApiServicesGlobeFeedsRoute,
+  ApiServicesMarineTrafficRoute: ApiServicesMarineTrafficRoute,
+  ApiServicesNoaaSpaceWeatherRoute: ApiServicesNoaaSpaceWeatherRoute,
+  ApiServicesOpenweatherRoute: ApiServicesOpenweatherRoute,
+  ApiServicesOsintAggregatorRoute: ApiServicesOsintAggregatorRoute,
+  ApiServicesVerifyCryptoPaymentRoute: ApiServicesVerifyCryptoPaymentRoute,
+  ApiServicesVerifyDaoHoldingsRoute: ApiServicesVerifyDaoHoldingsRoute,
+  ApiServicesWalletAuthRoute: ApiServicesWalletAuthRoute,
+  ApiServicesWeatherGridRoute: ApiServicesWeatherGridRoute,
+  ApiServicesWeb3RecipientRoute: ApiServicesWeb3RecipientRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

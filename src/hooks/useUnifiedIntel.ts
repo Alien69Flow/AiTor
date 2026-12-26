@@ -27,7 +27,7 @@ export interface TickerItem {
   text: string;
   source: string;
   time: string;
-  severity?: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
+  severity?: ("CRITICAL" | "HIGH" | "MEDIUM" | "LOW") | undefined;
 }
 
 export type ConnectorKey =
@@ -62,7 +62,7 @@ export type LayerStatusMap = Record<ConnectorKey, LayerStatus>;
  * Each connector owns its own loading/error state; a failing endpoint never
  * blocks the rendering of the other active layers.
  */
-export function useUnifiedIntel(activeLayers?: Set<EnvLayerKey>) {
+export function useUnifiedIntel(activeLayers?: (Set<EnvLayerKey>) | undefined) {
   const on = (k: EnvLayerKey) => (activeLayers ? activeLayers.has(k) : false);
 
   const realtime = useRealTimeData();

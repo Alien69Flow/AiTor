@@ -39,11 +39,11 @@ export interface MiniApp {
 	/** ¿Entra en el reto diario? */
 	challenge: boolean;
 	/** Componente que lo monta, si está jugable. */
-	component?: string;
+	component?: (string) | undefined;
 	/** Fichero del motor puro que decide sus reglas. */
-	engine?: string;
+	engine?: (string) | undefined;
 	/** Qué falta para construirlo, si está diseñado. */
-	requires?: string;
+	requires?: (string) | undefined;
 	payouts: {
 		rail: PayoutRail;
 		state: PayoutState;

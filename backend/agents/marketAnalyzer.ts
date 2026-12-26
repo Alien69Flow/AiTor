@@ -10,24 +10,24 @@ const getLlm = createGeminiModel({ modelName: "gemini-2.5-pro", temperature: 0.3
 
 /** Evento de mercado con el que se correlacionan movimientos de precio. */
 export interface MarketEvent {
-  title?: string;
-  description?: string;
+  title?: (string) | undefined;
+  description?: (string) | undefined;
 }
 
 export interface PriceData {
   symbol: string;
   price: number;
   change24h: number;
-  change7d?: number;
-  volume24h?: number;
-  marketCap?: number;
-  high24h?: number;
-  low24h?: number;
+  change7d?: (number) | undefined;
+  volume24h?: (number) | undefined;
+  marketCap?: (number) | undefined;
+  high24h?: (number) | undefined;
+  low24h?: (number) | undefined;
 }
 
 export interface TechnicalIndicators {
-  rsi?: number;
-  macd?: { value: number; signal: number; histogram: number };
+  rsi?: (number) | undefined;
+  macd?: ({ value: number; signal: number; histogram: number }) | undefined;
   support: number;
   resistance: number;
   trend: 'bullish' | 'bearish' | 'neutral';
@@ -84,7 +84,7 @@ export class MarketAnalyzer {
   /**
    * Analiza un token específico
    */
-  static async analyze(priceData: PriceData, previousAnalysis?: string): Promise<MarketAnalysis> {
+  static async analyze(priceData: PriceData, previousAnalysis?: (string) | undefined): Promise<MarketAnalysis> {
     try {
       const chain = analysisPrompt.pipe(getLlm());
       const response = await chain.invoke({

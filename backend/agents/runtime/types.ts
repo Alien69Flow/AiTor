@@ -16,7 +16,7 @@ export interface ExecutionContext {
   readonly task: string;
   readonly startedAt: Date;
   readonly metadata: Record<string, unknown>;
-  readonly signal?: AbortSignal;
+  readonly signal?: (AbortSignal) | undefined;
 }
 
 export interface ToolRequest {
@@ -24,7 +24,7 @@ export interface ToolRequest {
   readonly input: unknown;
   readonly reason: string;
   readonly risk: RiskLevel;
-  readonly idempotencyKey?: string;
+  readonly idempotencyKey?: (string) | undefined;
 }
 
 /**
@@ -33,24 +33,24 @@ export interface ToolRequest {
  * vez de inventarse un consumo.
  */
 export interface ToolUsage {
-  readonly model?: string;
-  readonly inputTokens?: number;
-  readonly outputTokens?: number;
+  readonly model?: (string) | undefined;
+  readonly inputTokens?: (number) | undefined;
+  readonly outputTokens?: (number) | undefined;
 }
 
 export interface ToolResult {
   readonly ok: boolean;
-  readonly output?: unknown;
-  readonly error?: string;
-  readonly retryable?: boolean;
-  readonly usage?: ToolUsage;
+  readonly output?: (unknown) | undefined;
+  readonly error?: (string) | undefined;
+  readonly retryable?: (boolean) | undefined;
+  readonly usage?: (ToolUsage) | undefined;
 }
 
 export interface WorkflowStep {
   readonly id: string;
   readonly description: string;
-  readonly tool?: ToolRequest;
-  readonly requiresApproval?: boolean;
+  readonly tool?: (ToolRequest) | undefined;
+  readonly requiresApproval?: (boolean) | undefined;
 }
 
 export interface WorkflowPlan {
@@ -65,7 +65,7 @@ export interface WorkflowRunResult {
   readonly status: "completed" | "waiting_approval" | "failed" | "cancelled";
   readonly completedSteps: number;
   readonly outputs: ToolResult[];
-  readonly error?: string;
+  readonly error?: (string) | undefined;
 }
 
 export interface AuditEvent {
@@ -111,12 +111,12 @@ export interface StepTelemetryEvent {
   readonly agent: string;
   readonly workflow: string;
   readonly tool: string;
-  readonly model?: string;
+  readonly model?: (string) | undefined;
   readonly tokensIn: number;
   readonly tokensOut: number;
   readonly latencyMs: number;
   readonly ok: boolean;
-  readonly error?: string;
+  readonly error?: (string) | undefined;
   readonly createdAt: Date;
 }
 
@@ -124,7 +124,7 @@ export interface RunFinishedEvent {
   readonly runId: string;
   readonly status: WorkflowRunResult["status"];
   readonly finishedAt: Date;
-  readonly error?: string;
+  readonly error?: (string) | undefined;
 }
 
 /**

@@ -11,7 +11,7 @@ import { ArcadeCard } from "./ArcadeCard";
  * llamarlo cada fotograma: el aleteo se consume una sola vez y no se repite
  * mientras la tecla sigue pulsada.
  */
-export function FlappyGame({ seed = 7 }: { seed?: number }) {
+export function FlappyGame({ seed = 7 }: { seed?: (number) | undefined }) {
 	const [run, setRun] = useState<FlappyState>(() => createFlappy(seed));
 	const [best, setBest] = useState(() => readArcadeBest("ovni-flappy"));
 	const [playing, setPlaying] = useState(false);

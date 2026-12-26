@@ -41,7 +41,7 @@ async function enabledProviderIds(): Promise<Set<string> | null> {
       signal: AbortSignal.timeout(SETTINGS_TIMEOUT_MS),
     });
     if (!response.ok) return null;
-    const settings = (await response.json()) as { external?: Record<string, boolean> };
+    const settings = (await response.json()) as { external?: (Record<string, boolean>) | undefined };
     return new Set(
       Object.entries(settings.external ?? {})
         .filter(([, enabled]) => enabled)
@@ -68,7 +68,7 @@ async function probeProvider(providerId: string, redirectTo: string): Promise<Pr
       return "ready";
     }
 
-    const payload = (await response.json().catch(() => null)) as { msg?: string } | null;
+    const payload = (await response.json().catch(() => null)) as { msg?: (string) | undefined } | null;
     const message = String(payload?.msg ?? "");
     if (/missing oauth secret|missing secret/i.test(message)) return "missing-secret";
     if (/not enabled|not supported|unsupported provider/i.test(message)) return "disabled";

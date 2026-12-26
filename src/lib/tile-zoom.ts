@@ -38,8 +38,8 @@ export function tileZoomLevel(metresPerPixel: number, latitudeDeg = 0): number |
 
 /** Configuración mínima de una capa que basta para saber su tope. */
 export interface TileLayerLimitSource {
-  gibs?: { level: number } | null;
-  owm?: string | null;
+  gibs?: ({ level: number } | null) | undefined;
+  owm?: (string | null) | undefined;
 }
 
 /**

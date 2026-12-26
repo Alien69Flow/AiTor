@@ -138,7 +138,7 @@ const RADAR_FRAME_MS = 700;
 
 /** OWM tiles are proxied server-side so the API key never reaches the bundle. */
 const OWM_TILE_URL = (layerId: string) =>
-  `${SUPABASE_URL}/functions/v1/openweather?tile=${layerId}&z={z}&x={x}&y={y}`;
+  `/api/services/openweather?tile=${layerId}&z={z}&x={x}&y={y}`;
 
 /**
  * Opacidad de cada campo de OpenWeatherMap.
@@ -290,8 +290,8 @@ function clusterMarkerOptions(opts: {
     type: string;
     source: string;
     category: string;
-    description?: string;
-    severity?: string;
+    description?: (string) | undefined;
+    severity?: (string) | undefined;
   };
 }) {
   const { id, lat, lon, count, color, type, payload } = opts;
@@ -347,27 +347,27 @@ function eventPayload(data: Record<string, unknown>): PlainEntityProperties {
 type LayerKey = "markets" | "uap" | "cryptozoo";
 
 interface CesiumGlobeProps {
-  onHotspotClick?: (data: HotspotData | null) => void;
+  onHotspotClick?: ((data: HotspotData | null) => void) | undefined;
   /** Fired when the camera pulls out past the globe, so the view can hand over
    *  to the cosmic zoom. Receives the camera altitude in metres. */
-  onZoomFar?: (altitudeMetres: number) => void;
+  onZoomFar?: ((altitudeMetres: number) => void) | undefined;
   /** Escala real de la vista (metros por píxel en el centro de la pantalla). */
-  onViewScale?: (scale: ViewScale | null) => void;
+  onViewScale?: ((scale: ViewScale | null) => void) | undefined;
   /** Botones de zoom de la barra de escala. `null` al desmontar. */
-  onZoomControls?: (controls: { zoomIn: () => void; zoomOut: () => void } | null) => void;
-  sightings?: UAPSighting[];
-  visibleLayers?: Set<LayerKey>;
-  envLayers?: Set<EnvLayerKey>;
-  flyTo?: { lat: number; lon: number; alt: number } | null;
-  kpIndex?: number;
-  earthquakes?: Earthquake[];
-  nasaEvents?: NasaEvent[];
-  flights?: Flight[];
-  ships?: Ship[];
-  satellites?: SatellitePosition[];
-  outages?: OutageEvent[];
+  onZoomControls?: ((controls: { zoomIn: () => void; zoomOut: () => void } | null) => void) | undefined;
+  sightings?: (UAPSighting[]) | undefined;
+  visibleLayers?: (Set<LayerKey>) | undefined;
+  envLayers?: (Set<EnvLayerKey>) | undefined;
+  flyTo?: ({ lat: number; lon: number; alt: number } | null) | undefined;
+  kpIndex?: (number) | undefined;
+  earthquakes?: (Earthquake[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
+  flights?: (Flight[]) | undefined;
+  ships?: (Ship[]) | undefined;
+  satellites?: (SatellitePosition[]) | undefined;
+  outages?: (OutageEvent[]) | undefined;
   /** RainViewer radar tile template (null while unavailable). */
-  rainTileUrl?: string | null;
+  rainTileUrl?: (string | null) | undefined;
   /**
    * Fotogramas del radar de las dos últimas horas, del más viejo al actual.
    *
@@ -375,42 +375,42 @@ interface CesiumGlobeProps {
    * sólo una visible, que es como funciona cualquier radar animado (el
    * compuesto de los últimos minutos leído en el tiempo, no una única imagen).
    */
-  radarFrames?: { time: number; url: string }[];
+  radarFrames?: ({ time: number; url: string }[]) | undefined;
   /** NOAA Ovation aurora mesh cells. */
-  auroraCells?: { lat: number; lon: number; probability: number }[];
+  auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
   /** NASA FIRMS active fire detections. */
-  fires?: { id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[];
+  fires?: ({ id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[]) | undefined undefined }[];
   /** TeleGeography submarine cables. */
-  cables?: { id: string; name: string; color: string; paths: [number, number][][] }[];
+  cables?: ({ id: string; name: string; color: string; paths: [number, number][][] }[]) | undefined;
   /** Nodos Bitcoin alcanzables, un punto por país con su recuento. */
-  bitcoinNodes?: { id: string; lat: number; lon: number; country: string; count: number }[];
+  bitcoinNodes?: ({ id: string; lat: number; lon: number; country: string; count: number }[]) | undefined;
   /** GDELT geolocated news events. */
-  gdeltEvents?: { id: string; title: string; lat: number; lon: number; domain: string; url: string }[];
+  gdeltEvents?: ({ id: string; title: string; lat: number; lon: number; domain: string; url: string }[]) | undefined;
   /** Sucesos de violencia geolocalizados de las últimas 48 h (GDELT). */
-  conflictEvents?: ConflictEvent[];
+  conflictEvents?: (ConflictEvent[]) | undefined;
   /** Open-Meteo surface wind / pressure vectors. */
-  surfaceWeather?: {
+  surfaceWeather?: ({
     id: string; name: string; lat: number; lon: number;
     pressureHpa: number | null; windSpeedMs: number | null; windDirectionDeg: number | null;
     temperatureC: number | null; humidityPercent: number | null;
     time: string;
-  }[];
+  }[]) | undefined;
   /** ISS en su posición real (WhereTheISS.at). `null` mientras no hay medida. */
-  iss?: IssPosition | null;
+  iss?: (IssPosition | null) | undefined;
   /** Malla TEC de la ionosfera (NOAA SWPC GLOTEC). */
-  ionosphere?: IonosphereMesh | null;
+  ionosphere?: (IonosphereMesh | null) | undefined;
   /** Electrones >2 MeV medidos por GOES: intensidad del cinturón exterior. */
-  vanAllen?: VanAllenBelts | null;
+  vanAllen?: (VanAllenBelts | null) | undefined;
   /** Viento solar en L1: lo que infla la heliosfera. */
-  solarWind?: SolarWind | null;
+  solarWind?: (SolarWind | null) | undefined;
   /**
    * Cámaras del Alien con sede conocida. Al pulsarlas abren su ficha como
    * cualquier otro marcador; el directo se pide desde dentro de la ficha, así
    * que el visor no necesita saber nada de navegar a otro módulo.
    */
-  cameras?: PlacedCamera[];
+  cameras?: (PlacedCamera[]) | undefined;
   /** Rejilla ambiental de Open-Meteo: secado, polen, mar y nieve. */
-  environment?: EnvironmentGrid | null;
+  environment?: (EnvironmentGrid | null) | undefined;
 }
 
 export function CesiumGlobe({
@@ -644,7 +644,7 @@ export function CesiumGlobe({
     // Solo en desarrollo: deja el visor accesible desde la consola para poder
     // comprobar capas, cámara y teselas reales sin adivinar por la pantalla.
     if (import.meta.env.DEV) {
-      (window as unknown as { __cesiumViewer?: unknown }).__cesiumViewer = viewer;
+      (window as unknown as { __cesiumViewer?: (unknown) | undefined }).__cesiumViewer = viewer;
     }
 
     // Deterministic async init: base → night lights → (env layers effect runs separately).
@@ -876,7 +876,7 @@ export function CesiumGlobe({
       // El campo de visión viaja con la escala: la etiqueta de la vista («globo
       // entero», «hemisferio») y el tope del horizonte dependen de él, no de la
       // altura sola.
-      const fovY = (viewer.camera.frustum as { fovy?: number }).fovy ?? CesiumMath.toRadians(60);
+      const fovY = (viewer.camera.frustum as { fovy?: (number) | undefined }).fovy ?? CesiumMath.toRadians(60);
       const aspect = width / height;
 
       let metresPerPixel = Number.NaN;
@@ -1784,7 +1784,7 @@ export function CesiumGlobe({
     type StaticPoint = MapLabelPoint & {
       color: string;
       size: number;
-      payload?: Record<string, unknown>;
+      payload?: (Record<string, unknown>) | undefined;
     };
 
     // Los puntos no se pintan aqui: se acumulan y `paintPoints` decide cuantos
@@ -1794,7 +1794,7 @@ export function CesiumGlobe({
     const points: StaticPoint[] = [];
     const addPoint = (
       id: string, lat: number, lon: number, color: string, icon: string, name: string,
-      size: number, payload?: Record<string, unknown>,
+      size: number, payload?: (Record<string, unknown>) | undefined,
     ) => {
       points.push({ id, lat, lon, color, icon, name, size, payload });
     };
@@ -1989,7 +1989,7 @@ export function CesiumGlobe({
               lon: group.lon,
               location: `${members.length} sitios agrupados`,
               description: `${names}${extra} · Acerca el globo para abrirlos uno a uno.`,
-              type: weight.size === 1 ? (base.type ?? "cluster") : "cluster",
+              type: weight.size === 1 ? (base["type"] ?? "cluster") : "cluster",
             }),
           } as PlainEntityProperties,
         });
@@ -2886,7 +2886,7 @@ export function CesiumGlobe({
     const toEcef = (x: number, y: number, z: number) =>
       new Cartesian3(x * EARTH_RADIUS_M, y * EARTH_RADIUS_M, z * EARTH_RADIUS_M);
 
-    for (const ring-3 of beltRings("outer")) {
+    for (const ring of beltRings("outer")) {
       const id = `van-allen-outer-${ring.radiusEarth}`;
       viewer.entities.add({
         id,
@@ -2911,7 +2911,7 @@ export function CesiumGlobe({
       track(id);
     }
 
-    for (const ring-3 of beltRings("inner")) {
+    for (const ring of beltRings("inner")) {
       const id = `van-allen-inner-${ring.radiusEarth}`;
       viewer.entities.add({
         id,

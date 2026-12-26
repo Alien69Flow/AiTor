@@ -5,8 +5,8 @@ import { SpaceBackground } from "@/components/SpaceBackground";
 
 export interface LegalSection {
   heading: string;
-  paragraphs?: string[];
-  bullets?: string[];
+  paragraphs?: (string[]) | undefined;
+  bullets?: (string[]) | undefined;
 }
 
 interface LegalPageProps {

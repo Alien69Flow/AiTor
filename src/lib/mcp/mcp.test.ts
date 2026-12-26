@@ -88,7 +88,7 @@ describe("registro MCP y planes", () => {
     );
     const result = (response as { result: McpToolResult }).result;
     expect(result.isError).toBeUndefined();
-    expect(result.structuredContent?.count).toBe(1);
+    expect(result.structuredContent?.["count"]).toBe(1);
   });
 
   it("no se puede filtrar ni leer una columna fuera de la lista", () => {
@@ -111,11 +111,11 @@ describe("traducción a Gemini", () => {
     // tiene que verla sin que esta prueba se quede contando tres a mano.
     expect(declarations).toHaveLength(publicTools.length);
     const satellites = declarations.find((d) => d.name === "telemetry.satellites");
-    expect(satellites?.parameters?.properties?.group?.type).toBe("STRING");
+    expect(satellites?.parameters?.properties?.["group"]?.type).toBe("STRING");
     expect(declarations.some((d) => d.name === "github.repo")).toBe(true);
     // La previsión viaja con su parámetro, o el modelo no puede pedir un lugar.
     const weather = declarations.find((d) => d.name === "weather.outlook");
-    expect(weather?.parameters?.properties?.place?.type).toBe("STRING");
+    expect(weather?.parameters?.properties?.["place"]?.type).toBe("STRING");
   });
 
   it("elige el Flash más nuevo y descarta los que no conversan", () => {
@@ -169,7 +169,7 @@ describe("handler HTTP", () => {
       }),
     );
     expect(listed.status).toBe(200);
-    const payload = (await listed.json()) as { result?: { tools: unknown[] } };
+    const payload = (await listed.json()) as { result?: ({ tools: unknown[] }) | undefined };
     expect(payload.result?.tools).toHaveLength(createAiTorMcpServer().listTools("free").length);
 
     const prompt = await handler(
@@ -240,7 +240,7 @@ describe("bucle de herramientas con el modelo", () => {
     expect(result.toolCalls).toEqual([{ name: "demo.contar", args: {}, isError: false }]);
 
     // La segunda ronda lleva el resultado de la herramienta como functionResponse.
-    const second = seen[1] as { contents: Array<{ parts: Array<{ functionResponse?: { name: string } }> }> };
+    const second = seen[1] as { contents: Array<{ parts: Array<{ functionResponse?: ({ name: string }) | undefined }> }> };
     const names = second.contents.flatMap((c) => c.parts).map((p) => p.functionResponse?.name);
     expect(names).toContain("demo.contar");
   });

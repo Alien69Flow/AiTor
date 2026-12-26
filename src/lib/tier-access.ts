@@ -43,11 +43,11 @@ export interface TierInput {
   /** Hay sesión válida en el proyecto de identidad. */
   authed: boolean;
   /** `user_credits.paid_tier`, tal cual viene de la base. */
-  paidTier?: string | null;
+  paidTier?: (string | null) | undefined;
   /** `user_credits.paid_until`, tal cual viene de la base. */
-  paidUntil?: string | Date | null;
+  paidUntil?: (string | Date | null) | undefined;
   /** Reloj inyectable: las pruebas no dependen de la hora de la máquina. */
-  now?: Date | number;
+  now?: (Date | number) | undefined;
 }
 
 function toMs(now: Date | number | undefined): number {
@@ -59,7 +59,7 @@ function toMs(now: Date | number | undefined): number {
  * `paid_until` en milisegundos, o `null` si no hay fecha utilizable (sin
  * caducidad o valor corrupto, que se tratan igual a propósito).
  */
-export function paidUntilMs(paidUntil?: string | Date | null): number | null {
+export function paidUntilMs(paidUntil?: (string | Date | null) | undefined): number | null {
   if (!paidUntil) return null;
   const ms = paidUntil instanceof Date ? paidUntil.getTime() : Date.parse(paidUntil);
   return Number.isFinite(ms) ? ms : null;
@@ -95,9 +95,9 @@ export function readPlanExpiry({
   now,
   warningDays = RENEWAL_WARNING_DAYS,
 }: {
-  paidUntil?: string | Date | null;
-  now?: Date | number;
-  warningDays?: number;
+  paidUntil?: (string | Date | null) | undefined;
+  now?: (Date | number) | undefined;
+  warningDays?: (number) | undefined;
 }): PlanExpiry {
   const until = paidUntilMs(paidUntil);
   if (until === null) {

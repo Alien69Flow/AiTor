@@ -13,16 +13,16 @@ export type SignalStrength = 'strong' | 'moderate' | 'weak';
 
 /** Señal propuesta por el modelo, antes de completarla con id y fechas. */
 interface LlmSignalDraft {
-  symbol?: string;
-  timeframe?: string;
-  direction?: string;
-  type?: string;
-  strength?: string;
-  entryPrice?: number;
-  targetPrice?: number;
-  stopLoss?: number;
-  reason?: string;
-  riskReward?: number;
+  symbol?: (string) | undefined;
+  timeframe?: (string) | undefined;
+  direction?: (string) | undefined;
+  type?: (string) | undefined;
+  strength?: (string) | undefined;
+  entryPrice?: (number) | undefined;
+  targetPrice?: (number) | undefined;
+  stopLoss?: (number) | undefined;
+  reason?: (string) | undefined;
+  riskReward?: (number) | undefined;
 }
 
 export interface TradingSignal {
@@ -32,12 +32,12 @@ export interface TradingSignal {
   direction: 'long' | 'short';
   strength: SignalStrength;
   entryPrice: number;
-  targetPrice?: number;
+  targetPrice?: (number) | undefined;
   stopLoss: number;
   timestamp: Date;
   expiresAt: Date;
   reason: string;
-  riskReward?: number;
+  riskReward?: (number) | undefined;
   timeframe: '1h' | '4h' | '1d' | '1w';
   status: 'active' | 'triggered' | 'expired' | 'cancelled';
 }

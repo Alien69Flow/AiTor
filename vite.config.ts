@@ -99,22 +99,22 @@ function apiDevFunctions(): Plugin {
             payload = JSON.stringify(body);
             res.setHeader("content-type", "application/json; charset=utf-8");
           }
-          res.statusCode = Number(devRes.statusCode ?? 200);
+          res.statusCode = Number(devRes["statusCode"] ?? 200);
           if (payload === undefined) res.end();
           else res.end(payload);
           return devRes;
         };
-        devRes.status = (code: number) => {
-          devRes.statusCode = code;
+        devRes["status"] = (code: number) => {
+          devRes["statusCode"] = code;
           return devRes;
         };
-        devRes.send = send;
-        devRes.end = send;
-        devRes.json = (body: unknown) => {
+        devRes["send"] = send;
+        devRes["end"] = send;
+        devRes["json"] = (body: unknown) => {
           res.setHeader("content-type", "application/json; charset=utf-8");
           return send(JSON.stringify(body));
         };
-        devRes.setHeader = (key: string, value: string) => {
+        devRes["setHeader"] = (key: string, value: string) => {
           res.setHeader(key, value);
           return devRes;
         };
@@ -122,7 +122,7 @@ function apiDevFunctions(): Plugin {
         server
           .ssrLoadModule(`/api/${name}.ts`)
           .then((mod: Record<string, unknown>) => {
-            const handler = (mod.default ?? mod.handler) as
+            const handler = (mod["default"] ?? mod["handler"]) as
               | ((request: unknown, response: unknown) => unknown)
               | undefined;
             if (typeof handler !== "function") {

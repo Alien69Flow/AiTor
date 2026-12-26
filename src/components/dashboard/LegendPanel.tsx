@@ -146,7 +146,7 @@ const GROUP_LABEL: Record<LayerGroup, string> = {
 interface LegendPanelProps {
   visibleLayers: Set<LayerKey>;
   onToggleLayer: (key: LayerKey) => void;
-  counts?: Record<LayerKey, number>;
+  counts?: (Record<LayerKey, number>) | undefined;
   envLayers: Set<EnvLayerKey>;
   onToggleEnvLayer: (key: EnvLayerKey) => void;
   /**
@@ -154,22 +154,22 @@ interface LegendPanelProps {
    * por quien las dibuja. Sin este callback el panel va una a una, que con
    * lluvia de avisos es peor experiencia pero sigue funcionando.
    */
-  onBulkEnvLayers?: (keys: EnvLayerKey[], enabled: boolean) => void;
+  onBulkEnvLayers?: ((keys: EnvLayerKey[], enabled: boolean) => void) | undefined;
   tier: Tier;
   hasAccess: (required: Tier) => boolean;
-  onClose?: () => void;
-  defaultCollapsed?: boolean;
-  layerStatus?: LayerStatusMap;
+  onClose?: (() => void) | undefined;
+  defaultCollapsed?: (boolean) | undefined;
+  layerStatus?: (LayerStatusMap) | undefined;
   /**
    * Escala actual de la cámara. Con ella se sabe si una capa de teselas se
    * está viendo ampliada por encima de su último nivel real (píxeles
    * estirados) y el panel lo avisa.
    */
-  viewScale?: ViewScale | null;
+  viewScale?: (ViewScale | null) | undefined;
 }
 
 /** Interruptor: una sola fuente de verdad visual para todas las filas. */
-function Switch({ on, disabled = false }: { on: boolean; disabled?: boolean }) {
+function Switch({ on, disabled = false }: { on: boolean; disabled?: (boolean) | undefined }) {
   return (
     <span
       aria-hidden="true"
@@ -200,10 +200,10 @@ function SectionHeader({
   action,
 }: {
   label: string;
-  count?: string;
+  count?: (string) | undefined;
   open: boolean;
   onToggle: () => void;
-  action?: React.ReactNode;
+  action?: (React.ReactNode) | undefined;
 }) {
   return (
     <div className="flex items-center gap-1">

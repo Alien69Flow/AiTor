@@ -30,39 +30,39 @@ const CesiumGlobe = lazyWithRetry(() =>
 
 export interface HybridGlobeProps {
   layers: Set<EnvLayerKey>;
-  onHotspotClick?: (d: UnifiedHotspotData | null) => void;
+  onHotspotClick?: ((d: UnifiedHotspotData | null) => void) | undefined;
   /** Camera pulled out past the globe → hand over to the cosmic zoom. */
-  onZoomFar?: (altitudeMetres: number) => void;
+  onZoomFar?: ((altitudeMetres: number) => void) | undefined;
   /** Escala real de la vista, para la barra de escala y la pista de zoom. */
-  onViewScale?: (scale: ViewScale | null) => void;
+  onViewScale?: ((scale: ViewScale | null) => void) | undefined;
   /** Botones de acercar/alejar de la barra de escala. */
-  onZoomControls?: (controls: { zoomIn: () => void; zoomOut: () => void } | null) => void;
-  onReady?: (navigateFn: (lat: number, lng: number, altitude: number) => void) => void;
-  externalMarkers?: UnifiedHotspotData[];
-  kpIndex?: number;
-  earthquakes?: Earthquake[];
-  nasaEvents?: NasaEvent[];
-  sightings?: UAPSighting[];
-  flights?: Flight[];
-  ships?: Ship[];
-  satellites?: { id: string; name: string; lat: number; lon: number; altKm: number }[];
-  rainTileUrl?: string | null;
+  onZoomControls?: ((controls: { zoomIn: () => void; zoomOut: () => void } | null) => void) | undefined;
+  onReady?: ((navigateFn: (lat: number, lng: number, altitude: number) => void) => void) | undefined;
+  externalMarkers?: (UnifiedHotspotData[]) | undefined;
+  kpIndex?: (number) | undefined;
+  earthquakes?: (Earthquake[]) | undefined;
+  nasaEvents?: (NasaEvent[]) | undefined;
+  sightings?: (UAPSighting[]) | undefined;
+  flights?: (Flight[]) | undefined;
+  ships?: (Ship[]) | undefined;
+  satellites?: ({ id: string; name: string; lat: number; lon: number; altKm: number }[]) | undefined;
+  rainTileUrl?: (string | null) | undefined;
   /** Fotogramas del radar de las últimas dos horas (animación del globo). */
-  radarFrames?: { time: number; url: string }[];
-  surfaceWeather?: SurfaceWeatherPoint[];
-  fires?: FireDetection[];
-  auroraCells?: { lat: number; lon: number; probability: number }[];
-  cables?: SubmarineCable[];
-  bitcoinNodes?: BitcoinNode[];
-  gdeltEvents?: GdeltEvent[];
+  radarFrames?: ({ time: number; url: string }[]) | undefined;
+  surfaceWeather?: (SurfaceWeatherPoint[]) | undefined;
+  fires?: (FireDetection[]) | undefined;
+  auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
+  cables?: (SubmarineCable[]) | undefined;
+  bitcoinNodes?: (BitcoinNode[]) | undefined;
+  gdeltEvents?: (GdeltEvent[]) | undefined;
   /** Sucesos de violencia de las últimas 48 h (GDELT). */
-  conflictEvents?: ConflictEvent[];
-  iss?: IssPosition | null;
-  ionosphere?: IonosphereMesh | null;
-  vanAllen?: VanAllenBelts | null;
-  solarWind?: SolarWind | null;
-  cameras?: PlacedCamera[];
-  environment?: EnvironmentGrid | null;
+  conflictEvents?: (ConflictEvent[]) | undefined;
+  iss?: (IssPosition | null) | undefined;
+  ionosphere?: (IonosphereMesh | null) | undefined;
+  vanAllen?: (VanAllenBelts | null) | undefined;
+  solarWind?: (SolarWind | null) | undefined;
+  cameras?: (PlacedCamera[]) | undefined;
+  environment?: (EnvironmentGrid | null) | undefined;
 }
 
 function GlobeFallback() {

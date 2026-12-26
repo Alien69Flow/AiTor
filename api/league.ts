@@ -230,7 +230,7 @@ function bearer(req: VercelRequest): string {
 
 async function rest(
   path: string,
-  init: RequestInit & { token?: string } = {},
+  init: RequestInit & { token?: (string) | undefined } = {},
 ): Promise<{ ok: boolean; status: number; data: unknown }> {
   const { token, ...restInit } = init;
   const response = await fetch(`${AUTH_URL}/rest/v1/${path}`, {
@@ -282,7 +282,7 @@ function leagueFailure(
   res: VercelResponse,
   result: { ok: boolean; status: number; data: unknown },
   phase: "start" | "record",
-  season?: string,
+  season?: (string) | undefined,
 ): VercelResponse {
   if (isMissingRelation(result.status, result.data)) {
     return res.status(503).json({ error: "league_table_missing", hint: MISSING_HINT, phase });

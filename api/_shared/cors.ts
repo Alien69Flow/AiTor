@@ -95,7 +95,7 @@ export function publicCorsHeaders(methods = "GET, OPTIONS"): Record<string, stri
 export function applyCors(
   req: ApiRequest,
   res: ApiResponse,
-  opts: { methods?: string; publicRead?: boolean } = {},
+  opts: { methods?: (string) | undefined; publicRead?: (boolean) | undefined } = {},
 ): boolean {
   const origin = String((req.headers?.origin as HeaderValue) || "");
   const methods = opts.methods ?? "GET, OPTIONS";

@@ -13,7 +13,7 @@ const reply = (body: unknown) => ({ ok: true, json: async () => body }) as unkno
 
 /** Upstash REST de mentira: GET / SET / MGET / EVAL sobre una Map. */
 function fakeRedisFetch() {
-  return vi.fn(async (_url: string, init?: RequestInit) => {
+  return vi.fn(async (_url: string, init?: (RequestInit) | undefined) => {
     const args = JSON.parse(String(init?.body ?? "[]")) as (string | number)[];
     const cmd = String(args[0] ?? "").toUpperCase();
     if (cmd === "GET") return reply({ result: store.get(String(args[1])) ?? null });
