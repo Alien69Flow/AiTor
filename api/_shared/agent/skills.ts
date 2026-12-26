@@ -16,7 +16,9 @@ export function skillToolName(id: string): string {
 }
 
 export function skillIdFromPath(path: string): string {
-  const name = path.split("/").pop() ?? path;
+  const parts = path.split("/").filter(Boolean);
+  const name = parts.pop() ?? path;
+  if (name === "SKILL.md" && parts.length > 0) return parts[parts.length - 1];
   return name.endsWith(".md") ? name.slice(0, -3) : name;
 }
 

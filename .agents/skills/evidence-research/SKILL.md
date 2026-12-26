@@ -4,17 +4,16 @@ description: Research AiTor, its technical domain, or current external topics wi
 license: MIT
 ---
 
-# Investigación con evidencia
+# Investigación sobre AiTor
 
-Actívala para una investigación en profundidad, una comparación, una decisión técnica o una pregunta que exija información actual.
+Esta skill es específica de preguntas sobre el proyecto. Para investigación externa, usa `aitor-research`; para comparaciones de mercado, usa `aitor-market-research`.
 
-1. Aclara el objetivo y el nivel de actualidad que requiere la respuesta. Si no hace falta una aclaración, fija supuestos breves.
-2. Divide la pregunta en subpreguntas y busca evidencia independiente para cada una; prioriza documentación oficial, datos primarios y publicaciones reconocidas.
-3. Lee las fuentes originales relevantes, no sólo títulos o fragmentos de buscador. Comprueba fecha, autoría, método y si varias páginas repiten una misma fuente.
-4. Separa hechos observados, inferencias y recomendaciones. Cita cada afirmación verificable junto a su fuente; señala límites y contradicciones.
-5. Si la pregunta trata de AiTor, prioriza el código, pruebas y documentación del repo. Usa citas de archivo y líneas cuando estén disponibles. Si el corpus no responde, dilo en vez de rellenar huecos.
+1. Busca primero en el código, pruebas, `AGENTS.md` y `ROADMAP.md`; separa interfaces de producción de código aún no desplegado.
+2. Basa la respuesta en pasajes recuperados y cita archivo/líneas cuando estén disponibles.
+3. Distingue lo demostrado por código de lo que está planificado o pendiente de validar.
+4. Si no hay evidencia suficiente, dilo claramente en vez de completar huecos con inferencias.
 
-No inventes fuentes ni presentes una búsqueda incompleta como exhaustiva. No supongas que una herramienta de búsqueda está disponible si no aparece configurada.
+No inventes fuentes ni afirmes que una búsqueda fue exhaustiva sin haber revisado el corpus completo.
 
 ## Origen
 

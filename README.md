@@ -134,7 +134,7 @@ El runtime lo dice su propio README: esta primera versión **no ejecuta shell, n
 
 **Skills declarativas** en `.agents/skills/` (`security-auditor`, `social-media-manager`), con su descripción, permisos y límites.
 
-Se incorporó una selección portable de skills de ECC para diagnóstico, investigación con evidencia, revisión MCP y evaluación. En [Skills ECC en Linux](docs/skills-ecc-linux.md) se explica cómo usarlas en AiTor y cuándo ejecutar los comandos de instalación de ECC en el cliente de IA en vez de en Bash.
+Se incorporó una biblioteca curada de skills de ECC adaptadas a AiTor: desarrollo frontend/backend, APIs, RAG, seguridad, MCP, pruebas, revisión, investigación, contenido y más. El [catálogo de skills ECC](docs/skills-ecc-linux.md) resume su alcance y explica cómo usarlas en Linux sin confundirlas con un instalador de ECC.
 
 ## 📚 RAG y conocimiento curado
 
