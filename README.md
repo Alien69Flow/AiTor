@@ -134,6 +134,8 @@ El runtime lo dice su propio README: esta primera versión **no ejecuta shell, n
 
 **Skills declarativas** en `.agents/skills/` (`security-auditor`, `social-media-manager`), con su descripción, permisos y límites.
 
+Se incorporó una selección portable de skills de ECC para diagnóstico, investigación con evidencia, revisión MCP y evaluación. En [Skills ECC en Linux](docs/skills-ecc-linux.md) se explica cómo usarlas en AiTor y cuándo ejecutar los comandos de instalación de ECC en el cliente de IA en vez de en Bash.
+
 ## 📚 RAG y conocimiento curado
 
 - `api/_shared/knowledge.ts`: sólo se inyecta lo que cae en el dominio (física 3-6-9, DAO, tokenómica) y el modelo recibe la orden de citarlo. Va como `context` del turno, no pegado al prompt.
