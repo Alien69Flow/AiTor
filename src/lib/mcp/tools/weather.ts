@@ -49,11 +49,10 @@ interface CurrentRow {
 
 interface OpenMeteoResponse {
   current?: (CurrentRow) | undefined;
-  hourly?: ({
+  hourly?: {
     time?: string[];
     precipitation_probability?: (number | null)[];
     precipitation?: (number | null)[];
-  }) | undefinedion?: ((number | null)[]) | undefined;
   };
 }
 
@@ -95,7 +94,7 @@ export async function resolvePlace(
   const response = await fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) throw new Error(`El buscador de lugares respondió ${response.status}`);
   const payload = (await response.json()) as {
-    results?: ({ name?: string; latitude?: number; longitude?: number; country_code?: string }[]) | undefineder) | undefined; country_code?: (string) | undefined }[];
+    results?: { name?: string; latitude?: number; longitude?: number; country_code?: string }[];
   };
   const hit = payload.results?.[0];
   if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {

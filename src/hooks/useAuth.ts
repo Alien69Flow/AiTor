@@ -232,10 +232,7 @@ export function useAuth() {
    * instead of opening a modal picker.
    */
   const signInWithPasskey = useCallback(
-    async (credentials?: ({
-      options?: { mediation?: CredentialMediationRequirement; captchaToken?: string };
-    }) | undefineddefinedken?: (string) | undefined };
-    }) => {
+    async (credentials?: { options?: { mediation?: CredentialMediationRequirement; captchaToken?: string } }) => {
       const { error } = await authClient.auth.signInWithPasskey(credentials);
       return { error };
     },

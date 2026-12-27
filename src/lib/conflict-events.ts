@@ -59,18 +59,15 @@ export function conflictProxyUrl(hours = 12, maxrows = 250): string {
 }
 
 interface GkgFeature {
-  properties?: ({
+  properties?: {
     url?: string;
     name?: string;
     urlpubtimedate?: string;
     domain?: string;
     /** Tono del artículo. Se pide como `tone` y GKG lo devuelve así. */
     urltone?: string | number;
-    tone?: string | number;
-  }) | undefinedltone?: (string | number) | undefined;
-    tone?: (string | number) | undefined;
   };
-  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
+  geometry?: { coordinates?: [number, number] };
 }
 
 const clean = (value: string | undefined) => (value ?? "").replace(/\s+/g, " ").trim();

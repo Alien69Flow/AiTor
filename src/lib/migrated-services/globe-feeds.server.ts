@@ -10,9 +10,9 @@ const IODA = "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/summary";
 
 /** One entry of the IODA `/v2/outages/summary` feed. */
 interface IodaOutageSummary {
-  entity?: ({ code?: string; name?: string }) | undefinedame?: (string) | undefined };
+  entity?: { code?: string; name?: string };
   event_cnt?: (number) | undefined;
-  scores?: ({ overall?: number }) | undefined | undefined };
+  scores?: { overall?: number };
 }
 
 async function outages() {

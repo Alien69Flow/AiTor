@@ -29,7 +29,7 @@ interface PolymarketEvent {
 
 /** Coin entry of the CoinGecko `/search/trending` response. */
 interface TrendingCoin {
-  item?: ({
+  item?: {
     id?: string;
     name?: string;
     symbol?: string;
@@ -42,12 +42,6 @@ interface TrendingCoin {
       sparkline?: string;
       market_cap?: number;
       total_volume?: number;
-    };
-  }) | undefinedparkline?: string;
-      market_cap?: number;
-      total_volume?: number;
-    }) | undefined market_cap?: (number) | undefined;
-      total_volume?: (number) | undefined;
     };
   };
 }

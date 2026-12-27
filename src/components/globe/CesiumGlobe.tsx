@@ -379,7 +379,7 @@ interface CesiumGlobeProps {
   /** NOAA Ovation aurora mesh cells. */
   auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
   /** NASA FIRMS active fire detections. */
-  fires?: ({ id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[]) | undefined undefined }[];
+  fires?: { id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[];
   /** TeleGeography submarine cables. */
   cables?: ({ id: string; name: string; color: string; paths: [number, number][][] }[]) | undefined;
   /** Nodos Bitcoin alcanzables, un punto por país con su recuento. */

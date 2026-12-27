@@ -47,15 +47,13 @@ interface VesselFinderVessel {
 /** One feature of the Digitraffic `/locations` GeoJSON answer. */
 interface DigitrafficLocation {
   mmsi?: (number) | undefined;
-  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
-  properties?: ({
+  geometry?: { coordinates?: [number, number] };
+  properties?: {
     mmsi?: number;
     sog?: number;
     cog?: number;
     heading?: number;
     timestampExternal?: number;
-  }) | undefinednumber) | undefined;
-    timestampExternal?: (number) | undefined;
   };
 }
 

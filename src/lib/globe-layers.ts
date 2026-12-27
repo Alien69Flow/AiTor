@@ -130,7 +130,7 @@ export interface globeLayerDef {
 		 * invalid for LAYER` — and its own TIME availability window, so level and
 		 * date policy live here instead of being hard-coded in the renderer.
 		 */
-		gibs?: ({
+		gibs?: {
 			/** GIBS layer identifier (WMTS) */
 			layer: string;
 			/** GoogleMapsCompatible level linked by that layer (6, 8, 9…) */
@@ -155,16 +155,13 @@ export interface globeLayerDef {
 			 * `dateOffsetHours` esas capas fallarían casi todos los días.
 			 */
 			timeless?: boolean;
-		}) | undefinedn casi todos los días.
-			 */
-			timeless?: (boolean) | undefined;
 		};
 	/**
 	 * Familia del campo de teselas: encender una capa apaga a sus hermanas.
 	 * Se asigna en `RASTER_FAMILY_BY_KEY`, no capa por capa, para que el catálogo
 	 * no se pueda quedar con dos campos incompatibles encendidos.
 	 */
-	rasterFamily?: (RasterFamily) | undefined;
+	rasterFamily?: RasterFamily;
 	requiredTier: Tier;
 	/** Data source attribution */
 	source?: (string) | undefined;

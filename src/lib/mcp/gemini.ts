@@ -49,7 +49,7 @@ export interface GeminiFunctionDeclaration {
 
 export interface GeminiPart {
   text?: (string) | undefined;
-  functionCall?: ({ name: string; args?: Record<string, unknown> }) | undefined | undefined };
+  functionCall?: { name: string; args?: Record<string, unknown> };
   functionResponse?: ({ name: string; response: Record<string, unknown> }) | undefined;
 }
 
@@ -188,7 +188,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
     });
     if (!response.ok) throw new Error(`Gemini /models respondió ${response.status}`);
     const payload = (await response.json()) as {
-      models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined undefined }[];
+      models?: { name: string; supportedGenerationMethods?: string[] }[];
     };
     return (payload.models ?? [])
       .filter((model) => (model.supportedGenerationMethods ?? []).includes("generateContent"))
@@ -216,7 +216,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
       throw new Error(`Gemini ${response.status}: ${detail.slice(0, 300)}`);
     }
     const payload = (await response.json()) as {
-      candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined undefined(GeminiPart[]) | undefined } }[];
+      candidates?: { content?: { role?: string; parts?: GeminiPart[] } }[];
     };
     const content = payload.candidates?.[0]?.content;
     if (!content?.parts?.length) throw new Error("Gemini devolvió una respuesta sin partes");

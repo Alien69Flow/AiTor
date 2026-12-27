@@ -132,7 +132,7 @@ export function useProspecting() {
   );
 
   const prospect = useCallback(
-    async (platform: "twitter" | "linkedin", query: string, options?: ({ maxResults?: number }) | undefined | undefined }): Promise<ProspectionResult> => {
+    async (platform: "twitter" | "linkedin", query: string, options?: { maxResults?: number }): Promise<ProspectionResult> => {
       setLoading(true);
       setLastResult({ success: false, prospects: [], error: "", executedAt: new Date() });
 
