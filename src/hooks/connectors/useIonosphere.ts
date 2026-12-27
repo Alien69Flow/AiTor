@@ -39,8 +39,8 @@ const MAX_PROBES = 8;
 const EMPTY: IonosphereMesh = { observationTime: "", points: [], minTec: 0, maxTec: 0 };
 
 interface GlotecFeature {
-  geometry?: ({ type?: string; coordinates?: [number, number] }) | undefinedmber, number]) | undefined };
-  properties?: ({ tec?: number; quality_flag?: number }) | undefinedlag?: (number) | undefined };
+  geometry?: { type?: string; coordinates?: [number, number] };
+  properties?: { tec?: number; quality_flag?: number };
 }
 
 interface GlotecCollection {

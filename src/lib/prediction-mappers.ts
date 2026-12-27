@@ -242,7 +242,7 @@ export interface LimitlessMarket {
   status?: (string) | undefined;
   expired?: (boolean) | undefined;
   hidden?: (boolean) | undefined;
-  priceOracleMetadata?: ({ ticker?: string; assetType?: string }) | undefinedype?: (string) | undefined };
+  priceOracleMetadata?: { ticker?: string; assetType?: string };
 }
 
 /** Página pública verificada (HTTP 200 probado): `https://limitless.exchange/markets/{slug}`. */

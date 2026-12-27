@@ -17,9 +17,23 @@ import {
 const SKILLS_DIR = resolve(process.cwd(), ".agents/skills");
 
 function realSkills() {
-  const files = readdirSync(SKILLS_DIR).filter((name) => name.endsWith(".md"));
+  const files: string[] = [];
+  const visit = (directory: string, prefix = "") => {
+    for (const entry of readdirSync(resolve(SKILLS_DIR, directory), { withFileTypes: true })) {
+      const relativePath = [prefix, entry.name].filter(Boolean).join("/");
+      if (entry.isDirectory()) {
+        visit(relativePath, relativePath);
+      } else if (entry.isFile() && entry.name.endsWith(".md")) {
+        files.push(relativePath);
+      }
+    }
+  };
+  visit("");
   return loadSkills(
-    files.map((name) => ({ path: name, source: readFileSync(resolve(SKILLS_DIR, name), "utf8") })),
+    files.map((name) => ({
+      path: name,
+      source: readFileSync(resolve(SKILLS_DIR, name), "utf8"),
+    })),
   );
 }
 
@@ -29,6 +43,9 @@ describe("loadSkills", () => {
     const ids = skills.map((skill) => skill.id);
     expect(ids).toContain("security-auditor");
     expect(ids).toContain("social-media-manager");
+    expect(ids).toContain("aitor-api-design");
+    expect(ids).toContain("aitor-rag-engineering");
+    expect(ids).toContain("agent-debugging");
     for (const skill of skills) {
       expect(skill.title.length).toBeGreaterThan(0);
       expect(skill.description.length).toBeGreaterThan(0);
@@ -42,6 +59,15 @@ describe("loadSkills", () => {
       { path: "notas.txt", source: "x" },
     ]);
     expect(skills.map((skill) => skill.id)).toEqual(["alfa", "zeta"]);
+  });
+
+  it("usa el nombre de carpeta para las skills Agent Skills anidadas", () => {
+    const skill = loadSkills([
+      { path: "aitor-api-design/SKILL.md", source: "# Diseño de API\n\nDiseña contratos." },
+    ]);
+    expect(skill.map(({ id, title }) => ({ id, title }))).toEqual([
+      { id: "aitor-api-design", title: "Diseño de API" },
+    ]);
   });
 });
 

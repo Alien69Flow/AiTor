@@ -137,7 +137,7 @@ async function fetchGdelt(signal?: (AbortSignal) | undefined): Promise<IntelEven
 }
 
 interface UsgsResponse {
-  features?: ({ id: string; properties?: { mag?: number; place?: string; time?: number; url?: string } }[]) | undefined undefinedime?: (number) | undefined; url?: (string) | undefined } }[];
+  features?: { id: string; properties?: { mag?: number; place?: string; time?: number; url?: string } }[];
 }
 
 async function fetchQuakes(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
@@ -161,7 +161,7 @@ async function fetchQuakes(signal?: (AbortSignal) | undefined): Promise<IntelEve
 }
 
 interface EonetResponse {
-  events?: ({ id: string; title?: string; categories?: { title?: string }[]; link?: string; geometry?: { date?: string }[] }[]) | undefined(string) | undefined; geometry?: ({ date?: string }[]) | undefined undefined }[] }[];
+  events?: { id: string; title?: string; categories?: { title?: string }[]; link?: string; geometry?: { date?: string }[] }[];
 }
 
 async function fetchNasa(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {
@@ -185,7 +185,7 @@ async function fetchNasa(signal?: (AbortSignal) | undefined): Promise<IntelEvent
 }
 
 interface SwpcScales {
-  [key: string]: { R?: ({ Scale?: string }) | undefined | undefined }; S?: ({ Scale?: string }) | undefined | undefined }; G?: ({ Scale?: string }) | undefined | undefined } };
+  [key: string]: { R?: { Scale?: string }; S?: { Scale?: string }; G?: { Scale?: string } };
 }
 
 async function fetchSpaceWeather(signal?: (AbortSignal) | undefined): Promise<IntelEvent[]> {

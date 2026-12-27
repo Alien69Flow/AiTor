@@ -270,7 +270,7 @@ interface GammaEvent {
   openInterest?: (unknown) | undefined;
   commentCount?: (unknown) | undefined;
   negRisk?: (boolean) | undefined;
-  tags?: ({ label?: string; slug?: string }[]) | undefinedg?: (string) | undefined }[];
+  tags?: { label?: string; slug?: string }[];
   markets?: (GammaMarket[]) | undefined;
 }
 
@@ -735,12 +735,12 @@ interface DexScreenerPair {
   pairAddress?: (string) | undefined;
   url?: (string) | undefined;
   labels?: (string[]) | undefined;
-  baseToken?: ({ symbol?: string; name?: string }) | undefinedame?: (string) | undefined };
-  quoteToken?: ({ symbol?: string }) | undefined | undefined };
-  priceUsd?: (string) | undefined;
-  volume?: ({ h24?: number }) | undefined | undefined };
-  priceChange?: ({ h24?: number }) | undefined | undefined };
-  liquidity?: ({ usd?: number }) | undefined | undefined };
+  baseToken?: { symbol?: string; name?: string };
+  quoteToken?: { symbol?: string };
+  priceUsd?: string;
+  volume?: { h24?: number };
+  priceChange?: { h24?: number };
+  liquidity?: { usd?: number };
   fdv?: (number) | undefined;
   marketCap?: (number) | undefined;
 }
@@ -825,14 +825,12 @@ export interface GlobalCrypto {
 
 export async function fetchGlobalCrypto(signal?: (AbortSignal) | undefined): Promise<GlobalCrypto> {
   const res = await safeFetchJson<{
-    data?: ({
+    data?: {
       total_market_cap?: Record<string, number>;
       total_volume?: Record<string, number>;
       market_cap_percentage?: Record<string, number>;
       market_cap_change_percentage_24h_usd?: number;
       active_cryptocurrencies?: number;
-    }) | undefinedundefined;
-      active_cryptocurrencies?: (number) | undefined;
     };
   }>("https://api.coingecko.com/api/v3/global", { signal, timeoutMs: 10_000 });
   const d = res.data ?? {};
@@ -1034,7 +1032,7 @@ export interface HyperliquidPerp {
  */
 export async function fetchHyperliquidPerps(signal?: (AbortSignal) | undefined): Promise<HyperliquidPerp[]> {
   const payload = await safeFetchJson<[
-    { universe?: ({ name?: string; maxLeverage?: number }[]) | undefinede?: (number) | undefined }[] },
+    { universe?: { name?: string; maxLeverage?: number }[] },
     { markPx?: (string) | undefined; funding?: (string) | undefined; openInterest?: (string) | undefined; dayNtlVlm?: (string) | undefined }[],
   ]>("https://api.hyperliquid.xyz/info", {
     signal,

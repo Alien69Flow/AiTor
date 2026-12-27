@@ -10,12 +10,10 @@ interface NoaaScale {
 
 /** NOAA scales payload: keyed by "0", holding the R/S/G scales. */
 interface NoaaScales {
-  "0"?: ({
+  "0"?: {
     R?: NoaaScale;
     S?: NoaaScale;
     G?: NoaaScale;
-  }) | undefinedined;
-    G?: (NoaaScale) | undefined;
   };
 }
 

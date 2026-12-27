@@ -15,8 +15,8 @@ interface EonetEvent {
   id?: (string) | undefined;
   title?: (string) | undefined;
   link?: (string) | undefined;
-  categories?: ({ title?: string }[]) | undefined undefined }[];
-  geometry?: ({ date?: string; coordinates?: [number, number] }[]) | undefineder, number]) | undefined }[];
+  categories?: { title?: string }[];
+  geometry?: { date?: string; coordinates?: [number, number] }[];
 }
 
 const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=30";

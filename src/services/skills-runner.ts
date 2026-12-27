@@ -166,11 +166,11 @@ async function githubRead<T>(params: {
 }
 
 interface RepoTree {
-  tree?: (Array<{ path?: string; type?: string }>) | undefinedpe?: (string) | undefined }>;
+  tree?: Array<{ path?: string; type?: string }>;
 }
 
 interface RepoCommit {
-  commit?: ({ message?: string }) | undefined | undefined };
+  commit?: { message?: string };
 }
 
 async function runRepo(text: string): Promise<string | null> {

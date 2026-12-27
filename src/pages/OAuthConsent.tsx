@@ -11,7 +11,7 @@ type OAuthPayload = {
   redirect_url?: (string) | undefined;
   redirect_to?: (string) | undefined;
   scope?: (string) | undefined;
-  client?: ({ name?: string; client_name?: string; redirect_uri?: string }) | undefinedned; redirect_uri?: (string) | undefined };
+  client?: { name?: string; client_name?: string; redirect_uri?: string };
 };
 
 type OAuthError = { message?: (string) | undefined } | null;

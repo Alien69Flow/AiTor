@@ -20,11 +20,10 @@ export interface YouTubePlayerOptions {
   width?: (string | number) | undefined;
   height?: (string | number) | undefined;
   playerVars?: (Record<string, string | number>) | undefined;
-  events?: ({
+  events?: {
     onReady?: (event: { target: YouTubePlayerLike }) => void;
     onError?: (event: { target: YouTubePlayerLike; data: number }) => void;
     onStateChange?: (event: { target: YouTubePlayerLike; data: number }) => void;
-  }) | undefined data: number }) => void) | undefined;
   };
 }
 
