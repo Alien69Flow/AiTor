@@ -66,6 +66,7 @@ interface GkgFeature {
     domain?: string;
     /** Tono del artículo. Se pide como `tone` y GKG lo devuelve así. */
     urltone?: string | number;
+    tone?: string | number;
   };
   geometry?: { coordinates?: [number, number] };
 }

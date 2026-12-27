@@ -161,7 +161,7 @@ export interface globeLayerDef {
 	 * Se asigna en `RASTER_FAMILY_BY_KEY`, no capa por capa, para que el catálogo
 	 * no se pueda quedar con dos campos incompatibles encendidos.
 	 */
-	rasterFamily?: RasterFamily;
+	rasterFamily?: RasterFamily | undefined;
 	requiredTier: Tier;
 	/** Data source attribution */
 	source?: (string) | undefined;

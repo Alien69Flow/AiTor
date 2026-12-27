@@ -42,20 +42,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: medir y pasar la puerta
         id: pasada
         run: |
           set +e
-          npx --no-install tsx scripts/run-agents-improvement.ts --json-out agents-improvement.json
+          bun run tsx scripts/run-agents-improvement.ts --json-out agents-improvement.json
           code=$?
           set -e
           echo "codigo de salida: $code"
           echo "exit=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
       - name: guarda del codigo de salida (test)
-        run: npx --no-install vitest run src/agents/self-improvement-exit.test.ts --reporter=verbose
+        run:         bun run vitest run src/agents/self-improvement-exit.test.ts --reporter=verbose
       - name: resumen
         if: always()
         env:
