@@ -1,3 +1,4 @@
+import { requirePresent } from "../../require-present";
 import * as satellite from "satellite.js";
 import { toolResult, type McpTool } from "../registry";
 
@@ -28,8 +29,8 @@ export function parseTleText(text: string): ParsedTle[] {
   const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
   const out: ParsedTle[] = [];
   for (let i = 0; i + 2 < lines.length; i += 3) {
-    if (!lines[i + 1].startsWith("1 ") || !lines[i + 2].startsWith("2 ")) continue;
-    out.push({ name: lines[i], line1: lines[i + 1], line2: lines[i + 2] });
+    if (!requirePresent(lines[i + 1]).startsWith("1 ") || !requirePresent(lines[i + 2]).startsWith("2 ")) continue;
+    out.push({ name: requirePresent(lines[i]), line1: requirePresent(lines[i + 1]), line2: requirePresent(lines[i + 2]) });
   }
   return out;
 }

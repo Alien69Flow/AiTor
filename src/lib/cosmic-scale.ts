@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Cosmic scale model — one continuous ladder of log10(metres).
  *
@@ -64,9 +65,9 @@ export function formatScale(scale: number): string {
   const metres = 10 ** scale;
   let unit = SCALE_UNITS[0];
   for (const candidate of SCALE_UNITS) if (metres / candidate.factor >= 1) unit = candidate;
-  const value = metres / unit.factor;
+  const value = metres / requirePresent(unit).factor;
   const rounded = value < 10 ? value.toFixed(2) : value < 100 ? value.toFixed(1) : Math.round(value).toLocaleString("es-ES");
-  return `${rounded} ${unit.label}`;
+  return `${rounded} ${requirePresent(unit).label}`;
 }
 
 /**

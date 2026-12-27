@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
@@ -75,11 +76,11 @@ const SpeedIndicator = ({ speed }: { speed: string }) => {
     <div className="flex items-center gap-1">
       <div className="flex gap-[2px]">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className={cn("w-[3px] rounded-full transition-all", i <= config.bars ? "bg-secondary" : "bg-border/40")}
+          <div key={i} className={cn("w-[3px] rounded-full transition-all", i <= requirePresent(config).bars ? "bg-secondary" : "bg-border/40")}
             style={{ height: `${4 + i * 2}px` }} />
         ))}
       </div>
-      <span className={cn("text-[8px] font-mono", config.className)}>{config.label}</span>
+      <span className={cn("text-[8px] font-mono", requirePresent(config).className)}>{requirePresent(config).label}</span>
     </div>
   );
 };
@@ -143,13 +144,13 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
         className={cn(
           "flex items-center gap-3 py-3 px-2 rounded-lg cursor-pointer transition-all duration-150",
           !oracle.available && "opacity-40 cursor-not-allowed",
-          isSelected && cn("bg-primary/5 border border-primary/20", glow.glow),
+          isSelected && cn("bg-primary/5 border border-primary/20", requirePresent(glow).glow),
           !isSelected && oracle.available && "hover:bg-muted/30 border border-transparent"
         )}
       >
         <div className={cn(
           "w-9 h-9 rounded-lg border flex items-center justify-center text-base shrink-0 transition-all duration-300",
-          isSelected ? cn(glow.iconBg, glow.ring, "border-transparent") : "bg-muted/20 border-border/60"
+          isSelected ? cn(requirePresent(glow).iconBg, requirePresent(glow).ring, "border-transparent") : "bg-muted/20 border-border/60"
         )}>
           {oracle.available ? getIcon(model) : <Lock className="w-3.5 h-3.5 text-muted-foreground/50" />}
         </div>
@@ -182,8 +183,8 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
           {model.oracleType && ORACLE_TYPE_BADGES[model.oracleType] && (
-            <Badge variant="outline" className={cn("text-[7px] px-1 py-0 h-3 font-mono", ORACLE_TYPE_BADGES[model.oracleType].className)}>
-              {ORACLE_TYPE_BADGES[model.oracleType].label}
+            <Badge variant="outline" className={cn("text-[7px] px-1 py-0 h-3 font-mono", requirePresent(ORACLE_TYPE_BADGES[model.oracleType]).className)}>
+              {requirePresent(ORACLE_TYPE_BADGES[model.oracleType]).label}
             </Badge>
           )}
           {oracle.available ? <QualityBar level={getQuality(model.id)} /> : availabilityBadge(oracle)}
@@ -200,12 +201,12 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
           className={cn(
             "group flex h-8 items-center gap-1.5 border border-border/70 bg-card/80 px-2 font-mono text-[10px] backdrop-blur-xl",
             "hover:border-primary/40 hover:bg-card transition-all duration-300",
-            selGlow.glow, selGlow.ring,
+            requirePresent(selGlow).glow, requirePresent(selGlow).ring,
             selected && !selected.available && "border-destructive/40",
           )}>
           <span className={cn(
             "flex h-5 w-5 items-center justify-center text-xs transition-transform duration-300 group-hover:scale-110",
-            selGlow.iconBg
+            requirePresent(selGlow).iconBg
           )}>{selected ? getIcon(selected.model) : "🔮"}</span>
           <span className="max-w-[72px] truncate text-foreground/80 sm:max-w-[120px]">{selected?.model.name || "Oráculo"}</span>
           {selected && !selected.available ? (
@@ -213,8 +214,8 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
               {AVAILABILITY_LABEL[selected.availability]}
             </Badge>
           ) : selected?.model.oracleType && ORACLE_TYPE_BADGES[selected.model.oracleType] && (
-            <Badge variant="outline" className={cn("text-[7px] px-1.5 py-0 h-3.5 font-mono", ORACLE_TYPE_BADGES[selected.model.oracleType].className)}>
-              {ORACLE_TYPE_BADGES[selected.model.oracleType].label}
+            <Badge variant="outline" className={cn("text-[7px] px-1.5 py-0 h-3.5 font-mono", requirePresent(ORACLE_TYPE_BADGES[selected.model.oracleType]).className)}>
+              {requirePresent(ORACLE_TYPE_BADGES[selected.model.oracleType]).label}
             </Badge>
           )}
           {selected?.model.speed && (

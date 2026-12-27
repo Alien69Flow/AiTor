@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Parche de las capas que el globo enciende al abrirse.
  *
@@ -87,7 +88,7 @@ export interface GlobeDefaultsPatchResult {
 function declaredKeys(block: string): string[] {
 	const keys: string[] = [];
 	for (const match of block.matchAll(/"([A-Za-z][A-Za-z0-9]*)"/g)) {
-		keys.push(match[1]);
+		keys.push(requirePresent(match[1]));
 	}
 	return keys;
 }

@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 // Aggregated public globe feeds (internet outages, NASA FIRMS active fires).
 import { guardPublic } from "./shared/guard.ts";
 
@@ -10,9 +11,9 @@ const IODA = "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/summary";
 
 /** One entry of the IODA `/v2/outages/summary` feed. */
 interface IodaOutageSummary {
-  entity?: ({ code?: string; name?: string }) | undefinedame?: (string) | undefined };
-  event_cnt?: (number) | undefined;
-  scores?: ({ overall?: number }) | undefined | undefined };
+  entity?: { code?: string; name?: string };
+  event_cnt?: number;
+  scores?: { overall?: number };
 }
 
 async function outages() {
@@ -46,7 +47,7 @@ async function firms(country: string) {
   if (!res.ok) throw new Error(`FIRMS ${res.status}`);
   const csv = await res.text();
   const [head, ...rows] = csv.trim().split("\n");
-  const cols = head.split(",").map((c) => c.trim());
+  const cols = requirePresent(head).split(",").map((c) => c.trim());
   const idx = (n: string) => cols.indexOf(n);
 
   const fires = rows.slice(0, 800).map((line, i) => {

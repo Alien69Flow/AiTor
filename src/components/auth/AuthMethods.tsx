@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -369,7 +370,7 @@ export function AuthMethods({
     if (directMode === "password") {
       const validation = authSchema.safeParse({ email, password });
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(requirePresent(validation.error.errors[0]).message);
         return;
       }
       setPending("email");
@@ -405,7 +406,7 @@ export function AuthMethods({
       if (directMode === "magic") {
         const check = authSchema.shape.email.safeParse(email);
         if (!check.success) {
-          toast.error(check.error.errors[0].message);
+          toast.error(requirePresent(check.error.errors[0]).message);
           return;
         }
         if (await sendMagicLink(email)) track("signup_started", { method: "magic_link" });

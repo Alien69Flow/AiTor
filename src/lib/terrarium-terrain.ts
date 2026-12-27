@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Relieve real del globo con teselas de elevación abiertas.
  *
@@ -52,7 +53,7 @@ export function decodeTerrarium(pixels: Uint8ClampedArray | Uint8Array, samples:
     const r = pixels[i * 4];
     const g = pixels[i * 4 + 1];
     const b = pixels[i * 4 + 2];
-    heights[i] = r * 256 + g + b / 256 - 32768;
+    heights[i] = requirePresent(r) * 256 + requirePresent(g) + requirePresent(b) / 256 - 32768;
   }
   return heights;
 }

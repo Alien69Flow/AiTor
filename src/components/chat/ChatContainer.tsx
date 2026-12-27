@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useChat, type Conversation } from "@/hooks/useChat";
 import { AI_MODELS } from "@/lib/ai-models";
@@ -87,13 +88,13 @@ export function ChatContainer({ onOpenTab }: ChatContainerProps = {}) {
   const conversations = useMemo<Conversation[]>(() => {
     if (!messages.length) return [];
     const firstUser = messages.find(message => message.role === "user");
-    const title = (firstUser?.content ?? messages[0].content).replace(/\s+/g, " ").trim().slice(0, 52);
+    const title = (firstUser?.content ?? requirePresent(messages[0]).content).replace(/\s+/g, " ").trim().slice(0, 52);
     return [{
       id: "current-session",
       title: title || "Sesión actual",
       messages,
-      createdAt: messages[0].timestamp,
-      updatedAt: messages[messages.length - 1].timestamp.getTime(),
+      createdAt: requirePresent(messages[0]).timestamp,
+      updatedAt: requirePresent(messages[messages.length - 1]).timestamp.getTime(),
     }];
   }, [messages]);
 

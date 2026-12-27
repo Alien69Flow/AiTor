@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -38,7 +39,7 @@ describe("turno del agente con herramientas", () => {
       failed: [],
     });
     expect(askAgent).toHaveBeenCalledTimes(1);
-    expect(String(askAgent.mock.calls[0][0])).toContain("¿cuántas rutas tiene el repositorio?");
+    expect(String(requirePresent(askAgent.mock.calls[0])[0])).toContain("¿cuántas rutas tiene el repositorio?");
   });
 
   it("devuelve el audio y el vídeo generados en el turno", async () => {
@@ -166,7 +167,7 @@ describe("turno del agente con herramientas", () => {
 
     askAgent.mockRejectedValue(new Error("Failed to fetch"));
     await runAgentTurn([], "lee el repo", { onFailure: (failure) => failures.push(failure) });
-    expect(failures[2].kind).toBe("unavailable");
+    expect(requirePresent(failures[2]).kind).toBe("unavailable");
   });
 
   it("adjunta el contexto de la conversación al prompt", async () => {
@@ -178,7 +179,7 @@ describe("turno del agente con herramientas", () => {
       ],
       "lee el árbol",
     );
-    const prompt = String(askAgent.mock.calls[0][0]);
+    const prompt = String(requirePresent(askAgent.mock.calls[0])[0]);
     expect(prompt).toContain("Tú: estoy mirando el repo");
     expect(prompt).toContain("AI Tor: dime qué mirar");
     expect(prompt.endsWith("lee el árbol")).toBe(true);

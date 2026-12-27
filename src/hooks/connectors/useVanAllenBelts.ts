@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { safeFetchJson, usePolledConnector } from "@/lib/connectors";
 
 /**
@@ -74,7 +75,7 @@ export function latestElectronFlux(rows: GoesElectronRow[]): VanAllenBelts | nul
   );
   if (!valid.length) return null;
 
-  const latest = valid.reduce((max, row) => (row.time_tag > max ? row.time_tag : max), valid[0].time_tag);
+  const latest = valid.reduce((max, row) => (row.time_tag > max ? row.time_tag : max), requirePresent(valid[0]).time_tag);
   const atLatest = valid.filter((row) => row.time_tag === latest);
   const flux = atLatest.reduce((sum, row) => sum + row.flux, 0) / atLatest.length;
 

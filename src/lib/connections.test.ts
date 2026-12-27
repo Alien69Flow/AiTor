@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import { routeSkills, SKILLS, type SkillId } from "@/lib/ai-skills";
 import {
@@ -50,7 +51,7 @@ describe("filas de herramientas MCP", () => {
   });
 
   it("el plan declarado se ve en la fila", () => {
-    expect(mcpToolRows(tools, ["github.repo"])[0].detail).toContain("plan free");
+    expect(requirePresent(mcpToolRows(tools, ["github.repo"])[0]).detail).toContain("plan free");
   });
 
   it("lista las herramientas del servidor que el navegador no conoce", () => {
@@ -77,7 +78,7 @@ describe("filas de herramientas MCP", () => {
       error: "publicada, pero sin GEMINI_API_KEY no puede ejecutarse",
     });
     // El resto sigue en verde: el fallo es de la clave, no del despliegue.
-    expect(filas[0].state).toBe("ok");
+    expect(requirePresent(filas[0]).state).toBe("ok");
   });
 });
 

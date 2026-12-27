@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   MARKER_EDGE,
@@ -30,7 +31,7 @@ describe("marcador de aeronave", () => {
     const halo = Number(/stroke-width="([\d.]+)" stroke-linejoin="round">/.exec(svg)?.[1]);
     const widths = [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => Number(m[1]));
     // El primero es el halo; el segundo, el borde de la figura.
-    expect(widths[0]).toBeGreaterThan(widths[widths.length - 1]);
+    expect(widths[0]).toBeGreaterThan(requirePresent(widths[widths.length - 1]));
     expect(halo).toBeGreaterThan(3);
   });
 

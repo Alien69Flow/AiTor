@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   ANOMALY_SOURCE_LIMITS,
@@ -68,7 +69,7 @@ describe("registro de anomalías", () => {
     });
     expect(records).toHaveLength(1);
     // La tabla es la fuente propia de la app: gana ella.
-    expect(records[0].date_reported).toBe("2026-01-01");
+    expect(requirePresent(records[0]).date_reported).toBe("2026-01-01");
     expect(counts.warGov).toBe(0);
   });
 

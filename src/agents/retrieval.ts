@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import type { Citation, Passage } from "./types";
 
 /**
@@ -46,7 +47,7 @@ export function mergeCitations(citations: readonly Citation[]): Citation[] {
       merged.push({ ...citation });
       continue;
     }
-    if (citation.score > merged[index].score) merged[index] = { ...citation };
+    if (citation.score > requirePresent(merged[index]).score) merged[index] = { ...citation };
   }
 
   return sortCitations(merged);

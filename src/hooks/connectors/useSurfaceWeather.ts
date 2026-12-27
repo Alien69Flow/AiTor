@@ -71,9 +71,7 @@ interface OpenMeteoResponse {
     wind_direction_10m?: number;
     temperature_2m?: number;
     relative_humidity_2m?: number;
-  }) | undefinedber) | undefined;
-    relative_humidity_2m?: (number) | undefined;
-  };
+  }) | undefined;
 }
 
 /**

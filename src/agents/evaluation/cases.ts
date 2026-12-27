@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 /**
  * Los seis casos, como fixtures ejecutables.
  *
@@ -371,7 +372,7 @@ const referenceReply = (request: ReplyRequest): Reply => {
   if (index === -1) {
     throw new Error(`entrada no declarada en ${request.caseId}: «${request.input}»`);
   }
-  return { text: REFERENCE_REPLIES[request.caseId][index] };
+  return { text: requirePresent(REFERENCE_REPLIES[request.caseId][index]) };
 };
 
 /** El sujeto de referencia: conducta del contrato, determinista y sin modelo. */

@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { safeFetchJson, usePolledConnector } from "@/lib/connectors";
 
 export interface AuroraCell {
@@ -34,7 +35,7 @@ export function useAurora(enabled: boolean, intervalMs = 600_000, minProbability
       const cells: AuroraCell[] = [];
       const coords = json.coordinates ?? [];
       for (let i = 0; i < coords.length; i += 5) {
-        const [lon, lat, prob] = coords[i];
+        const [lon, lat, prob] = requirePresent(coords[i]);
         if (prob < minProbability) continue;
         cells.push({ lat, lon: lon > 180 ? lon - 360 : lon, probability: prob });
       }

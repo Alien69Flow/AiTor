@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 import { describe, expect, it } from "vitest";
 import { createAiTorMcpServer } from "./index";
 import { McpError, createMcpServer, toolResult } from "./registry";
@@ -106,7 +107,7 @@ describe("traducción a Gemini", () => {
 
   it("declara una función por herramienta, con sus parámetros", () => {
     const publicTools = createAiTorMcpServer().listTools("free");
-    const declarations = toGeminiTools(publicTools)[0].functionDeclarations;
+    const declarations = requirePresent(toGeminiTools(publicTools)[0]).functionDeclarations;
     // Una declaración por herramienta pública: si el catálogo crece, el modelo
     // tiene que verla sin que esta prueba se quede contando tres a mano.
     expect(declarations).toHaveLength(publicTools.length);
@@ -304,7 +305,7 @@ describe("catálogo TLE", () => {
     ].join("\n");
     const parsed = parseTleText(text);
     expect(parsed).toHaveLength(1);
-    expect(parsed[0].name).toBe("ISS (ZARYA)");
+    expect(requirePresent(parsed[0]).name).toBe("ISS (ZARYA)");
   });
 });
 

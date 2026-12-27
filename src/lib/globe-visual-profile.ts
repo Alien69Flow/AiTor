@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Perfil visual «Google Earth» del visor Cesium, sin claves ni Cesium Ion.
  *
@@ -126,7 +127,7 @@ export function applyGlobeVisualProfile(
         "no encuentro `viewer.scene.globe.showGroundAtmosphere = true;` en el arranque",
       );
     } else {
-      const insert = indent(PROFILE_LINES, anchor[1]);
+      const insert = indent(PROFILE_LINES, requirePresent(anchor[1]));
       source = source.replace(GROUND_ATMOSPHERE, () => `${anchor[0]}\n${insert}`);
       applied.push("bloque del perfil");
     }

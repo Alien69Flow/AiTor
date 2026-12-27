@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Snake: la serpiente clásica del arcade, en funciones puras.
  *
@@ -112,7 +113,7 @@ export function queueDirection(state: SnakeState, direction: Direction): SnakeSt
 	if (!state.alive) return state;
 
 	const last = state.pending.length ? state.pending[state.pending.length - 1] : state.direction;
-	if (direction === last || direction === OPPOSITE[last]) return state;
+	if (direction === last || direction === OPPOSITE[requirePresent(last)]) return state;
 	if (state.pending.length >= SNAKE_MAX_QUEUED_TURNS) return state;
 
 	return { ...state, pending: [...state.pending, direction] };
@@ -131,26 +132,26 @@ export function stepSnake(state: SnakeState): SnakeState {
 
 	const direction = state.pending.length ? state.pending[0] : state.direction;
 	const pending = state.pending.slice(1);
-	const delta = DIRECTIONS[direction];
+	const delta = DIRECTIONS[requirePresent(direction)];
 	const head = state.body[0];
-	const next: Cell = { x: head.x + delta.x, y: head.y + delta.y };
+	const next: Cell = { x: requirePresent(head).x + delta.x, y: requirePresent(head).y + delta.y };
 
 	if (next.x < 0 || next.y < 0 || next.x >= SNAKE_GRID || next.y >= SNAKE_GRID) {
-		return { ...state, direction, pending: [], alive: false, ticks: state.ticks + 1 };
+		return { ...state, direction: requirePresent(direction), pending: [], alive: false, ticks: state.ticks + 1 };
 	}
 
 	const ate = sameCell(next, state.food);
 	// La cola se mueve salvo que la serpiente crezca: esa celda queda libre.
 	const bodyAfterTail = ate ? state.body : state.body.slice(0, -1);
 	if (bodyAfterTail.some((cell) => sameCell(cell, next))) {
-		return { ...state, direction, pending: [], alive: false, ticks: state.ticks + 1 };
+		return { ...state, direction: requirePresent(direction), pending: [], alive: false, ticks: state.ticks + 1 };
 	}
 
 	const body = [next, ...bodyAfterTail];
 	const ticks = state.ticks + 1;
 
 	if (!ate) {
-		return { ...state, body, direction, pending, ticks };
+		return { ...state, body, direction: requirePresent(direction), pending, ticks };
 	}
 
 	const food = freeCell(body, state.seed + ticks);
@@ -160,7 +161,7 @@ export function stepSnake(state: SnakeState): SnakeState {
 		return {
 			...state,
 			body,
-			direction,
+			direction: requirePresent(direction),
 			pending: [],
 			score: state.score + SNAKE_FOOD_SCORE,
 			alive: false,
@@ -171,7 +172,7 @@ export function stepSnake(state: SnakeState): SnakeState {
 	return {
 		...state,
 		body,
-		direction,
+		direction: requirePresent(direction),
 		pending,
 		food,
 		score: state.score + SNAKE_FOOD_SCORE,

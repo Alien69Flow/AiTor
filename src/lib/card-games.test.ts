@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
 	DECK_SIZE,
@@ -79,7 +80,7 @@ describe("crupier", () => {
 	it("juega hasta plantarse sin pasarse de la baraja dada", () => {
 		const draws = [card(2), card(3), card(10)];
 		let index = 0;
-		const hand = playDealer([card(10)], () => draws[index++]);
+		const hand = playDealer([card(10)], () => requirePresent(draws[index++]));
 		expect(hand.map(cardLabel)).toEqual(["10♠", "2♠", "3♠", "10♠"]);
 		expect(handValue(hand)).toBe(25);
 		expect(index).toBe(3);

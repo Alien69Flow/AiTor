@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
@@ -632,7 +633,7 @@ function SuperclusterStage({ opacity }: { opacity: number }) {
       {nodes
         .filter((node) => node !== hub)
         .map((node) => (
-          <Filament key={`link-${node.name}`} a={hub.position} b={node.position} opacity={opacity} />
+          <Filament key={`link-${node.name}`} a={requirePresent(hub).position} b={node.position} opacity={opacity} />
         ))}
       {nodes.map((node) => (
         <sprite
@@ -836,7 +837,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
   const onTouchMove = (event: React.TouchEvent) => {
     if (event.touches.length !== 2) return;
     const [a, b] = [event.touches[0], event.touches[1]];
-    const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    const distance = Math.hypot(requirePresent(a).clientX - requirePresent(b).clientX, requirePresent(a).clientY - requirePresent(b).clientY);
     if (pinch.current !== null) {
       const delta = (pinch.current - distance) * 0.004;
       setScale((current) => Math.min(SCALE_MAX, Math.max(SCALE_MIN, current + delta)));
@@ -845,7 +846,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
   };
 
   const activeStage = [...STAGES].reverse().find((stage) => scale >= stage.from) ?? STAGES[0];
-  const stageFacts = STAGE_FACTS[activeStage.id];
+  const stageFacts = STAGE_FACTS[requirePresent(activeStage).id];
   const exponent = Math.floor(scale);
   const progress = (scale - SCALE_MIN) / (SCALE_MAX - SCALE_MIN);
   const canZoomOut = nextCosmicScale(scale, "out") !== null;
@@ -901,7 +902,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
           />
           {STAGES.map((stage) => {
             const top = (1 - (stage.from - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * 100;
-            const isActive = stage.id === activeStage.id;
+            const isActive = stage.id === requirePresent(activeStage).id;
             return (
               <div key={stage.id} className="absolute -translate-y-1/2" style={{ top: `${top}%` }}>
                 <div className={`h-px ${isActive ? "w-4 bg-primary" : "w-2 bg-primary/30"}`} />
@@ -926,8 +927,8 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
           <div className="font-mono text-[10px] text-primary/50">10^{exponent} m</div>
         </div>
         <div className="hidden max-w-[46ch] rounded-xs border border-border/40 bg-black/60 px-3 py-2 text-right backdrop-blur-md sm:block">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-foreground/90">{activeStage.label}</div>
-          <div className="text-[10px] text-muted-foreground">{activeStage.caption}</div>
+          <div className="text-[11px] uppercase tracking-[0.18em] text-foreground/90">{requirePresent(activeStage).label}</div>
+          <div className="text-[10px] text-muted-foreground">{requirePresent(activeStage).caption}</div>
         </div>
       </div>
 
@@ -963,7 +964,7 @@ export function CosmicZoom({ initialScale = EARTH_SCALE + 1.2, onExit }: CosmicZ
         apertura y salen de los elementos del JPL; el diámetro va al lado para
         que se vea que el tamaño dibujado es simbólico y no una mentira oculta.
       */}
-      {activeStage.id === "solar" && (
+      {requirePresent(activeStage).id === "solar" && (
         <div className="pointer-events-none absolute right-3 top-16 w-[15rem] rounded-xs border border-primary/25 bg-black/65 p-2 backdrop-blur-md md:right-6 md:top-20">
           <div className="mb-1 text-[8px] uppercase tracking-[0.18em] text-primary/70">
             Sistema solar · {solarDateLabel}

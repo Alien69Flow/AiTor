@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { describe, expect, it } from "vitest";
 import { createKnowledgeBase } from "./knowledge";
 import { loadProjectDocuments, readRepositoryFile } from "./project-docs";
@@ -26,8 +27,8 @@ describe("pipeline project-brief sobre el corpus real", () => {
     expect(run.citations.length).toBeGreaterThan(0);
 
     // El paso de workflows sólo cita workflows: el ámbito se respetó.
-    expect(run.steps[1].citations.length).toBeGreaterThan(0);
-    for (const citation of run.steps[1].citations) {
+    expect(requirePresent(run.steps[1]).citations.length).toBeGreaterThan(0);
+    for (const citation of requirePresent(run.steps[1]).citations) {
       expect(citation.source.startsWith(".github/workflows/")).toBe(true);
     }
 

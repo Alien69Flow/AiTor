@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Póker: evaluación de manos de cinco cartas.
  *
@@ -68,33 +69,33 @@ export function evaluateHand(cards: readonly PlayingCard[]): HandScore {
 
 	// Grupos ordenados por número de repeticiones y después por valor.
 	const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
-	const flush = cards.every((card) => card.suit === cards[0].suit);
+	const flush = cards.every((card) => card.suit === requirePresent(cards[0]).suit);
 
 	// Escalera con el as abajo (A-2-3-4-5): el as vale uno y la mano es escalera
 	// al cinco, no al as.
 	const straightHigh = (sorted: number[]): number => {
 		const unique = [...new Set(sorted)];
 		if (unique.length !== 5) return 0;
-		if (unique[0] - unique[4] === 4) return unique[0];
+		if (requirePresent(unique[0]) - requirePresent(unique[4]) === 4) return unique[0];
 		if (unique[0] === 14 && unique[1] === 5 && unique[4] === 2) return 5;
 		return 0;
 	};
 	const high = straightHigh(values);
 
 	if (flush && high) return score("escalera-color", [high]);
-	if (groups[0][1] === 4) return score("poker", [groups[0][0], groups[1][0]]);
-	if (groups[0][1] === 3 && groups[1][1] === 2) return score("full", [groups[0][0], groups[1][0]]);
+	if (requirePresent(groups[0])[1] === 4) return score("poker", [requirePresent(groups[0])[0], requirePresent(groups[1])[0]]);
+	if (requirePresent(groups[0])[1] === 3 && requirePresent(groups[1])[1] === 2) return score("full", [requirePresent(groups[0])[0], requirePresent(groups[1])[0]]);
 	if (flush) return score("color", values);
 	if (high) return score("escalera", [high]);
-	if (groups[0][1] === 3) {
-		return score("trio", [groups[0][0], ...groups.slice(1).map((group) => group[0])]);
+	if (requirePresent(groups[0])[1] === 3) {
+		return score("trio", [requirePresent(groups[0])[0], ...groups.slice(1).map((group) => group[0])]);
 	}
-	if (groups[0][1] === 2 && groups[1][1] === 2) {
-		const pairs = [groups[0][0], groups[1][0]].sort((a, b) => b - a);
-		return score("dos-pares", [...pairs, groups[2][0]]);
+	if (requirePresent(groups[0])[1] === 2 && requirePresent(groups[1])[1] === 2) {
+		const pairs = [requirePresent(groups[0])[0], requirePresent(groups[1])[0]].sort((a, b) => b - a);
+		return score("dos-pares", [...pairs, requirePresent(groups[2])[0]]);
 	}
-	if (groups[0][1] === 2) {
-		return score("pareja", [groups[0][0], ...groups.slice(1).map((group) => group[0])]);
+	if (requirePresent(groups[0])[1] === 2) {
+		return score("pareja", [requirePresent(groups[0])[0], ...groups.slice(1).map((group) => group[0])]);
 	}
 	return score("carta-alta", values);
 }

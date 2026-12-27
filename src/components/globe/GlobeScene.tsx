@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Globe from "react-globe.gl";
 import type { GlobeMethods } from "react-globe.gl";
@@ -204,7 +205,7 @@ export function GlobeScene({
     const el = containerRef.current;
     if (!el) return;
     const ro = new ResizeObserver(entries => {
-      const { width, height } = entries[0].contentRect;
+      const { width, height } = requirePresent(entries[0]).contentRect;
       setDimensions({ width, height });
     });
     ro.observe(el);
@@ -283,8 +284,8 @@ export function GlobeScene({
   useEffect(() => {
     const pairs = [[0, 5], [2, 8], [11, 13], [14, 6], [9, 1], [15, 7], [4, 12], [10, 3]];
     const newArcs: DaoArc[] = pairs.map(([a, b]) => {
-      const start = DAO_BASE_HOTSPOTS[a];
-      const end = DAO_BASE_HOTSPOTS[b];
+      const start = DAO_BASE_HOTSPOTS[requirePresent(a)];
+      const end = DAO_BASE_HOTSPOTS[requirePresent(b)];
       if (!start || !end) return null;
       return { startLat: start.lat, startLng: start.lon, endLat: end.lat, endLng: end.lon, color: [start.color + "cc", end.color + "cc"] };
     }).filter((arc): arc is DaoArc => arc !== null);
@@ -292,7 +293,7 @@ export function GlobeScene({
     const zaragoza = DAO_BASE_HOTSPOTS[DAO_BASE_HOTSPOTS.length - 1];
     [5, 8, 12, 11].forEach(idx => {
       const target = DAO_BASE_HOTSPOTS[idx];
-      if (target) newArcs.push({ startLat: zaragoza.lat, startLng: zaragoza.lon, endLat: target.lat, endLng: target.lon, color: ["#00ff4188", "#00ff4133"] });
+      if (target) newArcs.push({ startLat: requirePresent(zaragoza).lat, startLng: requirePresent(zaragoza).lon, endLat: target.lat, endLng: target.lon, color: ["#00ff4188", "#00ff4133"] });
     });
     setArcsData(newArcs);
 

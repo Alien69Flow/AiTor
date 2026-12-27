@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Parche de la base del globo: lo que quita el planeta azul del arranque.
  *
@@ -70,7 +71,7 @@ export function applyGlobeBasePatch(input: string): GlobePatchResult {
           "// Cesium usa Color.BLUE si nadie le dice otra cosa.",
           'viewer.scene.globe.baseColor = Color.fromCssColorString("#0b1220");',
         ],
-        anchor[1],
+        requirePresent(anchor[1]),
       );
       source = source.replace(BACKGROUND_LINE, () => `${anchor[0]}${insert}`);
       applied.push("baseColor oscuro");
@@ -121,7 +122,7 @@ export function applyGlobeBasePatch(input: string): GlobePatchResult {
           ");",
           "viewer.imageryLayers.lowerToBottom(baseLayer);",
         ],
-        anchor[1],
+        requirePresent(anchor[1]),
       );
       source = source.replace(BASE_AWAIT_BLOCK, () => replacement);
       applied.push("imagen base síncrona");

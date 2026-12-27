@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   CHICKEN_CROSS_POINTS,
@@ -221,7 +222,7 @@ describe("combate por carriles", () => {
     const after = clashTick(state, "fire", 7);
     expect(after.kills).toBe(0);
     expect(after.enemies).toHaveLength(1);
-    expect(after.enemies[0].hp).toBe(1);
+    expect(requirePresent(after.enemies[0]).hp).toBe(1);
   });
 
   it("el escudo aguanta un golpe y se gasta", () => {

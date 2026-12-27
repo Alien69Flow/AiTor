@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   LOCAL_GROUP,
@@ -37,7 +38,7 @@ describe("catálogo del vecindario solar", () => {
       return equatorialToCartesian(star.ra, star.dec, star.ly);
     });
     // Comparten dirección a ~2°, así que la separación real ronda 0,2 al.
-    expect(distanceOf([a[0] - b[0], a[1] - b[1], a[2] - b[2]])).toBeLessThan(1);
+    expect(distanceOf([requirePresent(a)[0] - requirePresent(b)[0], requirePresent(a)[1] - requirePresent(b)[1], requirePresent(a)[2] - requirePresent(b)[2]])).toBeLessThan(1);
   });
 });
 
@@ -82,7 +83,7 @@ describe("panel de datos por escalón", () => {
   it("cubre los peldaños nuevos", () => {
     for (const id of ["oort", "neighborhood", "localgroup", "virgo", "supercluster", "universe"]) {
       expect(STAGE_FACTS[id]).toBeDefined();
-      expect(STAGE_FACTS[id].rows.length).toBeGreaterThan(3);
+      expect(requirePresent(STAGE_FACTS[id]).rows.length).toBeGreaterThan(3);
     }
   });
 });

@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import BBOXES from "@/integrations/worldmonitor/shared/country-bboxes.json";
 import { safeFetchJson, usePolledConnector } from "@/lib/connectors";
 
@@ -31,7 +32,7 @@ interface BitcoinNodesPayload {
 export function countryCentroid(code: string): [number, number] | null {
   const box = (BBOXES as Record<string, number[]>)[code];
   if (!box || box.length !== 4) return null;
-  return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  return [(requirePresent(box[0]) + requirePresent(box[2])) / 2, (requirePresent(box[1]) + requirePresent(box[3])) / 2];
 }
 
 export function useBitcoinNodes(enabled: boolean, intervalMs = 900_000) {

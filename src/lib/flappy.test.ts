@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import { FLAPPY, advanceFlappy, createFlappy, stepFlappy } from "./flappy";
@@ -54,7 +55,7 @@ describe("ovni flappy", () => {
 		// Una tubería ya a la izquierda, sin puntuar: el siguiente paso la cuenta.
 		state = stepFlappy({ ...state, pipes: [{ x: -20, gapY: 300, scored: false }] }, 1 / 60);
 		expect(state.score).toBe(1);
-		expect(state.pipes[0].scored).toBe(true);
+		expect(requirePresent(state.pipes[0]).scored).toBe(true);
 	});
 
 	it("chocar contra el tubo mata", () => {

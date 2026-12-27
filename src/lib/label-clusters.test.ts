@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   CLUSTER_CELL_LADDER,
@@ -26,7 +27,7 @@ describe("agrupación por zoom", () => {
     const heights = [200_000, 600_000, 1_500_000, 4_000_000, 8_000_000, 20_000_000, 60_000_000];
     const cells = heights.map(clusterCellDegrees);
     for (let index = 1; index < cells.length; index++) {
-      expect(cells[index]).toBeGreaterThanOrEqual(cells[index - 1]);
+      expect(cells[index]).toBeGreaterThanOrEqual(requirePresent(cells[index - 1]));
     }
     expect(cells.at(-1)).toBe(CLUSTER_CELL_LADDER.at(-1));
   });

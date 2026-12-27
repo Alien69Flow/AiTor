@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   AU_PER_UNIT,
@@ -29,8 +30,8 @@ describe("ecuación de Kepler", () => {
       [Math.PI, 0.2488],
       [(3 * Math.PI) / 2, 0.0934],
     ]) {
-      const solved = solveKepler(mean, e);
-      expect(Math.abs(solved - e * Math.sin(solved) - mean)).toBeLessThan(1e-9);
+      const solved = solveKepler(requirePresent(mean), e);
+      expect(Math.abs(solved - requirePresent(e) * Math.sin(solved) - requirePresent(mean))).toBeLessThan(1e-9);
     }
   });
 

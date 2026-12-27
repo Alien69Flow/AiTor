@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -29,8 +30,7 @@ class FakePlayer {
       onReady?: (event: { target: unknown }) => void;
       onError?: (event: { data: number }) => void;
       onStateChange?: (event: { data: number }) => void;
-    }) | undefinedata: number }) => void) | undefined;
-    };
+    }) | undefined;
   };
 
   constructor(_element: HTMLElement, options: FakePlayer["options"]) {
@@ -64,7 +64,7 @@ describe("LiveStage · desmarque de «sin emisión»", () => {
 
   it("no desmarca la cámara sólo porque el reproductor se monte", async () => {
     const onLive = vi.fn();
-    render(<LiveStage signal={signal} onUnavailable={vi.fn()} onLive={onLive} />);
+    render(<LiveStage signal={requirePresent(signal)} onUnavailable={vi.fn()} onLive={onLive} />);
 
     await vi.waitFor(() => expect(playerRef.current).not.toBeNull());
     expect(onLive).not.toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe("LiveStage · desmarque de «sin emisión»", () => {
 
   it("desmarca la cámara en cuanto el estado pasa a PLAYING, una sola vez", async () => {
     const onLive = vi.fn();
-    render(<LiveStage signal={signal} onUnavailable={vi.fn()} onLive={onLive} />);
+    render(<LiveStage signal={requirePresent(signal)} onUnavailable={vi.fn()} onLive={onLive} />);
 
     await vi.waitFor(() => expect(playerRef.current).not.toBeNull());
     act(() => player().emitState(1));
@@ -92,7 +92,7 @@ describe("LiveStage · desmarque de «sin emisión»", () => {
     const onUnavailable = vi.fn();
     render(
       <LiveStage
-        signal={signal}
+        signal={requirePresent(signal)}
         blockedReason="El canal no está disponible en este momento."
         onUnavailable={onUnavailable}
         onLive={onLive}

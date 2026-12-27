@@ -19,7 +19,7 @@ export const WEB_ORIGIN =
 
 interface TelegramWebApp {
   initData?: (string) | undefined;
-  initDataUnsafe?: ({ start_param?: string | null }) | undefined | undefined };
+  initDataUnsafe?: { start_param?: string | null };
   version?: (string) | undefined;
   platform?: (string) | undefined;
   /** Abre un enlace t.me dentro del cliente de Telegram (fuera no existe). */
@@ -29,7 +29,7 @@ interface TelegramWebApp {
 
 function webApp(): TelegramWebApp | null {
   if (typeof window === "undefined") return null;
-  const holder = window as unknown as { Telegram?: ({ WebApp?: TelegramWebApp }) | undefined | undefined } };
+  const holder = window as unknown as { Telegram?: { WebApp?: TelegramWebApp } };
   return holder.Telegram?.WebApp ?? null;
 }
 

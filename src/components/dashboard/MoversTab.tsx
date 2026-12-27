@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { invokeService } from "@/lib/service-client";
 import { useState, useEffect, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -42,7 +43,7 @@ function MiniSparkline({ data, positive }: { data: number[]; positive: boolean }
 // Squarified treemap algorithm
 function squarify(items: { coin: CoinData; value: number }[], x: number, y: number, w: number, h: number): { coin: CoinData; x: number; y: number; w: number; h: number }[] {
   if (items.length === 0) return [];
-  if (items.length === 1) return [{ coin: items[0].coin, x, y, w, h }];
+  if (items.length === 1) return [{ coin: requirePresent(items[0]).coin, x, y, w, h }];
 
   const total = items.reduce((s, i) => s + i.value, 0);
   if (total <= 0) return [];

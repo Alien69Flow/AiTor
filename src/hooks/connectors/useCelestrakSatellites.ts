@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useRef, useState } from "react";
 import * as satellite from "satellite.js";
 import { safeFetchJson } from "@/lib/connectors";
@@ -67,12 +68,12 @@ async function loadRecords(signal: AbortSignal, max: number): Promise<Rec[]> {
     const step = Math.max(1, Math.floor(json.length / max));
     for (let i = 0; i < json.length && out.length < max; i += step) {
       const o = json[i];
-      const tle = jsonToTle(o);
+      const tle = jsonToTle(requirePresent(o));
       if (!tle) continue;
       try {
         const satrec = satellite.twoline2satrec(tle[0], tle[1]);
         if (satrec && !(satrec as { error?: (number) | undefined }).error) {
-          out.push({ name: o.OBJECT_NAME ?? `NORAD ${o.NORAD_CAT_ID}`, satrec });
+          out.push({ name: requirePresent(o).OBJECT_NAME ?? `NORAD ${requirePresent(o).NORAD_CAT_ID}`, satrec });
         }
       } catch {
         /* skip malformed element set */
@@ -89,9 +90,9 @@ async function loadRecords(signal: AbortSignal, max: number): Promise<Rec[]> {
     if (!res.ok) return out;
     const lines = (await res.text()).split("\n").map((l) => l.trim()).filter(Boolean);
     for (let i = 0; i + 2 < lines.length && out.length < max; i += 3) {
-      if (!lines[i + 1].startsWith("1 ") || !lines[i + 2].startsWith("2 ")) continue;
+      if (!requirePresent(lines[i + 1]).startsWith("1 ") || !requirePresent(lines[i + 2]).startsWith("2 ")) continue;
       try {
-        out.push({ name: lines[i], satrec: satellite.twoline2satrec(lines[i + 1], lines[i + 2]) });
+        out.push({ name: requirePresent(lines[i]), satrec: satellite.twoline2satrec(requirePresent(lines[i + 1]), requirePresent(lines[i + 2])) });
       } catch {
         /* skip */
       }

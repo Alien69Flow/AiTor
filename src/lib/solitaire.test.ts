@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import type { PlayingCard } from "./decks";
@@ -77,7 +78,7 @@ describe("solitario", () => {
 			waste: [card("corazones", "Q")],
 		};
 		const moved = moveWasteToColumn(state, 0);
-		expect(moved.tableau[0].cards).toHaveLength(2);
+		expect(requirePresent(moved.tableau[0]).cards).toHaveLength(2);
 		expect(moved.waste).toHaveLength(0);
 
 		// Sobre un rey rojo no entra una dama roja.
@@ -102,9 +103,9 @@ describe("solitario", () => {
 			],
 		};
 		const moved = moveColumnToColumn(state, 0, 1, 2);
-		expect(moved.tableau[0].cards).toHaveLength(1);
-		expect(moved.tableau[0].hidden).toBe(0);
-		expect(moved.tableau[1].cards).toHaveLength(3);
+		expect(requirePresent(moved.tableau[0]).cards).toHaveLength(1);
+		expect(requirePresent(moved.tableau[0]).hidden).toBe(0);
+		expect(requirePresent(moved.tableau[1]).cards).toHaveLength(3);
 	});
 
 	it("no deja mover una carta tapada ni saltarse la alternancia", () => {

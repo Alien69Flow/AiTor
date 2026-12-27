@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -75,7 +76,7 @@ describe("registros estratégicos del globo", () => {
       const first = line.path[0];
       const last = line.path[line.path.length - 1];
       expect(
-        Math.abs(first[0] - last[0]) + Math.abs(first[1] - last[1]),
+        Math.abs(requirePresent(first)[0] - requirePresent(last)[0]) + Math.abs(requirePresent(first)[1] - requirePresent(last)[1]),
         `${line.id} empieza y acaba en el mismo punto`,
       ).toBeGreaterThan(0.01);
     }

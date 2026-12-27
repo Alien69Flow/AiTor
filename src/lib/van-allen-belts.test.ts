@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   BELT_RANGES,
@@ -18,10 +19,10 @@ import {
 describe("cinturones de Van Allen", () => {
   it("declara los dos cinturones con sus rangos reales", () => {
     expect(BELT_RANGES.map((belt) => belt.id)).toEqual(["inner", "outer"]);
-    expect(BELT_RANGES[0].fromEarth).toBe(1.2);
-    expect(BELT_RANGES[0].toEarth).toBe(2.5);
-    expect(BELT_RANGES[1].fromEarth).toBe(3.0);
-    expect(BELT_RANGES[1].toEarth).toBe(8.0);
+    expect(requirePresent(BELT_RANGES[0]).fromEarth).toBe(1.2);
+    expect(requirePresent(BELT_RANGES[0]).toEarth).toBe(2.5);
+    expect(requirePresent(BELT_RANGES[1]).fromEarth).toBe(3.0);
+    expect(requirePresent(BELT_RANGES[1]).toEarth).toBe(8.0);
   });
 
   it("dibuja anillos dentro del rango de cada cinturón", () => {

@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   CONFLICT_THEME,
@@ -43,8 +44,8 @@ describe("traducción del GeoJSON del GKG", () => {
       kind: "other",
       severity: "HIGH",
     });
-    expect(events[0].url).toContain("Kyiv");
-    expect(events[0].title).toContain("Kyiv");
+    expect(requirePresent(events[0]).url).toContain("Kyiv");
+    expect(requirePresent(events[0]).title).toContain("Kyiv");
   });
 
   it("deja un solo punto por lugar y se queda la mención más reciente", () => {
@@ -84,7 +85,7 @@ describe("traducción del GeoJSON del GKG", () => {
   });
 
   it("un lugar sin tono no se disfraza de grave", () => {
-    expect(mapGkgConflictGeoJson({ features: [feature("Sin tono", 1, 1, "2026-11-07T10:00:00Z")] })[0].severity).toBe(
+    expect(requirePresent(mapGkgConflictGeoJson({ features: [feature("Sin tono", 1, 1, "2026-11-07T10:00:00Z")] })[0]).severity).toBe(
       "MEDIUM",
     );
   });

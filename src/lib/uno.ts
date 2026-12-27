@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * UNO del arcade, en funciones puras.
  *
@@ -95,8 +96,8 @@ export function unoStart(seed = 1): UnoState {
 		hand,
 		rival,
 		draw,
-		discard: first,
-		color: isColored(first) ? first.suit : "rojo",
+		discard: requirePresent(first),
+		color: isColored(requirePresent(first)) ? first.suit : "rojo",
 		turn: 0,
 		played: 0,
 		finished: false,

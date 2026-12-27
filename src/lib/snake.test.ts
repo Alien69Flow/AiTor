@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -16,8 +17,8 @@ describe("snake", () => {
 		expect(state.alive).toBe(true);
 		expect(state.body).toHaveLength(SNAKE_START_LENGTH);
 		const [head, neck] = state.body;
-		expect(head.y).toBe(neck.y);
-		expect(head.x).toBe(neck.x + 1);
+		expect(requirePresent(head).y).toBe(requirePresent(neck).y);
+		expect(requirePresent(head).x).toBe(requirePresent(neck).x + 1);
 		expect(state.food.x).toBeGreaterThanOrEqual(0);
 		expect(state.food.x).toBeLessThan(SNAKE_GRID);
 		expect(state.body.some((cell) => cell.x === state.food.x && cell.y === state.food.y)).toBe(
@@ -28,8 +29,8 @@ describe("snake", () => {
 	it("avanza una celda por tic y no dos", () => {
 		const start = createSnake(1);
 		const one = stepSnake(start);
-		expect(one.body[0].x).toBe(start.body[0].x + 1);
-		expect(one.body[0].y).toBe(start.body[0].y);
+		expect(requirePresent(one.body[0]).x).toBe(requirePresent(start.body[0]).x + 1);
+		expect(requirePresent(one.body[0]).y).toBe(requirePresent(start.body[0]).y);
 		expect(one.body).toHaveLength(SNAKE_START_LENGTH);
 		expect(one.ticks).toBe(1);
 	});
@@ -40,7 +41,7 @@ describe("snake", () => {
 		expect(turned.pending).toEqual([]);
 		const after = stepSnake(turned);
 		expect(after.alive).toBe(true);
-		expect(after.body[0].x).toBe(state.body[0].x + 1);
+		expect(requirePresent(after.body[0]).x).toBe(requirePresent(state.body[0]).x + 1);
 	});
 
 	it("aplica un giro encolado por tic, en orden", () => {
@@ -121,7 +122,7 @@ describe("snake", () => {
 	it("comer crece, suma y pone comida nueva fuera del cuerpo", () => {
 		const state = createSnake(1);
 		const head = state.body[0];
-		const withFood = { ...state, food: { x: head.x + 1, y: head.y } };
+		const withFood = { ...state, food: { x: requirePresent(head).x + 1, y: requirePresent(head).y } };
 		const after = stepSnake(withFood);
 
 		expect(after.score).toBe(SNAKE_FOOD_SCORE);

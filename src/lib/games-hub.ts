@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * El cerebro de la pestaña de juegos: temporada, reto del día, rango y liga.
  *
@@ -104,7 +105,7 @@ export function dailyChallenge(date: Date = new Date()): DailyChallenge {
 	const seed = dailySeed(id);
 	// Tres juegos, tres días, tres variantes: el reparto lo decide el hash del
 	// día, así que el mismo día da siempre el mismo reto en cualquier equipo.
-	const game: HubGame = ROTATION[seed % ROTATION.length];
+	const game: HubGame = requirePresent(ROTATION[seed % ROTATION.length]);
 	const pool =
 		game === "impulse" ? IMPULSE_CHALLENGES : game === "memory" ? MEMORY_CHALLENGES : REACTOR_CHALLENGES;
 	const variant = pool[Math.floor(seed / 7) % pool.length];
@@ -134,14 +135,14 @@ export function rankOf(points: number): Rank {
 	const total = Math.max(0, Math.round(points));
 	let index = 0;
 	for (let i = 0; i < RANK_STEPS.length; i++) {
-		if (total >= RANK_STEPS[i].min) index = i;
+		if (total >= requirePresent(RANK_STEPS[i]).min) index = i;
 	}
 	const step = RANK_STEPS[index];
 	const upcoming = RANK_STEPS[index + 1];
 	return {
-		id: step.id,
-		name: step.name,
-		min: step.min,
+		id: requirePresent(step).id,
+		name: requirePresent(step).name,
+		min: requirePresent(step).min,
 		...(upcoming ? { next: { name: upcoming.name, min: upcoming.min } } : {}),
 	};
 }

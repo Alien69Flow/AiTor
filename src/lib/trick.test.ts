@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import type { PlayingCard } from "./decks";
@@ -83,7 +84,7 @@ describe("bazas españolas", () => {
 	it("no deja jugar fuera de turno ni una carta que no está en la mano", () => {
 		const state = createTrickGame("tute", 3);
 		const other = state.hands[1][0];
-		expect(playCard(state, other.id)).toEqual(state);
+		expect(playCard(state, requirePresent(other).id)).toEqual(state);
 		expect(playCard(state, "espanola:oros:99")).toEqual(state);
 	});
 
@@ -166,7 +167,7 @@ describe("bazas españolas", () => {
 		let guard = 0;
 		while (!state.finished && guard < 100) {
 			const playable = legalCards(state)[0];
-			state = playCard(state, playable.id);
+			state = playCard(state, requirePresent(playable).id);
 			guard += 1;
 		}
 		expect(state.finished).toBe(true);

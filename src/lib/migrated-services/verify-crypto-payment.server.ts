@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 // Verifica un pago on-chain en stablecoin y activa el nivel Synapse.
 //
 // El orden importa y es deliberado:
@@ -136,7 +137,7 @@ const handler = (async (req: Request) => {
 			.maybeSingle();
 		const paidUntil = extendPaidUntil(
 			(current as { paid_until?: (string | null) | undefined } | null)?.paid_until,
-			PERIOD_DAYS[cycleKey],
+			requirePresent(PERIOD_DAYS[cycleKey]),
 		);
 
 		const { error: creditError } = await admin

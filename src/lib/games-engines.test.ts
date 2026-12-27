@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import { buildDeck, cardValue, deal, shuffle, spanishForty } from "./decks";
@@ -31,7 +32,7 @@ describe("escalera orbital", () => {
 
 		const tower = buildTower(3);
 		for (let index = 1; index < tower.length; index += 1) {
-			const rise = tower[index].y - tower[index - 1].y;
+			const rise = requirePresent(tower[index]).y - requirePresent(tower[index - 1]).y;
 			expect(rise).toBeLessThan(apex);
 		}
 	});

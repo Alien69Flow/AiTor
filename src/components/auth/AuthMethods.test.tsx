@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -158,7 +159,7 @@ describe("AuthMethods", () => {
     await user.click(screen.getByRole("button", { name: /Enviar código/i }));
 
     await waitFor(() => expect(auth["signInWithOtp"]).toHaveBeenCalledTimes(1));
-    expect(auth["signInWithOtp"].mock.calls[0][0]).toMatchObject({ email: "soberano@alienflow.space" });
+    expect(requirePresent(requirePresent(requirePresent(auth["signInWithOtp"])).mock.calls[0])[0]).toMatchObject({ email: "soberano@alienflow.space" });
 
     const campoCodigo = await screen.findByLabelText(/código de 6 dígitos/i);
     expect(campoCodigo).toBeTruthy();
@@ -166,7 +167,7 @@ describe("AuthMethods", () => {
   });
 
   it("con el SMS sin proveedor traduce el error al panel donde se conecta", async () => {
-    auth["signInWithOtp"].mockResolvedValueOnce({ error: new Error("Unable to get SMS provider") });
+    requirePresent(auth["signInWithOtp"]).mockResolvedValueOnce({ error: new Error("Unable to get SMS provider") });
     const user = userEvent.setup();
     render(<AuthMethods />);
 
@@ -196,7 +197,7 @@ describe("AuthMethods", () => {
     await user.click(screen.getByRole("button", { name: /Enviar enlace mágico/i }));
 
     await waitFor(() => expect(auth["signInWithOtp"]).toHaveBeenCalledTimes(1));
-    expect(auth["signInWithOtp"].mock.calls[0][0]).toMatchObject({
+    expect(requirePresent(requirePresent(requirePresent(auth["signInWithOtp"])).mock.calls[0])[0]).toMatchObject({
       email: "respaldo@alienflow.space",
       options: expect.objectContaining({ shouldCreateUser: true }),
     });
@@ -211,7 +212,7 @@ describe("AuthMethods", () => {
   });
 
   it("traduce el límite de envíos de Supabase en vez de enseñar el texto crudo", async () => {
-    auth["signInWithOtp"].mockResolvedValueOnce({
+    requirePresent(auth["signInWithOtp"]).mockResolvedValueOnce({
       error: new Error("For security purposes, you can only request this after 47 seconds"),
     });
     const user = userEvent.setup();
@@ -228,7 +229,7 @@ describe("AuthMethods", () => {
   });
 
   it("una passkey sin configurar explica en qué panel se activa", async () => {
-    auth["signInWithPasskey"].mockResolvedValueOnce({
+    requirePresent(auth["signInWithPasskey"]).mockResolvedValueOnce({
       error: new Error("passkey authentication is not enabled"),
     });
     const user = userEvent.setup();
@@ -240,7 +241,7 @@ describe("AuthMethods", () => {
   });
 
   it("la barra de sesión lista las identidades realmente enlazadas", async () => {
-    auth["getSession"].mockResolvedValueOnce({
+    requirePresent(auth["getSession"]).mockResolvedValueOnce({
       data: {
         session: {
           access_token: "tok",

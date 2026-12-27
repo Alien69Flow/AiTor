@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,7 +71,7 @@ const handler = (async (req: Request) => {
             news.push({
               title,
               source: source.name,
-              severity: sev,
+              severity: requirePresent(sev),
               timestamp: new Date().toISOString(),
               url: source.url,
             });

@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { invokeService } from "@/lib/service-client";
 import { supabase } from "@/integrations/supabase/client";
 import { extractCoinIds, extractRepo, type SkillId, skillLabel } from "@/lib/ai-skills";
@@ -166,11 +167,11 @@ async function githubRead<T>(params: {
 }
 
 interface RepoTree {
-  tree?: (Array<{ path?: string; type?: string }>) | undefinedpe?: (string) | undefined }>;
+  tree?: Array<{ path?: string; type?: string }>;
 }
 
 interface RepoCommit {
-  commit?: ({ message?: string }) | undefined | undefined };
+  commit?: { message?: string };
 }
 
 async function runRepo(text: string): Promise<string | null> {
@@ -253,7 +254,7 @@ async function runCode(): Promise<string | null> {
   const byTop = new Map<string, number>();
   for (const entry of blobs) {
     const top = entry.path.includes("/") ? entry.path.split("/")[0] : "(raíz)";
-    byTop.set(top, (byTop.get(top) ?? 0) + 1);
+    byTop.set(requirePresent(top), (byTop.get(requirePresent(top)) ?? 0) + 1);
   }
   const folders = [...byTop.entries()]
     .sort((a, b) => b[1] - a[1])

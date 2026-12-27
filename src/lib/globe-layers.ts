@@ -155,10 +155,7 @@ export interface globeLayerDef {
 			 * `dateOffsetHours` esas capas fallarían casi todos los días.
 			 */
 			timeless?: boolean;
-		}) | undefinedn casi todos los días.
-			 */
-			timeless?: (boolean) | undefined;
-		};
+		}) | undefined;
 	/**
 	 * Familia del campo de teselas: encender una capa apaga a sus hermanas.
 	 * Se asigna en `RASTER_FAMILY_BY_KEY`, no capa por capa, para que el catálogo

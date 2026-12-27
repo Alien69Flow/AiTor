@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState, useMemo, useRef, useEffect, Suspense, lazy } from "react";
 import { Plane, Ship, Building2, User, Globe, OctagonAlert as AlertOctagon, Ban, Network, Maximize2, Minimize2, X, Loader as Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -180,20 +181,20 @@ export function EntityGraphPanel({
                 nodeId="id"
                 nodeColor={(node: GraphNodeObject) => {
                   const cfg = NODE_CONFIG[node.type as EntityNode["type"]];
-                  if (hoveredNode && node.id !== hoveredNode && highlightedLinks && !highlightedLinks.has(node.id)) {
+                  if (requirePresent(hoveredNode) && node.id !== hoveredNode && highlightedLinks && !highlightedLinks.has(node.id)) {
                     return "#334155";
                   }
                   return cfg?.color ?? "#64748b";
                 }}
                 linkColor={(link: GraphLinkObject) => {
-                  if (!hoveredNode) return "#47556955";
+                  if (!requirePresent(hoveredNode)) return "#47556955";
                   const src = typeof link.source === "object" ? link.source.id : link.source;
                   const tgt = typeof link.target === "object" ? link.target.id : link.target;
                   if (src === hoveredNode || tgt === hoveredNode) return "#22d3ee";
                   return "#1e293b55";
                 }}
                 linkWidth={(link: GraphLinkObject) => {
-                  if (!hoveredNode) return 1;
+                  if (!requirePresent(hoveredNode)) return 1;
                   const src = typeof link.source === "object" ? link.source.id : link.source;
                   const tgt = typeof link.target === "object" ? link.target.id : link.target;
                   return src === hoveredNode || tgt === hoveredNode ? 2 : 0.5;
@@ -227,7 +228,7 @@ export function EntityGraphPanel({
                   ctx.globalAlpha = isFaded ? 0.2 : 1;
                   ctx.fillStyle = cfg.color;
                   ctx.beginPath();
-                  ctx.arc(node.x, node.y, r, 0, 2 * Math.PI);
+                  ctx.arc(requirePresent(node.x), node.y, r, 0, 2 * Math.PI);
                   ctx.fill();
 
                   ctx.strokeStyle = `${cfg.color}80`;
@@ -240,8 +241,8 @@ export function EntityGraphPanel({
                     ctx.textAlign = "center";
                     ctx.fillText(
                       node.label?.substring(0, 12) ?? node.id,
-                      node.x,
-                      node.y + r + 6 / globalScale
+                      requirePresent(node.x),
+                      requirePresent(node.y) + r + 6 / globalScale
                     );
                   }
                   ctx.globalAlpha = 1;

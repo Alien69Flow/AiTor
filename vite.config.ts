@@ -1,3 +1,4 @@
+import { requirePresent } from "./src/lib/require-present";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import type { Plugin } from "vite";
 import { existsSync } from "node:fs";
@@ -76,7 +77,7 @@ function apiDevFunctions(): Plugin {
       server.middlewares.use((req, res, next) => {
         const raw = req.url ?? "";
         const pathname = raw.split("?")[0];
-        const name = pathname.startsWith("/api/") ? pathname.slice("/api/".length) : "";
+        const name = requirePresent(pathname).startsWith("/api/") ? requirePresent(pathname).slice("/api/".length) : "";
         if (!/^[a-z0-9-]+$/.test(name)) return next();
         if (!existsSync(path.resolve(__dirname, "api", `${name}.ts`))) return next();
 

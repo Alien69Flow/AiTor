@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -135,7 +136,7 @@ function Leaderboard({
   lastUpdate: Date | null;
   total: number;
 }) {
-  const max = rows.length ? rows[0].volume24h : 0;
+  const max = rows.length ? requirePresent(rows[0]).volume24h : 0;
   return (
     <Panel>
       <SectionHeader

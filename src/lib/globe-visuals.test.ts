@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	DEFAULT_RADAR_PRESET,
@@ -29,14 +30,14 @@ describe("variantes de las envolturas", () => {
 			expect(veils[index], preset.id).toBeGreaterThan(0.02);
 		}
 		// tenue < equilibrado < marcado
-		expect(veils[0]).toBeLessThan(veils[1]);
-		expect(veils[1]).toBeLessThan(veils[2]);
+		expect(veils[0]).toBeLessThan(requirePresent(veils[1]));
+		expect(veils[1]).toBeLessThan(requirePresent(veils[2]));
 	});
 
 	it("el cascarón de dentro tapa más que el de fuera en todas las variantes", () => {
 		for (const preset of SHELL_PRESETS) {
 			for (let i = 1; i < preset.fills.length; i++) {
-				expect(preset.fills[i], `${preset.id}:${i}`).toBeLessThanOrEqual(preset.fills[i - 1]);
+				expect(preset.fills[i], `${preset.id}:${i}`).toBeLessThanOrEqual(requirePresent(preset.fills[i - 1]));
 			}
 		}
 	});

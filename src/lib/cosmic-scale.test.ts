@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import { COSMIC_STEP, SCALE_MAX, SCALE_MIN, STAGES, nextCosmicScale } from "./cosmic-scale";
 
@@ -39,14 +40,14 @@ describe("cosmic scale step", () => {
  */
 describe("escalera cósmica", () => {
   it("va de la Tierra al universo observable sin saltos", () => {
-    expect(STAGES[0].from).toBe(SCALE_MIN);
-    expect(STAGES[STAGES.length - 1].to).toBe(SCALE_MAX);
+    expect(requirePresent(STAGES[0]).from).toBe(SCALE_MIN);
+    expect(requirePresent(STAGES[STAGES.length - 1]).to).toBe(SCALE_MAX);
   });
 
   it("cada peldaño solapa con el siguiente", () => {
     for (let i = 0; i < STAGES.length - 1; i += 1) {
-      expect(STAGES[i].to).toBeGreaterThan(STAGES[i + 1].from);
-      expect(STAGES[i + 1].from).toBeGreaterThanOrEqual(STAGES[i].from);
+      expect(requirePresent(STAGES[i]).to).toBeGreaterThan(requirePresent(STAGES[i + 1]).from);
+      expect(requirePresent(STAGES[i + 1]).from).toBeGreaterThanOrEqual(requirePresent(STAGES[i]).from);
     }
   });
 

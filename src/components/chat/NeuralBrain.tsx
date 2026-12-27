@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useMemo } from "react";
 import { Activity, Cpu, Network } from "lucide-react";
 import { AiTorMark } from "@/components/AiTorMark";
@@ -24,7 +25,7 @@ export function NeuralBrain() {
           </defs>
           <path d="M50 7 C25 6 10 23 12 48 C8 65 22 88 43 91 C47 96 54 96 58 91 C79 87 91 67 87 47 C90 24 75 7 50 7Z" fill="hsl(var(--card)/.45)" stroke="hsl(var(--primary)/.42)" strokeWidth=".65" />
           {LINKS.map(([from, to], index) => (
-            <line key={index} x1={NODES[from].x} y1={NODES[from].y} x2={NODES[to].x} y2={NODES[to].y} stroke="hsl(var(--secondary)/.55)" strokeWidth=".45" strokeDasharray="2 2" className="animate-pulse" />
+            <line key={index} x1={requirePresent(NODES[requirePresent(from)]).x} y1={requirePresent(NODES[requirePresent(from)]).y} x2={requirePresent(NODES[requirePresent(to)]).x} y2={requirePresent(NODES[requirePresent(to)]).y} stroke="hsl(var(--secondary)/.55)" strokeWidth=".45" strokeDasharray="2 2" className="animate-pulse" />
           ))}
           {NODES.map((node, index) => (
             <g key={index} filter="url(#neural-glow)" style={{ animationDelay: delays[index] }} className="animate-pulse">

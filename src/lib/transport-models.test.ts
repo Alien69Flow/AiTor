@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -56,25 +57,25 @@ describe("modelos 3D de transporte", () => {
   for (const [kind, model] of Object.entries(TRANSPORT_MODELS)) {
     it(`${kind} es un GLB 2.0 con geometría completa`, () => {
       const glb = readGlb(model.url);
-      const primitive = glb.json.meshes[0].primitives[0];
-      expect(Object.keys(primitive.attributes)).toEqual(
+      const primitive = requirePresent(glb.json.meshes[0]).primitives[0];
+      expect(Object.keys(requirePresent(primitive).attributes)).toEqual(
         expect.arrayContaining(["POSITION", "NORMAL", "COLOR_0"]),
       );
 
-      const positions = glb.json.accessors[primitive.attributes["POSITION"]];
-      const indices = glb.json.accessors[primitive.indices];
+      const positions = glb.json.accessors[requirePresent(requirePresent(primitive).attributes["POSITION"])];
+      const indices = glb.json.accessors[requirePresent(primitive).indices];
       expect(positions.type).toBe("VEC3");
       expect(positions.count).toBeGreaterThan(20);
-      expect(indices.type).toBe("SCALAR");
+      expect(requirePresent(indices).type).toBe("SCALAR");
       // Triángulos completos y ningún índice fuera de la lista de vértices.
-      expect(indices.count % 3).toBe(0);
-      expect(indices.count).toBeGreaterThan(30);
+      expect(requirePresent(indices).count % 3).toBe(0);
+      expect(requirePresent(indices).count).toBeGreaterThan(30);
 
       // Cada accessor apunta a un bufferView que cabe en el BIN.
       for (const accessor of glb.json.accessors) {
         const view = glb.json.bufferViews[accessor.bufferView];
-        expect(view.byteLength).toBeGreaterThan(0);
-        expect((view.byteOffset ?? 0) + view.byteLength).toBeLessThanOrEqual(glb.binLength);
+        expect(requirePresent(view).byteLength).toBeGreaterThan(0);
+        expect((requirePresent(view).byteOffset ?? 0) + requirePresent(view).byteLength).toBeLessThanOrEqual(glb.binLength);
       }
     });
   }

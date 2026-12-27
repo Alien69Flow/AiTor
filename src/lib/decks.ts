@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Barajas del arcade: francesa, española y Uno, con reparto determinista.
  *
@@ -107,7 +108,7 @@ export function deal(
 		for (let hand = 0; hand < count; hand += 1) {
 			const next = rest.shift();
 			if (!next) return { hands: dealt, rest };
-			dealt[hand].push(next);
+			requirePresent(dealt[hand]).push(next);
 		}
 	}
 

@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 import { describe, expect, it } from "vitest";
 import { FIRECRAWL_BASE, webResults } from "../../../supabase/functions/_shared/firecrawl";
 
@@ -15,7 +16,7 @@ describe("respuesta de búsqueda de Firecrawl", () => {
       data: { web: [{ url: "https://a.example", title: "A" }, { url: "https://b.example" }] },
     };
     expect(webResults(payload)).toHaveLength(2);
-    expect(webResults(payload)[0].title).toBe("A");
+    expect(requirePresent(webResults(payload)[0]).title).toBe("A");
   });
 
   it("sigue leyendo la forma de v1 (data como array)", () => {

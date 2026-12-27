@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 // Verifies DAO NFT ownership and governance-token balances for a signed wallet,
 // then upgrades the caller's tier (pro = Oracle, quantum = Quantum).
 import { createClient } from "@supabase/supabase-js";
@@ -112,7 +113,7 @@ function parseContracts(value?: (string | null) | undefined) {
     .filter(Boolean)
     .map((entry) => {
       const [chain, addr] = entry.includes(":") ? entry.split(":") : ["polygon", entry];
-      return { chain: chain.trim().toLowerCase(), address: addr.trim().toLowerCase() };
+      return { chain: requirePresent(chain).trim().toLowerCase(), address: requirePresent(addr).trim().toLowerCase() };
     })
     .filter((c) => RPCS[c.chain] && /^0x[a-f0-9]{40}$/.test(c.address));
 }

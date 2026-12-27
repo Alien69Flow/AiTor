@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Los dos juegos de la pestaña, en funciones puras.
  *
@@ -178,7 +179,7 @@ export type ReactorVerdict = "correct" | "wrong";
 /** ¿La pareja elegida suma el objetivo? Sin elegir nada no hay veredicto. */
 export function reactorVerdict(picked: readonly number[], target: number): ReactorVerdict | null {
 	if (picked.length < 2) return null;
-	return picked[0] + picked[1] === target ? "correct" : "wrong";
+	return requirePresent(picked[0]) + requirePresent(picked[1]) === target ? "correct" : "wrong";
 }
 
 /** Puntos de una ronda acertada: base, tiempo restante y combo. */

@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -109,8 +110,8 @@ export function AlertsTab() {
 
           changed = true;
           const first = fresh[0];
-          toast.info(`🛰️ ${alert.keyword}: ${first.location ?? "sin ubicación"}`, {
-            description: (first.description ?? first.date_reported ?? "registro nuevo").slice(0, 140),
+          toast.info(`🛰️ ${alert.keyword}: ${requirePresent(first).location ?? "sin ubicación"}`, {
+            description: (requirePresent(first).description ?? requirePresent(first).date_reported ?? "registro nuevo").slice(0, 140),
           });
           return {
             ...alert,

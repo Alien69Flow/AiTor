@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ModelSelector } from "./ModelSelector";
@@ -50,6 +51,7 @@ export function ChatHeader({ selectedModel, onModelChange, onClear, onNewChat, h
 
   const currentIndex = WORKSPACES.findIndex((entry) => entry.id === workspace);
   const nextWorkspace = WORKSPACES[(currentIndex + 1) % WORKSPACES.length];
+  const NextWorkspaceIcon = requirePresent(nextWorkspace).icon;
 
   return (
     <header className={`flex items-center justify-between border-b border-border/60 bg-card/40 backdrop-blur-md shrink-0 ${isCompact ? "h-10 px-1.5" : "h-12 px-2 sm:px-3"}`}>
@@ -116,12 +118,12 @@ export function ChatHeader({ selectedModel, onModelChange, onClear, onNewChat, h
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => onWorkspaceChange(nextWorkspace.id)}
-          aria-label={`Cambiar a ${nextWorkspace.label}`}
-          title={`Cambiar a ${nextWorkspace.label}`}
+          onClick={() => onWorkspaceChange(requirePresent(nextWorkspace).id)}
+          aria-label={`Cambiar a ${requirePresent(nextWorkspace).label}`}
+          title={`Cambiar a ${requirePresent(nextWorkspace).label}`}
           className="h-8 w-8 text-primary md:hidden"
         >
-          <nextWorkspace.icon className="h-4 w-4" />
+          <NextWorkspaceIcon className="h-4 w-4" />
         </Button>
 
         <Button variant="ghost" size="icon" onClick={onNewChat} aria-label="Nuevo chat" className="h-8 w-8 text-muted-foreground/40 hover:text-primary" title="Nuevo chat">

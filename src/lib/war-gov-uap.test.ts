@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -43,22 +44,22 @@ describe("registros oficiales de war.gov/ufo", () => {
     const [first] = mapWarGovRecords(fixture);
     // El caso es de 1957 pero se publicó en 2026: si se fechara por el
     // incidente, la revelación nunca aparecería al principio del registro.
-    expect(first.date_reported).toBe("2026-10-23");
-    expect(first.description).toContain("Incidente: 1/18/1957");
+    expect(requirePresent(first).date_reported).toBe("2026-10-23");
+    expect(requirePresent(first).description).toContain("Incidente: 1/18/1957");
   });
 
   it("marca la procedencia y enlaza el documento", () => {
     const [first] = mapWarGovRecords(fixture);
-    expect(first.severity).toBe("official");
-    expect(first.source).toBe("war.gov/ufo · Department of War");
-    expect(first.source_url).toMatch(/^https:\/\/www\.war\.gov\//);
-    expect(first.title).toContain("DOW-UAP-D155");
+    expect(requirePresent(first).severity).toBe("official");
+    expect(requirePresent(first).source).toBe("war.gov/ufo · Department of War");
+    expect(requirePresent(first).source_url).toMatch(/^https:\/\/www\.war\.gov\//);
+    expect(requirePresent(first).title).toContain("DOW-UAP-D155");
   });
 
   it("no inventa una ubicación cuando la agencia no la declara", () => {
     const [, second] = mapWarGovRecords(fixture);
-    expect(second.location).toBe("Ubicación no declarada");
-    expect(second.source).toBe("war.gov/ufo");
+    expect(requirePresent(second).location).toBe("Ubicación no declarada");
+    expect(requirePresent(second).source).toBe("war.gov/ufo");
   });
 
   it("tolera un snapshot ausente", () => {

@@ -1,3 +1,4 @@
+import { requirePresent } from "../src/lib/require-present";
 /**
  * `POST /api/mcp` — servidor MCP de AI-TOR en Vercel.
  *
@@ -676,7 +677,7 @@ async function runGitPropose(args: Record<string, unknown>, caller: Caller): Pro
   const body = typeof args["body"] === "string" ? args["body"] : "";
 
   const baseRef = (await githubCall(caller, { action: "get_ref", owner, repo, branch: base })) as {
-    object?: ({ sha?: string }) | undefined | undefined };
+    object?: ({ sha?: string }) | undefined;
   };
   const baseSha = baseRef?.object?.sha;
   if (!baseSha) throw new Error(`No pude leer la rama ${base}`);
@@ -754,8 +755,8 @@ function parseTleText(text: string): { name: string; line1: string; line2: strin
   const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
   const out: { name: string; line1: string; line2: string }[] = [];
   for (let i = 0; i + 2 < lines.length; i += 3) {
-    if (!lines[i + 1].startsWith("1 ") || !lines[i + 2].startsWith("2 ")) continue;
-    out.push({ name: lines[i], line1: lines[i + 1], line2: lines[i + 2] });
+    if (!requirePresent(lines[i + 1]).startsWith("1 ") || !requirePresent(lines[i + 2]).startsWith("2 ")) continue;
+    out.push({ name: requirePresent(lines[i]), line1: requirePresent(lines[i + 1]), line2: requirePresent(lines[i + 2]) });
   }
   return out;
 }
@@ -839,7 +840,7 @@ async function runOsint(args: Record<string, unknown>): Promise<ToolResult> {
   if (!response.ok) throw new Error(`GDELT respondió ${response.status}`);
 
   const payload = (await response.json()) as {
-    articles?: ({ title?: string; url?: string; domain?: string; seendate?: string; tone?: string | number }[]) | undefinedndate?: (string) | undefined; tone?: (string | number) | undefined }[];
+    articles?: ({ title?: string; url?: string; domain?: string; seendate?: string; tone?: string | number }[]) | undefined;
   };
 
   const articles = (payload.articles ?? [])
@@ -925,7 +926,7 @@ interface WeatherCurrent {
 
 interface WeatherResponse {
   current?: (WeatherCurrent) | undefined;
-  hourly?: ({ time?: string[]; precipitation_probability?: (number | null)[]; precipitation?: (number | null)[] }) | undefinedtation?: ((number | null)[]) | undefined };
+  hourly?: ({ time?: string[]; precipitation_probability?: (number | null)[]; precipitation?: (number | null)[] }) | undefined;
 }
 
 /** Una fuente opcional caída no puede tumbar la herramienta. */
@@ -952,7 +953,7 @@ async function runWeather(args: Record<string, unknown>): Promise<ToolResult> {
     );
     if (!response.ok) throw new Error(`El buscador de lugares respondió ${response.status}`);
     const payload = (await response.json()) as {
-      results?: ({ name?: string; latitude?: number; longitude?: number; country_code?: string }[]) | undefineder) | undefined; country_code?: (string) | undefined }[];
+      results?: ({ name?: string; latitude?: number; longitude?: number; country_code?: string }[]) | undefined;
     };
     const hit = payload.results?.[0];
     if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {
@@ -1192,7 +1193,7 @@ export function pcmToWav(
  * otra velocidad.
  */
 export function parseTtsAudio(payload: {
-  candidates?: ({ content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[]) | undefined undefined | undefined undefinedata?: (string) | undefined } }[] } }[];
+  candidates?: ({ content?: { parts?: { inlineData?: { mimeType?: string; data?: string } }[] } }[]) | undefined;
 }): { data: string; mimeType: string } | null {
   const part = (payload.candidates?.[0]?.content?.parts ?? []).find(
     (candidate) => candidate.inlineData?.data,
@@ -1216,7 +1217,7 @@ export function parseTtsAudio(payload: {
  * la letra o la estructura, que se devuelven aparte.
  */
 export function parseMusicAudio(payload: {
-  steps?: ({ type?: string; content?: { type?: string; data?: string; text?: string; mimeType?: string }[] }[]) | undefined string }[]) | undefinedstring) | undefined; mimeType?: (string) | undefined }[] }[];
+  steps?: ({ type?: string; content?: { type?: string; data?: string; text?: string; mimeType?: string }[] }[]) | undefined;
 }): { data: string; mimeType: string; lyrics: string } | null {
   let audio: { data: string; mimeType: string } | null = null;
   const text: string[] = [];
@@ -1273,7 +1274,7 @@ async function generateImage(prompt: string, aspect: string): Promise<GeneratedI
     }
 
     const payload = (await response.json()) as {
-      candidates?: ({ content?: { parts?: GeminiPart[] } }[]) | undefined undefined | undefined } }[];
+      candidates?: ({ content?: { parts?: GeminiPart[] } }[]) | undefined;
     };
     const part = (payload.candidates?.[0]?.content?.parts ?? []).find(
       (candidate) => candidate.inlineData?.data,
@@ -1649,11 +1650,10 @@ export type VideoOperationState =
  */
 export function parseVideoOperation(payload: {
   done?: (boolean) | undefined;
-  error?: ({ message?: string }) | undefined | undefined };
+  error?: ({ message?: string }) | undefined;
   response?: ({
     generateVideoResponse?: { generatedSamples?: { video?: { uri?: string; mimeType?: string } }[] };
-  }) | undefinedundefined | undefined undefinedype?: (string) | undefined } }[] };
-  };
+  }) | undefined;
 }): VideoOperationState {
   if (payload.error?.message) return { state: "failed", error: payload.error.message.slice(0, 200) };
   if (!payload.done) return { state: "running" };
@@ -2015,7 +2015,7 @@ async function resolveModel(): Promise<string> {
   });
   if (!response.ok) throw new Error(`Gemini /models respondió ${response.status}`);
   const payload = (await response.json()) as {
-    models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined undefined }[];
+    models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined;
   };
   const names = (payload.models ?? [])
     .filter((model) => (model.supportedGenerationMethods ?? []).includes("generateContent"))
@@ -2029,10 +2029,10 @@ interface GeminiPart {
   text?: (string) | undefined;
   /** Marca de razonamiento: va al panel plegable, nunca a la respuesta. */
   thought?: (boolean) | undefined;
-  functionCall?: ({ name?: string; args?: Record<string, unknown> }) | undefineding, unknown>) | undefined };
+  functionCall?: ({ name?: string; args?: Record<string, unknown> }) | undefined;
   functionResponse?: ({ name: string; response: Record<string, unknown> }) | undefined;
   /** Bytes de una imagen generada (base64) o adjunta. */
-  inlineData?: ({ mimeType?: string; data?: string }) | undefinedata?: (string) | undefined };
+  inlineData?: ({ mimeType?: string; data?: string }) | undefined;
 }
 
 async function generate(model: string, body: Record<string, unknown>) {
@@ -2047,7 +2047,7 @@ async function generate(model: string, body: Record<string, unknown>) {
     throw new Error(`Gemini ${response.status}: ${detail.slice(0, 200)}`);
   }
   const payload = (await response.json()) as {
-    candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined undefined(GeminiPart[]) | undefined } }[];
+    candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined;
   };
   const content = payload.candidates?.[0]?.content;
   if (!content?.parts?.length) throw new Error("Gemini devolvió una respuesta sin partes");
@@ -2105,7 +2105,7 @@ async function* streamGenerate(model: string, body: Record<string, unknown>): As
       if (!data || data === "[DONE]") continue;
 
       let payload: {
-        candidates?: ({ content?: { parts?: (GeminiPart & { thought?: boolean })[] } }[]) | undefined undefined | undefinedundefined })[] } }[];
+        candidates?: ({ content?: { parts?: (GeminiPart & { thought?: boolean })[] } }[]) | undefined;
       };
       try {
         payload = JSON.parse(data);
@@ -2394,7 +2394,7 @@ export default async function mcp(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return send(json({ error: "Usa POST" }, 405));
 
   const forwarded = req.headers["x-forwarded-for"];
-  const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0].trim() ||
+  const ip = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim() ||
     req.socket?.remoteAddress ||
     "unknown";
 

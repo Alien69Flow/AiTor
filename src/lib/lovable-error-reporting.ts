@@ -5,13 +5,12 @@ type LovableErrorOptions = {
 };
 
 type LovableEvents = {
-  track?: ((event: string, properties?: Record<string, unknown>) => string | null) | undefined string | null;
+  track?: ((event: string, properties?: Record<string, unknown>) => string | null) | undefined;
   captureException?: ((
     error: unknown,
     context?: Record<string, unknown>,
     options?: LovableErrorOptions,
-  ) => void) | undefinedns) | undefined,
-  ) => void;
+  ) => void) | undefined;
 };
 
 declare global {
@@ -21,8 +20,7 @@ declare global {
       message: string;
       stack?: string;
       filename?: string;
-    }) => void) | undefined | undefined;
-    }) => void;
+    }) => void) | undefined;
   }
 }
 

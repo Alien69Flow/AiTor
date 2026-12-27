@@ -37,7 +37,7 @@ export function useStoreInventory() {
   const [lastResult, setLastResult] = useState<StoreSearchResult | null>(null);
 
   const search = useCallback(
-    async (query: string, options?: ({ maxResults?: number; currency?: "USD" | "ETH" | "USDC" }) | undefinedETH" | "USDC") | undefined }): Promise<StoreSearchResult> => {
+    async (query: string, options?: { maxResults?: number; currency?: "USD" | "ETH" | "USDC" }): Promise<StoreSearchResult> => {
       setLoading(true);
       setLastResult({ success: false, products: [], error: "", executedAt: new Date(), totalFound: 0 });
 

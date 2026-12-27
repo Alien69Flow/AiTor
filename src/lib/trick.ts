@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Bazas españolas: guiñote y tute sobre la misma baraja de 40.
  *
@@ -159,8 +160,8 @@ export function playCard(state: TrickState, cardId: string): TrickState {
 	const [first, second] = trick;
 	// El que responde es `state.turn`; el que salió es `leader`.
 	const winner: 0 | 1 =
-		trickStrength(second, state.trump, first.suit) >
-		trickStrength(first, state.trump, first.suit)
+		trickStrength(requirePresent(second), state.trump, requirePresent(first).suit) >
+		trickStrength(requirePresent(first), state.trump, requirePresent(first).suit)
 			? state.turn
 			: leader;
 

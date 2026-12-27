@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
@@ -126,7 +127,7 @@ const ChartTooltipContent = React.forwardRef<
       }
 
       const [item] = payload;
-      const key = `${labelKey || item.dataKey || item.name || "value"}`;
+      const key = `${labelKey || requirePresent(item).dataKey || requirePresent(item).name || "value"}`;
       const itemConfig = getPayloadConfigFromPayload(config, item, key);
       const value =
         !labelKey && typeof label === "string"

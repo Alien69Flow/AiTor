@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState, useEffect } from "react";
 import {
   SUPABASE_URL,
@@ -133,33 +134,33 @@ export function GlobeDiagnostics() {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <span className={
-            diagnostics.owmKeyConfigured === true ? "text-emerald-400" :
-            diagnostics.owmKeyConfigured === false ? "text-red-400" : "text-amber-400"
+            requirePresent(diagnostics).owmKeyConfigured === true ? "text-emerald-400" :
+            requirePresent(diagnostics).owmKeyConfigured === false ? "text-red-400" : "text-amber-400"
           }>
-            {diagnostics.owmKeyConfigured === true ? "✅" :
-             diagnostics.owmKeyConfigured === false ? "❌" : "⏳"}
+            {requirePresent(diagnostics).owmKeyConfigured === true ? "✅" :
+             requirePresent(diagnostics).owmKeyConfigured === false ? "❌" : "⏳"}
           </span>
           <span className="text-slate-300">OpenWeatherMap API Key:</span>
-          {diagnostics.owmKeyConfigured === false && (
+          {requirePresent(diagnostics).owmKeyConfigured === false && (
             <span className="text-red-400 text-xs">
               NOT CONFIGURED - Add OPENWEATHER_API_KEY to Supabase Secrets
             </span>
           )}
-          {diagnostics.owmKeyConfigured === true && (
+          {requirePresent(diagnostics).owmKeyConfigured === true && (
             <span className="text-emerald-400 text-xs">Configured</span>
           )}
         </div>
 
         <div className="flex items-center gap-2 ml-6">
-          <span className={diagnostics.owmTilesWorking ? "text-emerald-400" : "text-slate-500"}>
-            {diagnostics.owmTilesWorking ? "✅" : "❌"}
+          <span className={requirePresent(diagnostics).owmTilesWorking ? "text-emerald-400" : "text-slate-500"}>
+            {requirePresent(diagnostics).owmTilesWorking ? "✅" : "❌"}
           </span>
           <span className="text-slate-400">Weather Tiles (temperature, clouds, etc)</span>
         </div>
 
         <div className="flex items-center gap-2 ml-6">
-          <span className={diagnostics.owmLatLonWorking ? "text-emerald-400" : "text-slate-500"}>
-            {diagnostics.owmLatLonWorking ? "✅" : "❌"}
+          <span className={requirePresent(diagnostics).owmLatLonWorking ? "text-emerald-400" : "text-slate-500"}>
+            {requirePresent(diagnostics).owmLatLonWorking ? "✅" : "❌"}
           </span>
           <span className="text-slate-400">Weather Grid Data</span>
         </div>
@@ -168,28 +169,28 @@ export function GlobeDiagnostics() {
       {/* Traffic Status */}
       <div className="space-y-1 pt-2 border-t border-slate-700">
         <div className="flex items-center gap-2">
-          <span className={diagnostics.airTrafficWorking ? "text-emerald-400" : "text-amber-400"}>
-            {diagnostics.airTrafficWorking ? "✅" : "⚠️"}
+          <span className={requirePresent(diagnostics).airTrafficWorking ? "text-emerald-400" : "text-amber-400"}>
+            {requirePresent(diagnostics).airTrafficWorking ? "✅" : "⚠️"}
           </span>
           <span className="text-slate-300">Air Traffic (OpenSky)</span>
-          {!diagnostics.airTrafficWorking && (
+          {!requirePresent(diagnostics).airTrafficWorking && (
             <span className="text-slate-500 text-xs">Using mock data</span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className={diagnostics.marineTrafficWorking ? "text-emerald-400" : "text-amber-400"}>
-            {diagnostics.marineTrafficWorking ? "✅" : "⚠️"}
+          <span className={requirePresent(diagnostics).marineTrafficWorking ? "text-emerald-400" : "text-amber-400"}>
+            {requirePresent(diagnostics).marineTrafficWorking ? "✅" : "⚠️"}
           </span>
           <span className="text-slate-300">Marine Traffic</span>
-          {!diagnostics.marineTrafficWorking && (
+          {!requirePresent(diagnostics).marineTrafficWorking && (
             <span className="text-slate-500 text-xs">Using mock data (need VesselFinder key)</span>
           )}
         </div>
       </div>
 
       {/* Instructions */}
-      {diagnostics.owmKeyConfigured === false && (
+      {requirePresent(diagnostics).owmKeyConfigured === false && (
         <div className="mt-4 p-3 bg-red-900/30 border border-red-500/50 rounded-lg">
           <p className="text-red-300 font-bold mb-2">⚠️ ACTION REQUIRED</p>
           <ol className="text-slate-300 text-xs space-y-1 list-decimal list-inside">

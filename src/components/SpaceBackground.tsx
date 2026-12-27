@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { useEffect, useRef } from 'react';
 import cosmicBg from '@/assets/cosmic-background.webp';
 
@@ -118,7 +119,7 @@ export function SpaceBackground() {
           x: Math.random() * width,
           y: Math.random() * height,
           radius: Math.random() * 350 + 150,
-          color: nebulaColors[i % nebulaColors.length],
+          color: requirePresent(nebulaColors[i % nebulaColors.length]),
           opacity: Math.random() * 0.5 + 0.3,
           drift: (Math.random() - 0.5) * 0.15,
         });
@@ -182,24 +183,24 @@ export function SpaceBackground() {
     const drawGravityWaves = () => {
       for (let i = gravityWaves.length - 1; i >= 0; i--) {
         const wave = gravityWaves[i];
-        wave.radius += 1.5;
-        wave.opacity = 0.3 * (1 - wave.radius / wave.maxRadius);
+        requirePresent(wave).radius += 1.5;
+        requirePresent(wave).opacity = 0.3 * (1 - requirePresent(wave).radius / requirePresent(wave).maxRadius);
 
-        if (wave.radius >= wave.maxRadius) {
+        if (requirePresent(wave).radius >= requirePresent(wave).maxRadius) {
           gravityWaves.splice(i, 1);
           continue;
         }
 
         ctx.beginPath();
-        ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(105, 175, 0, ${wave.opacity})`;
+        ctx.arc(requirePresent(wave).x, requirePresent(wave).y, requirePresent(wave).radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(105, 175, 0, ${requirePresent(wave).opacity})`;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         // Inner ring
         ctx.beginPath();
-        ctx.arc(wave.x, wave.y, wave.radius * 0.7, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 215, 0, ${wave.opacity * 0.5})`;
+        ctx.arc(requirePresent(wave).x, requirePresent(wave).y, requirePresent(wave).radius * 0.7, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 215, 0, ${requirePresent(wave).opacity * 0.5})`;
         ctx.stroke();
       }
     };
@@ -245,42 +246,42 @@ export function SpaceBackground() {
     const drawParticles = () => {
       for (let i = particles.length - 1; i >= 0; i--) {
         const particle = particles[i];
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.life++;
+        requirePresent(particle).x += requirePresent(particle).vx;
+        requirePresent(particle).y += requirePresent(particle).vy;
+        requirePresent(particle).life++;
 
         // Slight horizontal drift
-        particle.vx += (Math.random() - 0.5) * 0.02;
+        requirePresent(particle).vx += (Math.random() - 0.5) * 0.02;
 
-        const lifeRatio = 1 - particle.life / particle.maxLife;
-        const currentOpacity = particle.opacity * lifeRatio;
+        const lifeRatio = 1 - requirePresent(particle).life / requirePresent(particle).maxLife;
+        const currentOpacity = requirePresent(particle).opacity * lifeRatio;
 
         // Particle with glow trail
         const gradient = ctx.createRadialGradient(
-          particle.x,
-          particle.y,
+          requirePresent(particle).x,
+          requirePresent(particle).y,
           0,
-          particle.x,
-          particle.y,
-          particle.size * 4,
+          requirePresent(particle).x,
+          requirePresent(particle).y,
+          requirePresent(particle).size * 4,
         );
-        gradient.addColorStop(0, `${particle.color}${currentOpacity})`);
-        gradient.addColorStop(0.5, `${particle.color}${currentOpacity * 0.3})`);
-        gradient.addColorStop(1, `${particle.color}0)`);
+        gradient.addColorStop(0, `${requirePresent(particle).color}${currentOpacity})`);
+        gradient.addColorStop(0.5, `${requirePresent(particle).color}${currentOpacity * 0.3})`);
+        gradient.addColorStop(1, `${requirePresent(particle).color}0)`);
 
         ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size * 4, 0, Math.PI * 2);
+        ctx.arc(requirePresent(particle).x, requirePresent(particle).y, requirePresent(particle).size * 4, 0, Math.PI * 2);
         ctx.fillStyle = gradient;
         ctx.fill();
 
         // Core
         ctx.beginPath();
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-        ctx.fillStyle = `${particle.color}${currentOpacity})`;
+        ctx.arc(requirePresent(particle).x, requirePresent(particle).y, requirePresent(particle).size, 0, Math.PI * 2);
+        ctx.fillStyle = `${requirePresent(particle).color}${currentOpacity})`;
         ctx.fill();
 
         // Remove dead particles or out of bounds
-        if (particle.life >= particle.maxLife || particle.y > height + 50) {
+        if (requirePresent(particle).life >= requirePresent(particle).maxLife || requirePresent(particle).y > height + 50) {
           particles.splice(i, 1);
         }
       }

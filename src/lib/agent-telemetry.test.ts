@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it, vi } from "vitest";
 import {
   AgentTelemetry,
@@ -115,7 +116,7 @@ describe("AgentTelemetry", () => {
       ok: true,
       error: null,
     });
-    expect(store.steps[0].costUsd).toBeCloseTo(2.8, 6);
+    expect(requirePresent(store.steps[0]).costUsd).toBeCloseTo(2.8, 6);
 
     expect(store.closes).toHaveLength(1);
     expect(store.closes[0]).toMatchObject({ runId: "run-1", status: "completed" });
@@ -152,7 +153,7 @@ describe("AgentTelemetry", () => {
       error: "la fuente no responde",
       latencyMs: 42,
     });
-    expect(store.steps[0].costUsd).toBeNull();
+    expect(requirePresent(store.steps[0]).costUsd).toBeNull();
     expect(store.closes[0]).toMatchObject({ status: "failed", error: "la fuente no responde" });
   });
 
@@ -193,19 +194,19 @@ describe("agregados", () => {
 
   it("agrupa por run, por agente y por herramienta", () => {
     const byRun = aggregateBy(steps, "runId");
-    expect(byRun["run-1"].steps).toBe(2);
-    expect(byRun["run-1"].costUsd).toBeCloseTo(0.5, 6);
-    expect(byRun["run-2"].steps).toBe(1);
+    expect(requirePresent(byRun["run-1"]).steps).toBe(2);
+    expect(requirePresent(byRun["run-1"]).costUsd).toBeCloseTo(0.5, 6);
+    expect(requirePresent(byRun["run-2"]).steps).toBe(1);
 
     const byAgent = aggregateBy(steps, "agent");
-    expect(byAgent["executor"].steps).toBe(2);
-    expect(byAgent["research"].steps).toBe(1);
-    expect(byAgent["executor"].errors).toBe(1);
+    expect(requirePresent(byAgent["executor"]).steps).toBe(2);
+    expect(requirePresent(byAgent["research"]).steps).toBe(1);
+    expect(requirePresent(byAgent["executor"]).errors).toBe(1);
 
     const byTool = aggregateBy(steps, "tool");
-    expect(byTool["llm.chat"].steps).toBe(2);
-    expect(byTool["llm.chat"].costUsd).toBeCloseTo(0.4, 6);
-    expect(byTool["http.fetch"].errors).toBe(1);
+    expect(requirePresent(byTool["llm.chat"]).steps).toBe(2);
+    expect(requirePresent(byTool["llm.chat"]).costUsd).toBeCloseTo(0.4, 6);
+    expect(requirePresent(byTool["http.fetch"]).errors).toBe(1);
   });
 
   it("cuenta aparte los pasos sin tarifa en vez de sumarlos como cero", () => {
@@ -232,12 +233,12 @@ describe("PostgrestTelemetryStore", () => {
     await store.insertStep(persisted({ costUsd: 0.3 }));
 
     expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("https://demo.supabase.co/rest/v1/agent_steps");
-    expect(calls[0].init.method).toBe("POST");
-    const headers = calls[0].init.headers as Record<string, string>;
+    expect(requirePresent(calls[0]).url).toBe("https://demo.supabase.co/rest/v1/agent_steps");
+    expect(requirePresent(calls[0]).init.method).toBe("POST");
+    const headers = requirePresent(calls[0]).init.headers as Record<string, string>;
     expect(headers["apikey"]).toBe("service-key");
     expect(headers["Authorization"]).toBe("Bearer service-key");
-    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({
+    expect(JSON.parse(String(requirePresent(calls[0]).init.body))).toMatchObject({
       run_id: "run-1",
       step_id: "s1",
       tool: "http.fetch",
@@ -257,9 +258,9 @@ describe("PostgrestTelemetryStore", () => {
 
     await store.closeRun({ runId: "run 1", status: "completed", finishedAt: FINISHED });
 
-    expect(calls[0].url).toBe("https://demo.supabase.co/rest/v1/agent_runs?run_id=eq.run%201");
-    expect(calls[0].init.method).toBe("PATCH");
-    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ status: "completed" });
+    expect(requirePresent(calls[0]).url).toBe("https://demo.supabase.co/rest/v1/agent_runs?run_id=eq.run%201");
+    expect(requirePresent(calls[0]).init.method).toBe("PATCH");
+    expect(JSON.parse(String(requirePresent(calls[0]).init.body))).toMatchObject({ status: "completed" });
   });
 
   it("no monta almacén sin configuración y no lanza al escribir si PostgREST falla", async () => {

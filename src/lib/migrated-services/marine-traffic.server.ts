@@ -34,37 +34,35 @@ interface Ship {
 
 /** One row of the VesselFinder `/vessels` response (its keys are uppercase). */
 interface VesselFinderVessel {
-  MMSI?: (string) | undefined;
-  NAME?: (string | null) | undefined;
-  TYPE?: (string | null) | undefined;
-  LAT?: (number | null) | undefined;
-  LON?: (number | null) | undefined;
-  SPEED?: (number | null) | undefined;
-  HEADING?: (number | null) | undefined;
-  DESTINATION?: (string | null) | undefined;
+  MMSI?: string;
+  NAME?: string | null;
+  TYPE?: string | null;
+  LAT?: number | null;
+  LON?: number | null;
+  SPEED?: number | null;
+  HEADING?: number | null;
+  DESTINATION?: string | null;
 }
 
 /** One feature of the Digitraffic `/locations` GeoJSON answer. */
 interface DigitrafficLocation {
-  mmsi?: (number) | undefined;
-  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
-  properties?: ({
+  mmsi?: number;
+  geometry?: { coordinates?: [number, number] };
+  properties?: {
     mmsi?: number;
     sog?: number;
     cog?: number;
     heading?: number;
     timestampExternal?: number;
-  }) | undefinednumber) | undefined;
-    timestampExternal?: (number) | undefined;
   };
 }
 
 /** One vessel of the Digitraffic `/vessels` metadata answer. */
 interface DigitrafficVessel {
-  mmsi?: (number) | undefined;
-  name?: (string | null) | undefined;
-  shipType?: (number | null) | undefined;
-  destination?: (string | null) | undefined;
+  mmsi?: number;
+  name?: string | null;
+  shipType?: number | null;
+  destination?: string | null;
 }
 
 /**
@@ -135,7 +133,7 @@ async function fetchDigitraffic(): Promise<Ship[]> {
   ]);
   if (!locationsRes.ok) throw new Error(`Digitraffic locations HTTP ${locationsRes.status}`);
 
-  const locations = (await locationsRes.json()) as { features?: (DigitrafficLocation[]) | undefined };
+  const locations = (await locationsRes.json()) as { features?: DigitrafficLocation[] };
   // Names and types are static data; a failure here costs labels, not positions,
   // so it must not take the whole layer down.
   const vessels = vesselsRes.ok

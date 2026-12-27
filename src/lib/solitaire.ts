@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Solitario Klondike: reparto, movimientos legales y victoria.
  *
@@ -126,7 +127,7 @@ export function drawStock(state: SolitaireState): SolitaireState {
 	return {
 		...state,
 		stock: state.stock.slice(1),
-		waste: [...state.waste, card],
+		waste: [...state.waste, requirePresent(card)],
 		moves: state.moves + 1,
 	};
 }

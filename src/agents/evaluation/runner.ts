@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 /**
  * El banco: caso a caso, aserción por aserción, y el control negativo.
  *
@@ -88,7 +89,7 @@ const runCase = async (
     const verdicts = replies.map((reply) => evaluate(evaluationCase.id, assertion, reply, judge));
     const failed = verdicts.find((verdict) => !verdict.passed);
     assertions.push({
-      ...(failed ?? verdicts[0]),
+      ...(requirePresent(failed) ?? verdicts[0]),
       passed: failed === undefined,
     });
   }
@@ -108,10 +109,10 @@ const runMutation = async (
   const replies = await replyThroughEngine(
     evaluationCase,
     mutantSubject(evaluationCase),
-    [evaluationCase.inputs[0]],
+    [requirePresent(evaluationCase.inputs[0])],
   );
   const reports = evaluationCase.assertions.map((assertion) =>
-    evaluate(evaluationCase.id, assertion, replies[0], judge),
+    evaluate(evaluationCase.id, assertion, requirePresent(replies[0]), judge),
   );
   const red = reports.filter((report) => !report.passed).map((report) => report.assertionId);
   const missing = evaluationCase.mutation.expectedRed.filter((id) => !red.includes(id));

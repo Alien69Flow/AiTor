@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { CalendarClock, CircleAlert } from "lucide-react";
 import { useTier } from "@/hooks/useTier";
 import { PAID_TIER_TO_PLAN } from "@/lib/tier-access";
@@ -24,7 +25,7 @@ export function PlanRenewalNotice({ onRenew }: { onRenew: () => void }) {
   if (!authed || !expiry.expiresAt) return null;
   if (!expiry.expired && !expiry.expiringSoon) return null;
 
-  const paidPlan = paidTier ? PLAN_BY_ID[PAID_TIER_TO_PLAN[paidTier]] : undefined;
+  const paidPlan = paidTier ? PLAN_BY_ID[requirePresent(PAID_TIER_TO_PLAN[paidTier])] : undefined;
   const planName = (paidPlan ?? PLAN_BY_ID[tier]).name;
   const date = expiry.expiresAt.toLocaleDateString("es-ES", DATE_FORMAT);
 

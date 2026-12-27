@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Escalera orbital: el motor del plataformas del arcade, en funciones puras.
  *
@@ -116,7 +117,7 @@ export function buildTower(seed: number, count = 24, tuning: PlatformerTuning = 
 	const maxX = Math.max(0, tuning.width - tuning.platformWidth);
 
 	for (let index = 0; index < count; index += 1) {
-		const y = index === 0 ? 0 : platforms[index - 1].y + tuning.minRise + noise(seed, index, 1) * (tuning.maxRise - tuning.minRise);
+		const y = index === 0 ? 0 : requirePresent(platforms[index - 1]).y + tuning.minRise + noise(seed, index, 1) * (tuning.maxRise - tuning.minRise);
 		// La primera plataforma va centrada: el jugador empieza encima sin caer.
 		const x = index === 0 ? (tuning.width - tuning.platformWidth) / 2 : noise(seed, index, 2) * maxX;
 		platforms.push({
@@ -137,15 +138,15 @@ export function createPlatformer(seed = 1, tuning: PlatformerTuning = PLATFORMER
 	const ground = platforms[0];
 	return {
 		runner: {
-			x: ground.x + ground.w / 2,
-			y: ground.y,
+			x: requirePresent(ground).x + requirePresent(ground).w / 2,
+			y: requirePresent(ground).y,
 			vx: 0,
 			vy: 0,
 			onGround: true,
 		},
 		platforms,
-		best: ground.y,
-		reached: [ground.id],
+		best: requirePresent(ground).y,
+		reached: [requirePresent(ground).id],
 		over: false,
 		seed,
 	};

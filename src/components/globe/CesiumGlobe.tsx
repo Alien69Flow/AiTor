@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { surfaceReadingLines } from "@/lib/surface-weather";
 import { useEffect, useRef, useCallback, useState } from "react";
 import {
@@ -379,7 +380,7 @@ interface CesiumGlobeProps {
   /** NOAA Ovation aurora mesh cells. */
   auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
   /** NASA FIRMS active fire detections. */
-  fires?: ({ id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[]) | undefined undefined }[];
+  fires?: { id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[];
   /** TeleGeography submarine cables. */
   cables?: ({ id: string; name: string; color: string; paths: [number, number][][] }[]) | undefined;
   /** Nodos Bitcoin alcanzables, un punto por país con su recuento. */
@@ -1116,9 +1117,9 @@ export function CesiumGlobe({
           ellipse: {
             semiMajorAxis: new CallbackProperty(() => pulse.major(baseRadius), false),
             semiMinorAxis: new CallbackProperty(() => pulse.minor(baseRadius, 0.6), false),
-            material: hexToColor(color, 0.03 + intensity * 0.05),
+            material: hexToColor(requirePresent(color), 0.03 + intensity * 0.05),
             outline: true,
-            outlineColor: hexToColor(color, 0.08 + intensity * 0.12),
+            outlineColor: hexToColor(requirePresent(color), 0.08 + intensity * 0.12),
             outlineWidth: 1,
             height: 80000 + ring-3 * 30000,
           },
@@ -1223,7 +1224,7 @@ export function CesiumGlobe({
           pixelOffset: new Cartesian2(0, -8),
           scaleByDistance: new NearFarScalar(1e6, 0.8, 1e8, 0.2),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        } : undefined,
+        } : requirePresent(undefined),
         properties: eventPayload({
           lat: q.lat, lon: q.lon, location: q.place || "Earthquake",
           description: `Magnitude ${q.magnitude.toFixed(1)} · depth ${q.depth} km`,
@@ -1377,14 +1378,14 @@ export function CesiumGlobe({
     });
 
     ARC_PAIRS.forEach(([a, b], arcIdx) => {
-      if (!HOTSPOT_DATA[a] || !HOTSPOT_DATA[b]) return;
-      const start = HOTSPOT_DATA[a], end = HOTSPOT_DATA[b];
+      if (!HOTSPOT_DATA[requirePresent(a)] || !HOTSPOT_DATA[requirePresent(b)]) return;
+      const start = HOTSPOT_DATA[requirePresent(a)], end = HOTSPOT_DATA[requirePresent(b)];
       const arcPoints: Cartesian3[] = [];
       for (let i = 0; i <= 50; i++) {
         const t = i / 50;
         arcPoints.push(Cartesian3.fromDegrees(
-          start.lon + (end.lon - start.lon) * t,
-          start.lat + (end.lat - start.lat) * t,
+          requirePresent(start).lon + (requirePresent(end).lon - requirePresent(start).lon) * t,
+          requirePresent(start).lat + (requirePresent(end).lat - requirePresent(start).lat) * t,
           Math.sin(t * Math.PI) * 500000
         ));
       }
@@ -1503,7 +1504,7 @@ export function CesiumGlobe({
           lon: flight.longitude,
           flight,
         }))
-        .filter((entry) => Number.isFinite(entry.lat) && Number.isFinite(entry.lon)),
+        .filter((entry) => Number.isFinite(requirePresent(entry.lat)) && Number.isFinite(entry.lon)),
       // Sin agrupador: cada vuelo conserva su marca y su etiqueta a cualquier
       // zoom; agruparlo dejaba el indicativo detrás de un «40 aeronaves».
       0,
@@ -1528,7 +1529,7 @@ export function CesiumGlobe({
             category: "aircraft",
             description:
               `${group.items.length} aeronaves en esta zona · altitud media ${Math.round(averageAltitude)} m` +
-              ` · ${group.items[0].flight.callsign || group.items[0].flight.icao24} y otros`,
+              ` · ${requirePresent(group.items[0]).flight.callsign || requirePresent(group.items[0]).flight.icao24} y otros`,
           },
         }));
         flightEntityIdsRef.current.push(entityId);
@@ -1681,7 +1682,7 @@ export function CesiumGlobe({
             type: "ship",
             source: "VesselFinder / AIS",
             category: "logistics",
-            description: `${group.items.length} buques en esta zona · ${group.items[0].ship.name || group.items[0].ship.type} y otros`,
+            description: `${group.items.length} buques en esta zona · ${requirePresent(group.items[0]).ship.name || requirePresent(group.items[0]).ship.type} y otros`,
           },
         }));
         shipEntityIdsRef.current.push(entityId);
@@ -1949,7 +1950,7 @@ export function CesiumGlobe({
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
             },
             label: drawLabel(color, `${icon} ${name}`),
-            properties: payload ? ({ sightingData: JSON.stringify(payload) } as PlainEntityProperties) : undefined,
+            properties: requirePresent(payload) ? ({ sightingData: JSON.stringify(payload) } as PlainEntityProperties) : undefined,
           });
           pointIds.push(id);
           continue;
@@ -1965,7 +1966,7 @@ export function CesiumGlobe({
           else weight.set(member.icon, { color: member.color, icon: member.icon, count: 1 });
         }
         const dominant = [...weight.values()].sort((a, b) => b.count - a.count)[0];
-        const icon = weight.size === 1 ? dominant.icon : "◈";
+        const icon = weight.size === 1 ? requirePresent(dominant).icon : "◈";
         const base = members.find((member) => member.payload)?.payload ?? {};
         const names = members.slice(0, 5).map((member) => member.name).join(" · ");
         const extra = members.length > 5 ? ` · y ${members.length - 5} más` : "";
@@ -1975,13 +1976,13 @@ export function CesiumGlobe({
           position: Cartesian3.fromDegrees(group.lon, group.lat, 0),
           point: {
             pixelSize: Math.min(18, 9 + Math.log2(members.length) * 2),
-            color: hexToColor(dominant.color, 0.85),
-            outlineColor: hexToColor(dominant.color, 0.35),
+            color: hexToColor(requirePresent(dominant).color, 0.85),
+            outlineColor: hexToColor(requirePresent(dominant).color, 0.35),
             outlineWidth: 5,
             scaleByDistance: new NearFarScalar(1e6, 1.2, 1e8, 0.55),
             disableDepthTestDistance: Number.POSITIVE_INFINITY,
           },
-          label: drawLabel(dominant.color, `${icon} ${members.length}`),
+          label: drawLabel(requirePresent(dominant).color, `${icon} ${members.length}`),
           properties: {
             sightingData: JSON.stringify({
               ...base,
@@ -2315,7 +2316,7 @@ export function CesiumGlobe({
             type: "fire",
             payload: {
               type: "fire",
-              source: group.items[0].source ?? "NASA FIRMS (VIIRS)",
+              source: requirePresent(group.items[0]).source ?? "NASA FIRMS (VIIRS)",
               category: "conflict",
               severity: "high",
               description: `${group.items.length} focos térmicos en esta zona · brillo medio ${average} K`,
@@ -2412,7 +2413,7 @@ export function CesiumGlobe({
               source: "GDELT",
               category: "intel",
               severity: "medium",
-              description: `${group.items.length} noticias geolocalizadas en esta zona · ${group.items[0].domain} y otros medios`,
+              description: `${group.items.length} noticias geolocalizadas en esta zona · ${requirePresent(group.items[0]).domain} y otros medios`,
             },
           }));
           track(id);

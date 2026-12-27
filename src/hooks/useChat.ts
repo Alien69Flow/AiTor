@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/client";
@@ -477,7 +478,7 @@ export function useChat() {
           return;
         }
 
-        const reader = resp.body.getReader();
+        const reader = requirePresent(resp.body).getReader();
         const decoder = new TextDecoder();
         let buffer = "";
         let done = false;

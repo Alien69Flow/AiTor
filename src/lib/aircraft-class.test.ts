@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
   ALTITUDE_BANDS,
@@ -45,9 +46,9 @@ describe("bandas de altitud", () => {
 
   it("las bandas están en orden y sin huecos", () => {
     for (let i = 1; i < ALTITUDE_BANDS.length; i += 1) {
-      expect(ALTITUDE_BANDS[i].minKm).toBe(ALTITUDE_BANDS[i - 1].maxKm);
+      expect(requirePresent(ALTITUDE_BANDS[i]).minKm).toBe(requirePresent(ALTITUDE_BANDS[i - 1]).maxKm);
     }
-    expect(ALTITUDE_BANDS[ALTITUDE_BANDS.length - 1].maxKm).toBe(Number.POSITIVE_INFINITY);
+    expect(requirePresent(ALTITUDE_BANDS[ALTITUDE_BANDS.length - 1]).maxKm).toBe(Number.POSITIVE_INFINITY);
   });
 });
 

@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { describe, expect, it } from "vitest";
 import { CHUNK_LINES, chunkDocument, createKnowledgeBase, tokenize } from "./knowledge";
 import { readRepositoryFile } from "./project-docs";
@@ -32,7 +33,7 @@ describe("knowledge base", () => {
     ]);
     const citations = knowledge.retrieve("¿cómo es el despliegue?", 2);
     expect(citations.length).toBeGreaterThan(0);
-    expect(citations[0].source).toBe("a.md");
+    expect(requirePresent(citations[0]).source).toBe("a.md");
   });
 
   it("no inventa citas cuando la pregunta no comparte ni un término", () => {
@@ -49,8 +50,8 @@ describe("knowledge base", () => {
 
     expect(citations).toHaveLength(1);
     const lines = file.split("\n");
-    const cited = lines.slice(citations[0].startLine - 1, citations[0].endLine).join("\n").trim();
-    expect(cited).toBe(citations[0].text);
+    const cited = lines.slice(requirePresent(citations[0]).startLine - 1, requirePresent(citations[0]).endLine).join("\n").trim();
+    expect(cited).toBe(requirePresent(citations[0]).text);
   });
 
   it("tokeniza sin acentos ni palabras vacías", () => {

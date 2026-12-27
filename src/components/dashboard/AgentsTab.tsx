@@ -10,7 +10,7 @@ const AGENTS = [
 ];
 
 interface AgentsTabProps {
-  onNavigateToChat?: ((model?: string) => void) | undefinedfined) => void;
+  onNavigateToChat?: (model?: string) => void;
 }
 
 export function AgentsTab({ onNavigateToChat }: AgentsTabProps) {

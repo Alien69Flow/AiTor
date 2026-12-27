@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -82,8 +83,8 @@ describe("Monitor UAP", () => {
     await renderMonitor();
 
     const articles = [...document.querySelectorAll("article")];
-    expect(articles[0].textContent).toContain("2026-06-19");
-    expect(articles[1].textContent).toContain("2022-05-12");
+    expect(requirePresent(articles[0]).textContent).toContain("2026-06-19");
+    expect(requirePresent(articles[1]).textContent).toContain("2022-05-12");
   });
 
   it("coloca las fuentes, luego las cámaras, y después registro e histórico", async () => {
@@ -109,7 +110,7 @@ describe("Monitor UAP", () => {
     expect(document.querySelectorAll("img[src*='ytimg']").length).toBe(0);
 
     const category = LIVE_CATEGORIES[0];
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(category.label, "i") }));
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(requirePresent(category).label, "i") }));
 
     expect(await screen.findByTestId("stage")).toBeTruthy();
   });

@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useState } from "react";
 import { RotateCcw, Swords } from "lucide-react";
 import { ArcadeCard } from "./ArcadeCard";
@@ -39,8 +40,8 @@ export function GuinoteGame({
 				if (current.finished || current.turn !== 1) return current;
 				const options = legalCards(current);
 				if (options.length === 0) return current;
-				const pick = options.reduce((last, card) => (cardPoints(card) > cardPoints(last) ? card : last), options[0]);
-				return playCard(current, pick.id);
+				const pick = options.reduce((last, card) => (cardPoints(card) > cardPoints(requirePresent(last)) ? card : last), options[0]);
+				return playCard(current, requirePresent(pick).id);
 			});
 		}, 420);
 		return () => window.clearTimeout(timer);

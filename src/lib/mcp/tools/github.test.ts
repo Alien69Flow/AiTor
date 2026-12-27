@@ -1,3 +1,4 @@
+import { requirePresent } from "../../require-present";
 import { describe, expect, it } from "vitest";
 import { branchName, githubTools, toBase64 } from "./github";
 import type { McpGitHub, McpToolContext } from "../registry";
@@ -36,7 +37,7 @@ function context(port: McpGitHub): McpToolContext {
 const propose = githubTools.find((tool) => tool.definition.name === "github.propose")!;
 const repo = githubTools.find((tool) => tool.definition.name === "github.repo")!;
 
-const text = (result: { content: { text: string }[] }) => result.content[0].text;
+const text = (result: { content: { text: string }[] }) => requirePresent(result.content[0]).text;
 
 describe("github.propose", () => {
   it("abre rama, escribe el fichero y pide el PR en borrador, en ese orden", async () => {

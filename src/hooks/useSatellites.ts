@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { useEffect, useRef, useState } from "react";
 import * as satellite from "satellite.js";
 
@@ -24,11 +25,11 @@ async function loadTles(): Promise<Rec[]> {
       if (!res.ok) continue;
       const lines = (await res.text()).split("\n").map((l) => l.trim()).filter(Boolean);
       for (let i = 0; i + 2 < lines.length; i += 3) {
-        if (!lines[i + 1].startsWith("1 ") || !lines[i + 2].startsWith("2 ")) continue;
+        if (!requirePresent(lines[i + 1]).startsWith("1 ") || !requirePresent(lines[i + 2]).startsWith("2 ")) continue;
         try {
           out.push({
-            name: lines[i],
-            satrec: satellite.twoline2satrec(lines[i + 1], lines[i + 2]),
+            name: requirePresent(lines[i]),
+            satrec: satellite.twoline2satrec(requirePresent(lines[i + 1]), requirePresent(lines[i + 2])),
           });
         } catch { /* skip malformed */ }
       }

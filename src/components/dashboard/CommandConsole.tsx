@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
@@ -113,8 +114,8 @@ export function CommandConsole() {
     const entry: Dispatch = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       order: order.trim(),
-      targetId: target.id,
-      targetName: target.name,
+      targetId: requirePresent(target).id,
+      targetName: requirePresent(target).name,
       priority,
       createdAt: Date.now(),
     };
@@ -128,8 +129,8 @@ export function CommandConsole() {
       toast.error("Describe la orden con al menos 8 caracteres.");
       return;
     }
-    const body = buildDispatchBody(order, target.name, target.url, priority);
-    const title = `[Agente] ${target.name}: ${order.trim().split("\n")[0].slice(0, 80)}`;
+    const body = buildDispatchBody(order, requirePresent(target).name, requirePresent(target).url, priority);
+    const title = `[Agente] ${requirePresent(target).name}: ${requirePresent(order.trim().split("\n")[0]).slice(0, 80)}`;
     remember();
     window.open(buildIssueUrl(title, body), "_blank", "noopener,noreferrer");
     toast.success("Tarea abierta en GitHub. Envía el issue para encolarla.");
@@ -137,7 +138,7 @@ export function CommandConsole() {
 
   const copy = async () => {
     if (!canDispatch) return;
-    const body = buildDispatchBody(order, target.name, target.url, priority);
+    const body = buildDispatchBody(order, requirePresent(target).name, requirePresent(target).url, priority);
     try {
       await navigator.clipboard.writeText(body);
       setCopied(true);

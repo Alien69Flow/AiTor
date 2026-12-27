@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import type { Citation, KnowledgeBase, Passage, ProjectDocument } from "./types";
 
 /**
@@ -123,14 +124,14 @@ export function createKnowledgeBase(documents: ProjectDocument[]): KnowledgeBase
       const haystack = haystacks[index];
       let score = 0;
       for (const term of terms) {
-        const occurrences = countOccurrences(haystack, term);
+        const occurrences = countOccurrences(requirePresent(haystack), term);
         if (occurrences === 0) continue;
         const documentFrequency = haystacks.filter((candidate) => candidate.includes(term)).length;
         // tf·idf suave: repetir el término pesa, pero no tanto como para que un
         // fichero largo gane siempre por tamaño.
         score += (1 + Math.log(occurrences)) * Math.log(1 + haystacks.length / documentFrequency);
       }
-      if (score > 0) scored.push({ ...passages[index], score: Number(score.toFixed(6)) });
+      if (score > 0) scored.push({ ...requirePresent(passages[index]), score: Number(score.toFixed(6)) });
     }
 
     scored.sort(

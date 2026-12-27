@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Brain, Crosshair, Layers, RotateCcw, Trophy, Zap } from "lucide-react";
 import {
@@ -674,15 +675,15 @@ export function VeintiunaGame({
 			const playerCards = [from[0], from[2]];
 			const dealerCards = [from[1], from[3]];
 			const rest = from.slice(4);
-			setPlayer(playerCards);
-			setDealer(dealerCards);
+			setPlayer((playerCards).map(requirePresent));
+			setDealer((dealerCards).map(requirePresent));
 			setDeck(rest);
 			setHand(handIndex);
 			setOutcome(null);
 			setHidden(true);
 			setPhase("playing");
 			// Un 21 de reparto se cobra sin decidir nada: no hay jugada que hacer.
-			if (isBlackjack(playerCards)) settleHand(playerCards, dealerCards, rest, totalSoFar, handIndex);
+			if (isBlackjack((playerCards).map(requirePresent))) settleHand((playerCards).map(requirePresent), dealerCards, rest, totalSoFar, handIndex);
 		},
 		[settleHand],
 	);
@@ -712,7 +713,7 @@ export function VeintiunaGame({
 
 	const nextHand = () => deal(deck, hand + 1, score);
 
-	const dealerShown = hidden && dealer.length > 0 ? handValue([dealer[0]]) : handValue(dealer);
+	const dealerShown = hidden && dealer.length > 0 ? handValue([requirePresent(dealer[0])]) : handValue(dealer);
 
 	return (
 		<GameCard

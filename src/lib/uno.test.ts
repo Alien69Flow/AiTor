@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import { buildDeck } from "./decks";
@@ -60,11 +61,11 @@ describe("uno", () => {
 		const state = unoStart(5);
 		const legal = unoLegal(state);
 		if (legal.length === 0) return;
-		const next = unoPlay(state, legal[0].id);
+		const next = unoPlay(state, requirePresent(legal[0]).id);
 		// El bot responde en la misma jugada, así que el descarte ya puede ser
 		// suyo; lo que no puede pasar es que la carta siga en tu mano.
 		expect(next.played).toBe(1);
-		expect(next.hand.some((card) => card.id === legal[0].id)).toBe(false);
+		expect(next.hand.some((card) => card.id === requirePresent(legal[0]).id)).toBe(false);
 		expect(next.turn).toBe(0);
 	});
 

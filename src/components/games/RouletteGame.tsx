@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { useState } from "react";
 import { Coins, RotateCcw } from "lucide-react";
 import { ArcadeCard } from "./ArcadeCard";
@@ -43,10 +44,10 @@ export function RouletteGame({
 	const over = chips <= 0 || spins >= MAX_SPINS;
 
 	const spin = () => {
-		if (over || stake > chips) return;
+		if (over || requirePresent(stake) > chips) return;
 		const pocket = spinOf(seed + spins);
-		const net = spinNet(bet, pocket, stake);
-		const nextChips = afterSpin(chips, bet, pocket, stake);
+		const net = spinNet(bet, pocket, requirePresent(stake));
+		const nextChips = afterSpin(chips, bet, pocket, requirePresent(stake));
 		const nextPeak = Math.max(peak, nextChips);
 		setChips(nextChips);
 		setPeak(nextPeak);
@@ -149,7 +150,7 @@ export function RouletteGame({
 			<div className="mt-auto flex flex-wrap items-center gap-2">
 				<button
 					onClick={spin}
-					disabled={over || stake > chips}
+					disabled={over || requirePresent(stake) > chips}
 					className="rounded-sm border border-accent/50 bg-accent/10 px-3 py-1.5 font-mono text-[10px] text-accent transition-colors hover:bg-accent/20 disabled:opacity-40"
 				>
 					Girar {stake}

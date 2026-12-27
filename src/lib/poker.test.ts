@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 
 import type { PlayingCard } from "./decks";
@@ -6,7 +7,7 @@ import { compareHands, evaluateHand, handValue, rankValue } from "./poker";
 const hand = (spec: string): PlayingCard[] =>
 	spec.split(" ").map((entry) => {
 		const [rank, suit] = entry.split("-");
-		return { id: `frances:${suit}:${rank}`, kind: "frances", suit, rank };
+		return { id: `frances:${requirePresent(suit)}:${rank}`, kind: "frances", suit, rank };
 	});
 
 describe("póker", () => {

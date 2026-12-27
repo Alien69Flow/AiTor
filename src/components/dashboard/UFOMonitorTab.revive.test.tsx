@@ -1,3 +1,4 @@
+import { requirePresent } from "../../lib/require-present";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -12,7 +13,7 @@ import { UFOMonitorTab } from "./UFOMonitorTab";
  * Se fuerza el estado offline de la primera cámara de la primera categoría y se
  * simula el `onReady` del reproductor.
  */
-const first = LIVE_SIGNALS.find((signal) => signal.category === LIVE_CATEGORIES[0].id)!;
+const first = LIVE_SIGNALS.find((signal) => signal.category === requirePresent(LIVE_CATEGORIES[0]).id)!;
 
 vi.mock("@/lib/live-status", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/live-status")>();
@@ -67,7 +68,7 @@ describe("Monitor UAP · cámara que vuelve a emitir", () => {
   it("retira la marca de sin emisión en cuanto el reproductor arranca", async () => {
     render(<UFOMonitorTab />);
 
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(LIVE_CATEGORIES[0].label, "i") }));
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(requirePresent(LIVE_CATEGORIES[0]).label, "i") }));
 
     const card = await screen.findByRole("button", { name: new RegExp(first.label, "i") });
     expect(card.textContent).toContain("Sin emisión");
@@ -85,7 +86,7 @@ describe("Monitor UAP · cámara que vuelve a emitir", () => {
 
   it("no repite el desmarque ni lo aplica a otras cámaras", async () => {
     render(<UFOMonitorTab />);
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(LIVE_CATEGORIES[0].label, "i") }));
+    await userEvent.click(screen.getByRole("button", { name: new RegExp(requirePresent(LIVE_CATEGORIES[0]).label, "i") }));
     await userEvent.click(await screen.findByRole("button", { name: "simular directo" }));
 
     const revived = JSON.parse(localStorage.getItem(LIVE_REVIVED_STORAGE_KEY) ?? "{}");

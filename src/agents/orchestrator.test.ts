@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { describe, expect, it } from "vitest";
 import { createProjectSkillRegistry, createProjectSubAgents } from "./index";
 import { createKnowledgeBase } from "./knowledge";
@@ -105,7 +106,7 @@ describe("agent workflow", () => {
     const markers = [...result.answer.matchAll(/\[fuente: ([^:]+):(\d+)-(\d+)\]/g)];
     expect(markers.length).toBe(result.citations.length);
 
-    const lines = readRepositoryFile(result.citations[0].source).split("\n");
+    const lines = readRepositoryFile(requirePresent(result.citations[0]).source).split("\n");
     for (const citation of result.citations) {
       const realExcerpt = lines.slice(citation.startLine - 1, citation.endLine).join("\n").trim();
       // La cita no es texto libre: son esas líneas exactas del fichero.

@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Mareas del globo con Open-Meteo Marine (abierto, sin clave ni cuenta).
  *
@@ -144,7 +145,7 @@ export function snapshotAt(series: TideSeries | null, nowIso: string): TideSampl
   // la primera.
   let index = -1;
   for (let i = 0; i < series.time.length; i += 1) {
-    const at = new Date(withStamp(series.time[i])).getTime();
+    const at = new Date(withStamp(requirePresent(series.time[i]))).getTime();
     if (Number.isNaN(at)) continue;
     if (at <= now) index = i;
     else break;
@@ -178,10 +179,10 @@ export function nextExtreme(series: TideSeries, from: number): TideExtreme | nul
     const after = num(series.height[i + 1]);
     if (before === null || at === null || after === null) continue;
     if (at >= before && at >= after) {
-      return { kind: "pleamar", heightM: at, atIso: isoOf(series.time[i]) };
+      return { kind: "pleamar", heightM: at, atIso: isoOf(requirePresent(series.time[i])) };
     }
     if (at <= before && at <= after) {
-      return { kind: "bajamar", heightM: at, atIso: isoOf(series.time[i]) };
+      return { kind: "bajamar", heightM: at, atIso: isoOf(requirePresent(series.time[i])) };
     }
   }
   return null;

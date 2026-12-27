@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 /**
  * Catalog of what AI Tor can actually consult, and the rule that decides when.
  *
@@ -161,9 +162,9 @@ export function extractCoinIds(text: string): string[] {
 /** GitHub owner/repo mentioned in the text, if any. */
 export function extractRepo(text: string): { owner: string; repo: string } | null {
   const url = text.match(/github\.com\/([^/\s]+)\/([^\s#?)]+)/i);
-  if (url) return { owner: url[1], repo: url[2].replace(/\.git$/, "") };
+  if (url) return { owner: requirePresent(url[1]), repo: requirePresent(url[2]).replace(/\.git$/, "") };
   const short = text.match(/\b([A-Za-z][\w.-]*)\/([A-Za-z][\w.-]*)\b/);
-  if (short && !short[1].includes(".")) return { owner: short[1], repo: short[2] };
+  if (short && !requirePresent(short[1]).includes(".")) return { owner: requirePresent(short[1]), repo: requirePresent(short[2]) };
   return null;
 }
 

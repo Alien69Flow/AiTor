@@ -1,3 +1,4 @@
+import { requirePresent } from "../require-present";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -14,9 +15,7 @@ interface NoaaScales {
     R?: NoaaScale;
     S?: NoaaScale;
     G?: NoaaScale;
-  }) | undefinedined;
-    G?: (NoaaScale) | undefined;
-  };
+  }) | undefined;
 }
 
 const handler = (async (req: Request) => {
@@ -43,7 +42,7 @@ const handler = (async (req: Request) => {
       if (Array.isArray(raw) && raw.length > 1) {
         const latest = raw[raw.length - 1] as string[];
         // Index 1 is Kp value
-        kpIndex = parseFloat(latest[1]) || 0;
+        kpIndex = parseFloat(requirePresent(latest[1])) || 0;
         kpData = raw.slice(-5) as string[][]; // last 5 readings
       }
     }

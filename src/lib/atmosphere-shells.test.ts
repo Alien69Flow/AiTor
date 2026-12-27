@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
 	ATMOSPHERE_SHELLS,
@@ -19,12 +20,12 @@ describe("envolturas atmosféricas", () => {
 	it("dibuja los cascarones de dentro afuera, sin cruzarse", () => {
 		const radii = ATMOSPHERE_SHELLS.map(shellRadiusM);
 		for (let i = 1; i < radii.length; i++) {
-			expect(radii[i]).toBeGreaterThan(radii[i - 1]);
+			expect(radii[i]).toBeGreaterThan(requirePresent(radii[i - 1]));
 		}
 		// El último tiene que quedar por debajo de la altura a la que se dejan de
 		// dibujar: si no, el cascarón exterior quedaría fuera de la vista en el
 		// mismo momento en que aparece.
-		expect(radii[radii.length - 1] - EARTH_RADIUS_M).toBeLessThan(SHELLS_VISIBLE_ABOVE_M / 2);
+		expect(requirePresent(radii[radii.length - 1]) - EARTH_RADIUS_M).toBeLessThan(SHELLS_VISIBLE_ABOVE_M / 2);
 	});
 
 	it("exagera siempre y con la exageración a la vista", () => {

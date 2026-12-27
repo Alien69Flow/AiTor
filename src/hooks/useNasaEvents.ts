@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { useState, useEffect, useCallback } from "react";
 
 export interface NasaEvent {
@@ -15,8 +16,8 @@ interface EonetEvent {
   id?: (string) | undefined;
   title?: (string) | undefined;
   link?: (string) | undefined;
-  categories?: ({ title?: string }[]) | undefined undefined }[];
-  geometry?: ({ date?: string; coordinates?: [number, number] }[]) | undefineder, number]) | undefined }[];
+  categories?: { title?: string }[];
+  geometry?: { date?: string; coordinates?: [number, number] }[];
 }
 
 const EONET_URL = "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=30";
@@ -33,14 +34,14 @@ export function useNasaEvents(intervalMs = 600_000) {
       const parsed: NasaEvent[] = ((json.events ?? []) as EonetEvent[])
         .filter((e) => (e.geometry?.length ?? 0) > 0)
         .map((e) => {
-          const geo = e.geometry[e.geometry.length - 1];
+          const geo = requirePresent(e.geometry)[requirePresent(e.geometry).length - 1];
           return {
             id: e.id,
             title: e.title,
             category: e.categories?.[0]?.title || "Unknown",
-            lat: geo.coordinates?.[1] || 0,
-            lon: geo.coordinates?.[0] || 0,
-            date: geo.date || "",
+            lat: requirePresent(geo).coordinates?.[1] || 0,
+            lon: requirePresent(geo).coordinates?.[0] || 0,
+            date: requirePresent(geo).date || "",
             link: e.link || "",
           };
         });

@@ -1,3 +1,4 @@
+import { requirePresent } from "../lib/require-present";
 import { describe, expect, it } from "vitest";
 import { mergeCitations, overlaps, sortCitations, withinBudget } from "./retrieval";
 import type { Citation } from "./types";
@@ -26,7 +27,7 @@ describe("fusión de citas", () => {
 
     expect(merged).toHaveLength(2);
     expect(merged[0]).toMatchObject({ source: "a.md", startLine: 3, endLine: 12, score: 4 });
-    expect(merged[1].source).toBe("b.md");
+    expect(requirePresent(merged[1]).source).toBe("b.md");
   });
 
   it("ordena por puntuación y desempata por ruta y línea", () => {

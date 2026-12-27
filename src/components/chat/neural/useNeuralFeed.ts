@@ -1,3 +1,4 @@
+import { requirePresent } from "../../../lib/require-present";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Message } from "@/hooks/useChat";
@@ -124,7 +125,7 @@ function buildFeed(messages: Message[]): { events: FeedEvent[]; routeCounts: Rec
       tokensExact: replies > 0 && repliesWithoutUsage === 0,
       avgLatencyMs: latencySamples ? Math.round(latencyTotal / latencySamples) : null,
       lastLatencyMs,
-      lastActivity: messages.length ? messages[messages.length - 1].timestamp : null,
+      lastActivity: messages.length ? requirePresent(messages[messages.length - 1]).timestamp : null,
     },
   };
 }
@@ -206,7 +207,7 @@ export function useNeuralFeed(messages: Message[], isLoading: boolean) {
 
   const lastUserMessage = useMemo(() => {
     for (let index = messages.length - 1; index >= 0; index -= 1) {
-      if (messages[index].role === "user") return messages[index];
+      if (requirePresent(messages[index]).role === "user") return messages[index];
     }
     return null;
   }, [messages]);

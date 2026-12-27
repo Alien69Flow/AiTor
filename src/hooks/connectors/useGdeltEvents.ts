@@ -27,11 +27,7 @@ interface GdeltGeoJson {
       seendate?: string;
     };
     geometry?: { coordinates?: [number, number] };
-  }[]) | undefinedndefined;
-      seendate?: (string) | undefined;
-    };
-    geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
-  }[];
+  }[]) | undefined;
 }
 
 function extractUrl(html?: (string) | undefined, fallback?: (string) | undefined): string {

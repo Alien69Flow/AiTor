@@ -234,8 +234,7 @@ export function useAuth() {
   const signInWithPasskey = useCallback(
     async (credentials?: ({
       options?: { mediation?: CredentialMediationRequirement; captchaToken?: string };
-    }) | undefineddefinedken?: (string) | undefined };
-    }) => {
+    }) | undefined) => {
       const { error } = await authClient.auth.signInWithPasskey(credentials);
       return { error };
     },

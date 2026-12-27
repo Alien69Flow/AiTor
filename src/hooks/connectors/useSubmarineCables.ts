@@ -15,8 +15,7 @@ interface CableGeoJson {
   features?: ({
     properties?: { id?: string; name?: string; color?: string };
     geometry?: { type: string; coordinates: unknown };
-  }[]) | undefinedgeometry?: ({ type: string; coordinates: unknown }) | undefined;
-  }[];
+  }[]) | undefined;
 }
 
 /** TeleGeography submarine cable map (static GeoJSON, refreshed daily). */

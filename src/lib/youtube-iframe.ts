@@ -24,8 +24,7 @@ export interface YouTubePlayerOptions {
     onReady?: (event: { target: YouTubePlayerLike }) => void;
     onError?: (event: { target: YouTubePlayerLike; data: number }) => void;
     onStateChange?: (event: { target: YouTubePlayerLike; data: number }) => void;
-  }) | undefined data: number }) => void) | undefined;
-  };
+  }) | undefined;
 }
 
 interface YouTubeNamespace {

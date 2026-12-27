@@ -1,3 +1,4 @@
+import { requirePresent } from "./require-present";
 import { describe, expect, it } from "vitest";
 import {
 	IMPULSE_POINTS,
@@ -110,7 +111,7 @@ describe("reactor de pares", () => {
       const validas = [];
       for (let i = 0; i < round.options.length; i++) {
         for (let j = i + 1; j < round.options.length; j++) {
-          if (round.options[i] + round.options[j] === round.target) validas.push([i, j]);
+          if (requirePresent(round.options[i]) + requirePresent(round.options[j]) === round.target) validas.push([i, j]);
         }
       }
       expect(validas).toHaveLength(1);

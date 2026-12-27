@@ -63,7 +63,7 @@ export async function safeFetchText(
 
 /** `requestIdleCallback` is still missing from some Safari builds. */
 type IdleCapableWindow = Window & {
-  requestIdleCallback?: ((cb: () => void, opts?: { timeout: number }) => number) | undefinedned) => number;
+  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
   cancelIdleCallback?: ((handle: number) => void) | undefined;
 };
 
