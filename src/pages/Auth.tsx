@@ -12,7 +12,7 @@ export default function Auth() {
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get("next") ?? "";
   const nextPath = /^\/(?!\/)/.test(rawNext) ? rawNext : "/";
-  const nextUrl = window.location.origin + nextPath;
+  const nextUrl = (typeof window !== "undefined" ? window.location.origin : "") + nextPath;
 
   useEffect(() => {
     if (!loading && user) {

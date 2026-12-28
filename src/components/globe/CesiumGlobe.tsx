@@ -380,7 +380,7 @@ interface CesiumGlobeProps {
   /** NOAA Ovation aurora mesh cells. */
   auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
   /** NASA FIRMS active fire detections. */
-  fires?: { id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[];
+  fires?: { id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string | undefined }[];
   /** TeleGeography submarine cables. */
   cables?: ({ id: string; name: string; color: string; paths: [number, number][][] }[]) | undefined;
   /** Nodos Bitcoin alcanzables, un punto por país con su recuento. */
@@ -1550,7 +1550,7 @@ export function CesiumGlobe({
       });
       viewer.entities.add({
         id: entityId,
-        position: Cartesian3.fromDegrees(flight.longitude, flight.latitude, flight.altitude),
+        position: Cartesian3.fromDegrees(requirePresent(flight.longitude), requirePresent(flight.latitude), flight.altitude),
         billboard: {
           // 32 px y con el desvanecido más tardío: a 26 px y con el factor 0,3
           // el avión se quedaba en un punto de 8 px en cuanto alejabas la cámara.
@@ -1589,8 +1589,8 @@ export function CesiumGlobe({
       if (flightModelsUsed < FLIGHT_MODEL_LIMIT) {
         const modelId = `flight-model-${i}`;
         const modelPosition = Cartesian3.fromDegrees(
-          flight.longitude,
-          flight.latitude,
+          requirePresent(flight.longitude),
+          requirePresent(flight.latitude),
           Math.max(0, flight.altitude),
         );
         viewer.entities.add({
