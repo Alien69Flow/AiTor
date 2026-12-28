@@ -683,7 +683,7 @@ export function VeintiunaGame({
 			setHidden(true);
 			setPhase("playing");
 			// Un 21 de reparto se cobra sin decidir nada: no hay jugada que hacer.
-			if (isBlackjack((playerCards).map(requirePresent))) settleHand((playerCards).map(requirePresent), dealerCards, rest, totalSoFar, handIndex);
+			if (isBlackjack((playerCards).map(requirePresent))) settleHand((playerCards).map(requirePresent), dealerCards.map(requirePresent), rest, totalSoFar, handIndex);
 		},
 		[settleHand],
 	);

@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 /**
  * Agrupación por zoom de los marcadores fijos del globo.
  *
@@ -103,7 +104,7 @@ export function clusterCellDegrees(altitudeMetres: number): number {
   const target = visibleWidthDegrees(altitude) / columns;
   return (
     CLUSTER_CELL_LADDER.find((step) => step > 0 && step >= target) ??
-    CLUSTER_CELL_LADDER[CLUSTER_CELL_LADDER.length - 1]
+    requirePresent(CLUSTER_CELL_LADDER[CLUSTER_CELL_LADDER.length - 1])
   );
 }
 
@@ -135,7 +136,7 @@ export function clusterMapLabels<T extends MapLabelPoint>(points: T[], cellDegre
   return [...cells.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map<MapLabelGroup<T>>(([key, members]) => {
-      if (members.length === 1) return { kind: "point", point: members[0] };
+      if (members.length === 1) return { kind: "point", point: requirePresent(members[0]) };
       const lat = members.reduce((total, member) => total + member.lat, 0) / members.length;
       const lon = members.reduce((total, member) => total + member.lon, 0) / members.length;
       return { kind: "cluster", id: `cluster-${key}`, lat, lon, members };

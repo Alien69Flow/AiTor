@@ -27,8 +27,10 @@ describe("agrupación de marcadores vivos por zoom", () => {
     // Celda de 8°: (10, 20) y (13, 22) caen en la misma.
     const groups = clusterGeoMarkers([at("a", 10, 20), at("b", 13, 22)], 8);
     expect(groups).toHaveLength(1);
-    expect(requirePresent(groups[0]).kind === "cluster" && requirePresent(groups[0]).lat).toBeCloseTo(11.5, 6);
-    expect(requirePresent(groups[0]).kind === "cluster" && requirePresent(groups[0]).lon).toBeCloseTo(21, 6);
+    const group = requirePresent(groups[0]);
+    if (group.kind !== "cluster") throw new Error("Expected cluster");
+    expect(group.lat).toBeCloseTo(11.5, 6);
+    expect(group.lon).toBeCloseTo(21, 6);
   });
 
   it("al ampliar el tamaño de celda se juntan más marcadores", () => {
@@ -45,7 +47,9 @@ describe("agrupación de marcadores vivos por zoom", () => {
       2,
     );
     expect(groups).toHaveLength(1);
-    expect(requirePresent(groups[0]).kind === "single" && requirePresent(groups[0]).item.id).toBe("c");
+    const group = requirePresent(groups[0]);
+    if (group.kind !== "single") throw new Error("Expected single marker");
+    expect(group.item.id).toBe("c");
   });
 
   it("el orden es estable entre repintados con el mismo zoom", () => {

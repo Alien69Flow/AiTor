@@ -97,7 +97,7 @@ export function unoStart(seed = 1): UnoState {
 		rival,
 		draw,
 		discard: requirePresent(first),
-		color: isColored(requirePresent(first)) ? first.suit : "rojo",
+		color: isColored(requirePresent(first)) ? requirePresent(first).suit as UnoColor : "rojo",
 		turn: 0,
 		played: 0,
 		finished: false,

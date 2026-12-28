@@ -492,7 +492,7 @@ function LocalGroupStage({ opacity }: { opacity: number }) {
           scale={[galaxy.scale, galaxy.scale * 0.62, 1]}
         >
           <spriteMaterial
-            map={textures[index]}
+            map={requirePresent(textures[index])}
             transparent
             opacity={0.85 * opacity}
             blending={THREE.AdditiveBlending}

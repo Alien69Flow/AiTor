@@ -77,7 +77,7 @@ describe("memoria de nodos", () => {
 	it("una secuencia fija se reproduce igual con el mismo generador", () => {
 		const values = [0.1, 0.9, 0.4];
 		let index = 0;
-		const rand = () => values[Math.min(index++, values.length - 1)];
+		const rand = () => requirePresent(values[Math.min(index++, values.length - 1)]);
 		const first = extendSequence([], MEMORY_NODES, rand);
 		index = 0;
 		const second = extendSequence([], MEMORY_NODES, rand);

@@ -30,7 +30,7 @@ describe("ecuación de Kepler", () => {
       [Math.PI, 0.2488],
       [(3 * Math.PI) / 2, 0.0934],
     ]) {
-      const solved = solveKepler(requirePresent(mean), e);
+      const solved = solveKepler(requirePresent(mean), requirePresent(e));
       expect(Math.abs(solved - requirePresent(e) * Math.sin(solved) - requirePresent(mean))).toBeLessThan(1e-9);
     }
   });

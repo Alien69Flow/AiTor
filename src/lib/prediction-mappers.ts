@@ -295,7 +295,7 @@ export function limitlessMarketsToPredictionEvents(payload: unknown): Prediction
         outcomes: [
           {
             id: `${slug}-up`,
-            label: labels[0],
+            label: requirePresent(labels[0]),
             price: up,
             changePts: null,
             volume24h: 0,
@@ -311,7 +311,7 @@ export function limitlessMarketsToPredictionEvents(payload: unknown): Prediction
           },
           {
             id: `${slug}-down`,
-            label: labels[1],
+            label: requirePresent(labels[1]),
             price: clamp01(1 - up),
             changePts: null,
             volume24h: 0,

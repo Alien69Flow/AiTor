@@ -56,7 +56,7 @@ const PROVIDER_LABEL: Record<SocialProvider, string> = {
   wechat: "WeChat",
 };
 
-const PROVIDER_ICON: Record<SocialProvider, (props: { className?: (string) | undefined }) => JSX.Element> = {
+const PROVIDER_ICON: Record<SocialProvider, (props: { className?: (string) | undefined }) => React.ReactElement> = {
   google: GoogleIcon,
   apple: AppleIcon,
   microsoft: MicrosoftIcon,
@@ -449,7 +449,8 @@ export function AuthMethods({
     setPending("passkey");
     try {
       track("signup_started", { method: "passkey" });
-      const { error } = await signInWithPasskey({ options: { captchaToken: (await turnstileToken()) ?? undefined } });
+      const captchaToken = await turnstileToken();
+      const { error } = await signInWithPasskey({ options: { ...(captchaToken ? { captchaToken } : {}) } });
       if (error) {
         const raw = error.message || "No se pudo usar la passkey";
         toast.error(

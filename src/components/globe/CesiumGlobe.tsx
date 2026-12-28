@@ -1497,11 +1497,12 @@ export function CesiumGlobe({
     // Greenwich: un vuelo sobre el golfo de Guinea desaparecía del mapa.
     const flightGroups = clusterGeoMarkers(
       flights
+        .filter((flight) => flight.latitude !== null && flight.longitude !== null)
         .map((flight, index) => ({
           id: `flight-${index}`,
           index,
-          lat: flight.latitude,
-          lon: flight.longitude,
+          lat: requirePresent(flight.latitude),
+          lon: requirePresent(flight.longitude),
           flight,
         }))
         .filter((entry) => Number.isFinite(requirePresent(entry.lat)) && Number.isFinite(entry.lon)),
@@ -1542,7 +1543,7 @@ export function CesiumGlobe({
       const role = aircraftRole(flight);
       const entityId = `flight-${i}`;
       const payload = eventPayload({
-        lat: flight.latitude, lon: flight.longitude, location: flight.callsign || flight.icao24,
+        lat: requirePresent(flight.latitude), lon: requirePresent(flight.longitude), location: flight.callsign || flight.icao24,
         description: `${flight.aircraftType ? `${flight.aircraftType} · ` : ""}${Math.round(flight.altitude)} m · ${band.label} · ${ROLE_LABELS[role]} · ${Math.round(flight.velocity)} m/s · heading ${Math.round(flight.heading)}°`,
         type: "aircraft", severity: "low", source: "ADSB.lol", category: "aircraft",
         date_reported: flight.timestamp || "LIVE", reliability: "ADS-B telemetry",
@@ -1950,7 +1951,7 @@ export function CesiumGlobe({
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
             },
             label: drawLabel(color, `${icon} ${name}`),
-            properties: requirePresent(payload) ? ({ sightingData: JSON.stringify(payload) } as PlainEntityProperties) : undefined,
+            ...(payload ? {properties: { sightingData: JSON.stringify(payload) } as PlainEntityProperties} : {}),
           });
           pointIds.push(id);
           continue;

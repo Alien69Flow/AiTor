@@ -31,13 +31,13 @@ export function useEarthquakes(intervalMs = 300_000) {
       if (!res.ok) throw new Error("USGS fetch failed");
       const json = await res.json();
       const quakes: Earthquake[] = ((json.features ?? []) as UsgsFeature[]).map((f) => ({
-        id: f.id,
-        lat: requirePresent(requirePresent(f.geometry)).coordinates[1],
-        lon: requirePresent(requirePresent(f.geometry)).coordinates[0],
+        id: requirePresent(f.id),
+        lat: requirePresent(requirePresent(requirePresent(f.geometry).coordinates)[1]),
+        lon: requirePresent(requirePresent(requirePresent(f.geometry).coordinates)[0]),
         magnitude: requirePresent(f.properties).mag || 0,
         place: requirePresent(f.properties).place || "Unknown",
-        time: requirePresent(f.properties).time,
-        depth: requirePresent(requirePresent(f.geometry)).coordinates[2] || 0,
+        time: requirePresent(requirePresent(f.properties).time),
+        depth: requirePresent(requirePresent(f.geometry).coordinates)[2] || 0,
         url: requirePresent(f.properties).url || "",
       }));
       setEarthquakes(quakes);

@@ -98,7 +98,7 @@ export function useAuth() {
     const { error } = await authClient.auth.signInWithPassword({
       email,
       password,
-      options: captchaToken ? { captchaToken } : undefined,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     });
     return { error };
   }, []);
@@ -210,7 +210,7 @@ export function useAuth() {
   const sendPhoneCode = useCallback(async (phone: string, captchaToken?: (string) | undefined) => {
     const { error } = await authClient.auth.signInWithOtp({
       phone,
-      options: captchaToken ? { captchaToken } : undefined,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     });
     return { error };
   }, []);

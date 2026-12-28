@@ -87,7 +87,7 @@ const handler = (async (req: Request) => {
       const parsed = points.split(";").map((s) => s.split(",")).filter((p) => p.length === 2);
       // Cap at 60 to respect OWM free tier (60 req/min)
       const capped = parsed.slice(0, 60);
-      const out = await Promise.all(capped.map(([la, lo]) => fetchOne(requirePresent(la), lo).catch(() => null)));
+      const out = await Promise.all(capped.map(([la, lo]) => fetchOne(requirePresent(la), requirePresent(lo)).catch(() => null)));
       return new Response(JSON.stringify(out.filter(Boolean)), {
         headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
       });

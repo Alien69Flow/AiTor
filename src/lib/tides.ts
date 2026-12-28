@@ -196,7 +196,7 @@ export function compassOf(degrees: number | null): string | null {
     "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO",
   ];
   const normalized = ((degrees % 360) + 360) % 360;
-  return points[Math.round(normalized / 22.5) % 16];
+  return requirePresent(points[Math.round(normalized / 22.5) % 16]);
 }
 
 /** Texto corto para una altura, sin inventar: `null` se dice con palabras. */

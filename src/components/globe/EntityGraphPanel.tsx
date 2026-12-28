@@ -4,7 +4,7 @@ import { Plane, Ship, Building2, User, Globe, OctagonAlert as AlertOctagon, Ban,
 import { cn } from "@/lib/utils";
 import type { ForceGraphMethods, LinkObject, NodeObject } from "react-force-graph-2d";
 
-const ForceGraph2D = lazy(() => import("react-force-graph-2d"));
+const ForceGraph2D = lazy(() => import("react-force-graph-2d").then(module => ({default: module.default<GraphNodeObject, GraphLinkObject>})));
 
 export interface EntityNode {
   id: string;
@@ -66,7 +66,7 @@ export function EntityGraphPanel({
   const [maximized, setMaximized] = useState(false);
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const fgRef = useRef<ForceGraphMethods | null>(null);
+  const fgRef = useRef<ForceGraphMethods<GraphNodeObject, GraphLinkObject> | undefined>(undefined);
   const [dimensions, setDimensions] = useState({ width: 360, height: 300 });
 
   useEffect(() => {
@@ -181,20 +181,20 @@ export function EntityGraphPanel({
                 nodeId="id"
                 nodeColor={(node: GraphNodeObject) => {
                   const cfg = NODE_CONFIG[node.type as EntityNode["type"]];
-                  if (requirePresent(hoveredNode) && node.id !== hoveredNode && highlightedLinks && !highlightedLinks.has(node.id)) {
+                  if (hoveredNode && node.id !== hoveredNode && highlightedLinks && !highlightedLinks.has(node.id)) {
                     return "#334155";
                   }
                   return cfg?.color ?? "#64748b";
                 }}
                 linkColor={(link: GraphLinkObject) => {
-                  if (!requirePresent(hoveredNode)) return "#47556955";
+                  if (!hoveredNode) return "#47556955";
                   const src = typeof link.source === "object" ? link.source.id : link.source;
                   const tgt = typeof link.target === "object" ? link.target.id : link.target;
                   if (src === hoveredNode || tgt === hoveredNode) return "#22d3ee";
                   return "#1e293b55";
                 }}
                 linkWidth={(link: GraphLinkObject) => {
-                  if (!requirePresent(hoveredNode)) return 1;
+                  if (!hoveredNode) return 1;
                   const src = typeof link.source === "object" ? link.source.id : link.source;
                   const tgt = typeof link.target === "object" ? link.target.id : link.target;
                   return src === hoveredNode || tgt === hoveredNode ? 2 : 0.5;
@@ -228,7 +228,7 @@ export function EntityGraphPanel({
                   ctx.globalAlpha = isFaded ? 0.2 : 1;
                   ctx.fillStyle = cfg.color;
                   ctx.beginPath();
-                  ctx.arc(requirePresent(node.x), node.y, r, 0, 2 * Math.PI);
+                  ctx.arc(requirePresent(node.x), requirePresent(node.y), r, 0, 2 * Math.PI);
                   ctx.fill();
 
                   ctx.strokeStyle = `${cfg.color}80`;

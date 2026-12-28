@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 /**
  * Agrupación por zoom de los marcadores vivos del globo.
  *
@@ -61,7 +62,7 @@ export function clusterGeoMarkers<T extends GeoMarker>(
   return [...cells.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map<GeoMarkerGroup<T>>(([key, members]) => {
-      if (members.length === 1) return { kind: "single", item: members[0] };
+      if (members.length === 1) return { kind: "single", item: requirePresent(members[0]) };
       const lat = members.reduce((total, member) => total + member.lat, 0) / members.length;
       const lon = members.reduce((total, member) => total + member.lon, 0) / members.length;
       return { kind: "cluster", id: `g-${key}`, lat, lon, items: members };

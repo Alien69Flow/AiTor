@@ -33,7 +33,7 @@ export function reloadOnceForStaleChunk(
  * Retries once, then forces a single full reload to fetch the new manifest.
  * The component type is inferred as-is, so callers keep their exact props.
  */
-export function lazyWithRetry<C extends ComponentType<never>>(
+export function lazyWithRetry<C extends ComponentType<any>>(
   factory: () => Promise<{ default: C }>
 ) {
   return lazy(async () => {

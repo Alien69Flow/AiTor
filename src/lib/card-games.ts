@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 /**
  * Juegos de cartas, en funciones puras.
  *
@@ -48,7 +49,7 @@ export function shuffledDeck(seed: number): Card[] {
 	const random = seededRandom(seed);
 	for (let i = deck.length - 1; i > 0; i--) {
 		const j = Math.floor(random() * (i + 1));
-		[deck[i], deck[j]] = [deck[j], deck[i]];
+		[deck[i], deck[j]] = [requirePresent(deck[j]), requirePresent(deck[i])];
 	}
 	return deck;
 }

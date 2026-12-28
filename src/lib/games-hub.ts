@@ -109,7 +109,7 @@ export function dailyChallenge(date: Date = new Date()): DailyChallenge {
 	const pool =
 		game === "impulse" ? IMPULSE_CHALLENGES : game === "memory" ? MEMORY_CHALLENGES : REACTOR_CHALLENGES;
 	const variant = pool[Math.floor(seed / 7) % pool.length];
-	return { id, game, ...variant };
+	return { id, game, ...requirePresent(variant) };
 }
 
 /* -------------------------------- rangos --------------------------------- */

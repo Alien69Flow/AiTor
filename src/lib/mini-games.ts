@@ -168,7 +168,7 @@ export function reactorRound(seed: number, round: number): ReactorRound {
 	// Barajado determinista para que la pareja no salga siempre delante.
 	for (let i = options.length - 1; i > 0; i--) {
 		const j = (noise >>> (i * 3)) % (i + 1);
-		[options[i], options[j]] = [options[j], options[i]];
+		[options[i], options[j]] = [requirePresent(options[j]), requirePresent(options[i])];
 	}
 
 	return { target, options, answer: [a, b] };

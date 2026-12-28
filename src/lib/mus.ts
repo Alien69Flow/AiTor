@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 /**
  * Mus con baraja española, en funciones puras.
  *
@@ -51,7 +52,7 @@ export function musShuffle(seed: number): MusCard[] {
   const random = seededRandom(seed);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+    [deck[i], deck[j]] = [requirePresent(deck[j]), requirePresent(deck[i])];
   }
   return deck;
 }

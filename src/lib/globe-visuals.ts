@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 /**
  * Los números que deciden cómo se ve el globo, en un solo sitio.
  *
@@ -120,7 +121,7 @@ function envValue(key: string): string | undefined {
 }
 
 function pick<T extends { id: string }>(items: T[], wanted: string | undefined, fallback: string): T {
-	return items.find((item) => item.id === wanted) ?? items.find((item) => item.id === fallback) ?? items[0];
+	return items.find((item) => item.id === wanted) ?? items.find((item) => item.id === fallback) ?? requirePresent(items[0]);
 }
 
 /** Variante pedida en la URL: `?shells=tenue&radar=contraste`. */

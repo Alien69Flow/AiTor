@@ -173,7 +173,7 @@ export function GlobeDiagnostics() {
             {requirePresent(diagnostics).airTrafficWorking ? "✅" : "⚠️"}
           </span>
           <span className="text-slate-300">Air Traffic (OpenSky)</span>
-          {!requirePresent(diagnostics).airTrafficWorking && (
+          {!diagnostics.airTrafficWorking && (
             <span className="text-slate-500 text-xs">Using mock data</span>
           )}
         </div>
@@ -183,7 +183,7 @@ export function GlobeDiagnostics() {
             {requirePresent(diagnostics).marineTrafficWorking ? "✅" : "⚠️"}
           </span>
           <span className="text-slate-300">Marine Traffic</span>
-          {!requirePresent(diagnostics).marineTrafficWorking && (
+          {!diagnostics.marineTrafficWorking && (
             <span className="text-slate-500 text-xs">Using mock data (need VesselFinder key)</span>
           )}
         </div>

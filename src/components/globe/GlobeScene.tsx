@@ -173,7 +173,7 @@ export function GlobeScene({
   const quakesEnabled = has("earthquakes");
   const solarEnabled = has("solarActivity");
 
-  const globeRef = useRef<GlobeMethods>(null);
+  const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const containerRef = useRef<HTMLDivElement>(null);
   const [pointsData, setPointsData] = useState<UnifiedHotspotData[]>(DAO_BASE_HOTSPOTS);
   const [arcsData, setArcsData] = useState<DaoArc[]>([]);
@@ -390,10 +390,10 @@ export function GlobeScene({
             pointsData={visiblePoints}
             pointLat="lat"
             pointLng="lon"
-            pointColor={getPointColor}
-            pointAltitude={getPointAlt}
-            pointRadius={getPointRadius}
-            onPointClick={(point: UnifiedHotspotData) => onHotspotClick?.(point as UnifiedHotspotData)}
+            pointColor={(point) => getPointColor(point as UnifiedHotspotData)}
+            pointAltitude={(point) => getPointAlt(point as UnifiedHotspotData)}
+            pointRadius={(point) => getPointRadius(point as UnifiedHotspotData)}
+            onPointClick={(point: object) => onHotspotClick?.(point as UnifiedHotspotData)}
             labelsData={visiblePoints.filter(d => d.type !== 'quake' && d.type !== 'aircraft')}
             labelLat="lat"
             labelLng="lon"

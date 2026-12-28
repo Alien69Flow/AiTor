@@ -344,7 +344,7 @@ export const CATEGORY_RULES: { label: string; pattern: RegExp }[] = [
 ];
 
 export function inferCategory(title: string, tags: string[] = []): string {
-  if (tags.length) return tags[0];
+  if (tags.length) return requirePresent(tags[0]);
   for (const rule of CATEGORY_RULES) {
     if (rule.pattern.test(title)) return rule.label;
   }

@@ -215,7 +215,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
       const counts = nodeCounts();
       return chain.map(([ring, index]) => {
         if (ring < 0) return { x: geo.cx, y: geo.cy };
-        return nodePos(geo.cx, geo.cy, requirePresent(geo.rings[ring]), requirePresent(ringRot[ring]), index, counts[ring]);
+        return nodePos(geo.cx, geo.cy, requirePresent(geo.rings[ring]), requirePresent(ringRot[ring]), index, requirePresent(counts[ring]));
       });
     };
 
@@ -331,7 +331,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
       ctx.lineWidth = 1;
       // Core → skills
       for (let i = 0; i < requirePresent(counts[0]); i += 1) {
-        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), i, counts[0]);
+        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), i, requirePresent(counts[0]));
         ctx.strokeStyle = col(palette.primary, 0.14);
         ctx.beginPath();
         ctx.moveTo(geo.cx, geo.cy);
@@ -340,9 +340,9 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
       }
       // Skills ↔ knowledge
       for (let i = 0; i < requirePresent(counts[1]); i += 1) {
-        const mid = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i, counts[1]);
+        const mid = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i, requirePresent(counts[1]));
         for (const offset of [0, 1]) {
-          const inner = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), (i + offset) % requirePresent(counts[0]), counts[0]);
+          const inner = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), (i + offset) % requirePresent(counts[0]), requirePresent(counts[0]));
           ctx.strokeStyle = col(palette.secondary, 0.12);
           ctx.beginPath();
           ctx.moveTo(mid.x, mid.y);
@@ -352,8 +352,8 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
       }
       // Knowledge ↔ oracles
       for (let i = 0; i < requirePresent(counts[2]); i += 1) {
-        const outer = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[2]), requirePresent(ringRot[2]), i, counts[2]);
-        const mid = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i % requirePresent(counts[1]), counts[1]);
+        const outer = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[2]), requirePresent(ringRot[2]), i, requirePresent(counts[2]));
+        const mid = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i % requirePresent(counts[1]), requirePresent(counts[1]));
         ctx.strokeStyle = col(palette.cyan, 0.1);
         ctx.beginPath();
         ctx.moveTo(outer.x, outer.y);
@@ -376,7 +376,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
 
       // Skills ring
       for (let i = 0; i < requirePresent(counts[0]); i += 1) {
-        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), i, counts[0]);
+        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[0]), requirePresent(ringRot[0]), i, requirePresent(counts[0]));
         const breathe = 0.7 + 0.3 * Math.sin(time * 1.6 + i);
         ctx.fillStyle = col(palette.primary, 0.9);
         ctx.beginPath();
@@ -393,7 +393,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
 
       // Knowledge ring
       for (let i = 0; i < requirePresent(counts[1]); i += 1) {
-        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i, counts[1]);
+        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[1]), requirePresent(ringRot[1]), i, requirePresent(counts[1]));
         const full = (kbDone[i] ?? 0) > 0;
         const tone = full ? palette.secondary : palette.border;
         ctx.strokeStyle = col(tone, full ? 0.85 : 0.7);
@@ -415,7 +415,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
 
       // Oracle ring
       for (let i = 0; i < requirePresent(counts[2]); i += 1) {
-        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[2]), requirePresent(ringRot[2]), i, counts[2]);
+        const node = nodePos(geo.cx, geo.cy, requirePresent(geo.rings[2]), requirePresent(ringRot[2]), i, requirePresent(counts[2]));
         const active = live.current.isLoading && live.current.activeRoute !== null;
         const glow = active ? 0.5 : 0.24;
         ctx.fillStyle = col(palette.cyan, glow + 0.2 * Math.sin(time * 2 + i * 0.8) * 0.5);
@@ -581,7 +581,7 @@ export function NeuralCore({ messages, isLoading, modelId, onChat, onCity, onPro
       if (dt > 0) activity += (target - activity) * Math.min(dt * 3, 1);
 
       for (let i = 0; i < ringRot.length; i += 1) {
-        requirePresent(ringRot[i]) += dt * requirePresent([0.03, -0.022, 0.014][i]);
+        ringRot[i] = requirePresent(ringRot[i]) + dt * requirePresent([0.03, -0.022, 0.014][i]);
       }
 
       const geo = geometry();

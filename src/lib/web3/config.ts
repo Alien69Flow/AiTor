@@ -21,7 +21,7 @@ export function initAppKit() {
   if (typeof window === "undefined" || initialized) return;
   initialized = true;
   createAppKit({
-    adapters: [wagmiAdapter],
+    adapters: [Object.assign(wagmiAdapter, {namespace: "eip155" as const})],
     networks,
     projectId: REOWN_PROJECT_ID,
     defaultNetwork: base,

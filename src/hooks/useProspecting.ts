@@ -62,7 +62,7 @@ export function useProspecting() {
         }
         const data = await resp.json();
         const users = data?.includes?.users || [];
-        return users.map((u) => ({
+        return users.map((u: {id?: string;name?: string;username?: string;description?: string;location?: string;url?: string}) => ({
           id: String(u.id ?? ""),
           name: u.name ?? u.username ?? "unknown",
           username: u.username ?? undefined,
@@ -109,7 +109,7 @@ export function useProspecting() {
         }
         const data = await resp.json();
         const people = data?.people || [];
-        return people.map((p) => ({
+        return people.map((p: {id?: string;firstName?: string;lastName?: string;headline?: string;location?: string;profileUrl?: string}) => ({
           id: String(p.id ?? ""),
           name: p.firstName ?? p.lastName ?? "unknown",
           username: undefined,

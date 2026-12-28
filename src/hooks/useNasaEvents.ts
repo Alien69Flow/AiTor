@@ -36,8 +36,8 @@ export function useNasaEvents(intervalMs = 600_000) {
         .map((e) => {
           const geo = requirePresent(e.geometry)[requirePresent(e.geometry).length - 1];
           return {
-            id: e.id,
-            title: e.title,
+            id: requirePresent(e.id),
+            title: requirePresent(e.title),
             category: e.categories?.[0]?.title || "Unknown",
             lat: requirePresent(geo).coordinates?.[1] || 0,
             lon: requirePresent(geo).coordinates?.[0] || 0,

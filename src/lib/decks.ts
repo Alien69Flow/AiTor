@@ -88,7 +88,7 @@ export function shuffle<T>(items: readonly T[], seed: number): T[] {
 	const random = mulberry32(seed);
 	for (let index = result.length - 1; index > 0; index -= 1) {
 		const swap = Math.floor(random() * (index + 1));
-		[result[index], result[swap]] = [result[swap], result[index]];
+		[result[index], result[swap]] = [requirePresent(result[swap]), requirePresent(result[index])];
 	}
 	return result;
 }

@@ -54,7 +54,7 @@ const handler = (async (req: Request) => {
     });
     if (!valid) return json({ error: "La firma no es válida" }, 401);
 
-    const configured = NFT_ENV.flatMap((k) => parseContracts(Deno.env.get(k)));
+    const configured = NFT_ENV.flatMap((k) => parseContracts(process.env[k]));
     if (configured.length === 0) {
       return json({
         error:
@@ -71,7 +71,7 @@ const handler = (async (req: Request) => {
     const tokens: Record<string, string> = {};
     let tokenThresholdMet = false;
     for (const t of TOKEN_ENV) {
-      const entries = parseContracts(Deno.env.get(t.key));
+      const entries = parseContracts(process.env[t.key]);
       for (const c of entries) {
         const raw = await balanceOf(c.chain, c.address, address);
         const dec = await decimalsOf(c.chain, c.address);
@@ -119,7 +119,7 @@ function parseContracts(value?: (string | null) | undefined) {
 }
 
 async function rpcCall(chain: string, to: string, data: string): Promise<string | null> {
-  const response = await fetch(RPCS[chain], {
+  const response = await fetch(requirePresent(RPCS[chain]), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

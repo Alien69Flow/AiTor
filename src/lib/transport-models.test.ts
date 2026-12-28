@@ -64,8 +64,8 @@ describe("modelos 3D de transporte", () => {
 
       const positions = glb.json.accessors[requirePresent(requirePresent(primitive).attributes["POSITION"])];
       const indices = glb.json.accessors[requirePresent(primitive).indices];
-      expect(positions.type).toBe("VEC3");
-      expect(positions.count).toBeGreaterThan(20);
+      expect(requirePresent(positions).type).toBe("VEC3");
+      expect(requirePresent(positions).count).toBeGreaterThan(20);
       expect(requirePresent(indices).type).toBe("SCALAR");
       // Triángulos completos y ningún índice fuera de la lista de vértices.
       expect(requirePresent(indices).count % 3).toBe(0);

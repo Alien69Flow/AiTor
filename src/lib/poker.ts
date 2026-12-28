@@ -76,7 +76,7 @@ export function evaluateHand(cards: readonly PlayingCard[]): HandScore {
 	const straightHigh = (sorted: number[]): number => {
 		const unique = [...new Set(sorted)];
 		if (unique.length !== 5) return 0;
-		if (requirePresent(unique[0]) - requirePresent(unique[4]) === 4) return unique[0];
+		if (requirePresent(unique[0]) - requirePresent(unique[4]) === 4) return requirePresent(unique[0]);
 		if (unique[0] === 14 && unique[1] === 5 && unique[4] === 2) return 5;
 		return 0;
 	};

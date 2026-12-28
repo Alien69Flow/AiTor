@@ -1,3 +1,4 @@
+import { requirePresent } from "@/lib/require-present";
 import { AI_MODELS } from "./ai-models";
 import { MOLTBOOK_AGENT } from "./moltbook-config";
 import { GLOBE_LAYERS } from "./globe-layers";
@@ -205,7 +206,7 @@ export function parseUsage(raw: unknown): TokenUsage | null {
 }
 
 export function routeById(id: RouteId): WorkflowRoute {
-  return WORKFLOW_ROUTES.find((route) => route.id === id) ?? WORKFLOW_ROUTES[WORKFLOW_ROUTES.length - 1];
+  return WORKFLOW_ROUTES.find((route) => route.id === id) ?? requirePresent(WORKFLOW_ROUTES[WORKFLOW_ROUTES.length - 1]);
 }
 
 /**

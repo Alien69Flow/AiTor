@@ -7,7 +7,7 @@ import { compareHands, evaluateHand, handValue, rankValue } from "./poker";
 const hand = (spec: string): PlayingCard[] =>
 	spec.split(" ").map((entry) => {
 		const [rank, suit] = entry.split("-");
-		return { id: `frances:${requirePresent(suit)}:${rank}`, kind: "frances", suit, rank };
+		return { id: `frances:${requirePresent(suit)}:${rank}`, kind: "frances", suit: requirePresent(suit), rank: requirePresent(rank) };
 	});
 
 describe("póker", () => {
