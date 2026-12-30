@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countByCountry } from "../../api/bitnodes";
+import { countByCountry } from "../../api/_shared/handlers/bitnodes";
 
 const snapshot = (nodes: Record<string, unknown>) => ({ data: { nodes } });
 

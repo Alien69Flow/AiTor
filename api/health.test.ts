@@ -6,7 +6,7 @@
  * que `?compact=1` no filtre detalle, y que el token del bot no salga nunca.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./health";
+import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./_shared/handlers/health";
 
 function mockRes() {
   const headers: Record<string, string> = {};

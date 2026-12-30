@@ -188,7 +188,7 @@ export interface PostgrestTelemetryOptions {
 type EnvLike = Record<string, string | undefined>;
 
 const readProcessEnv = (): EnvLike => {
-  const candidate = globalThis as { process?: { env?: EnvLike } };
+  const candidate = globalThis as { process?: ({ env?: EnvLike }) | undefined };
   return candidate.process?.env ?? {};
 };
 

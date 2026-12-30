@@ -473,7 +473,7 @@ export function useChat() {
 
       try {
         const resp = await requestWithRetry();
-        if (!resp) {
+        if (!resp?.body) {
           setIsLoading(false);
           dismissWaiting();
           return;

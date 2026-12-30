@@ -66,8 +66,7 @@ export function EntityGraphPanel({
   const [maximized, setMaximized] = useState(false);
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const fgRef = useRef<ForceGraphMethods<GraphNodeObject, GraphLinkObject> | undefined>(undefined);
-  const [dimensions, setDimensions] = useState({ width: 360, height: 300 });
+  const fgRef = useRef<ForceGraphMethods<GraphNodeObject, GraphLinkObject> | undefined>(undefined);  const [dimensions, setDimensions] = useState({ width: 360, height: 300 });
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -217,7 +216,7 @@ export function EntityGraphPanel({
                 }}
                 nodeCanvasObject={(node: GraphNodeObject, ctx: CanvasRenderingContext2D, globalScale: number) => {
                   const cfg = NODE_CONFIG[node.type as EntityNode["type"]];
-                  if (!cfg) return;
+                  if (!cfg || node.x === undefined || node.y === undefined) return;
                   const r = cfg.size / 2;
                   const isFaded =
                     hoveredNode &&

@@ -146,7 +146,7 @@ const reply = (status: number, text: string) => ({
 const OK_STREAM = 'data: {"choices":[{"delta":{"content":"El mercado sube."}}]}\n\ndata: [DONE]\n\n';
 
 interface Captured {
-  chat?: { headers: Record<string, string>; body: Record<string, unknown> };
+  chat?: ({ headers: Record<string, string>; body: Record<string, unknown> }) | undefined;
   /** Todo lo que no sea Telegram ni la función `chat`. */
   unexpected: string[];
 }

@@ -1,4 +1,3 @@
-import { requirePresent } from "../lib/require-present";
 import { invokeService } from "@/lib/service-client";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,8 +56,9 @@ export function usePortfolio() {
       const coins: CoinMarketRow[] = data?.coins || [];
       const map: Record<string, { price: number; image: string; name: string }> = {};
       coins.forEach((c) => {
-        map[requirePresent(c.id)] = { price: requirePresent(c.current_price), image: requirePresent(c.image), name: requirePresent(c.name) };
-        map[requirePresent(c.symbol)] = { price: requirePresent(c.current_price), image: requirePresent(c.image), name: requirePresent(c.name) };
+        const entry = { price: c.current_price ?? 0, image: c.image ?? "", name: c.name ?? "" };
+        if (c.id) map[c.id] = entry;
+        if (c.symbol) map[c.symbol] = entry;
       });
       setPrices(map);
     } catch (e) {

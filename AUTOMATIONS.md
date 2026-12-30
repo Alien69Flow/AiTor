@@ -29,7 +29,7 @@ Este documento describe el sistema completo de automatización para AiTor v.69, 
 | Instagram | @alien69flow | 🔜 Próximamente | Requiere Token |
 | Facebook | @Alien69Flow | 🔜 Próximamente | Requiere Token |
 | Discord | AlienFlowSpace | 🔜 Próximamente | Webhook/Bot Token |
-| Telegram | @AlienFlowSpaceDAO | ⏸ Sin desplegar | El bot responde en producción, pero este publicador no corre |
+| Telegram | @Alien69Bot (bot) / @AlienFlow (canal) | ⏸ Sin desplegar | El bot responde en producción, pero este publicador no corre |
 | FarcaSter | @alien69flow | 🔜 Próximamente | Requiere Private Key |
 | GitHub | @Alien69Flow | 🔜 Próximamente | PAT Token |
 | HackMD | @Alien69Flow | 🔜 Próximamente | API Token |
@@ -448,7 +448,7 @@ RECOMENDACIONES:
 Para soporte adicional:
 - GitHub Issues: https://github.com/Alien69Flow/AiTor/issues
 - Email: alien69flow@proton.me
-- Telegram: @AlienFlowSpaceDAO
+- Telegram: @Alien69Bot (bot) / @AlienFlow (canal)
 
 ---
 

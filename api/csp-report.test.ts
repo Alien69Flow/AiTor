@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import handler, { parseReports } from "./csp-report";
+import handler, { parseReports } from "./_shared/handlers/csp-report";
 
 describe("parseReports", () => {
   it("lee el formato legacy de report-uri (application/csp-report)", () => {

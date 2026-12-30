@@ -50,7 +50,7 @@ interface MonthlyPlan {
     hashtags?: string[];
     scheduledDate?: string;
     theme?: string;
-  }>) | undefinedledDate?: (string) | undefined;
+  }>) | undefined;
     theme?: (string) | undefined;
   }>;
 }
@@ -92,7 +92,7 @@ const SOCIAL_MEDIA_PROFILES: SocialMediaProfile[] = [
   { platform: 'github', username: '@Alien69Flow', displayName: 'Alien69Flow', apiConnected: false },
   { platform: 'hackmd', username: '@Alien69Flow', displayName: 'Alien69Flow', apiConnected: false },
   { platform: 'dorahacks', username: '@Alien69Flow', displayName: 'Alien69Flow', apiConnected: false },
-  { platform: 'telegram', username: '@AlienFlowSpaceDAO', displayName: 'AlienFlowSpace DAO', apiConnected: true },
+  { platform: 'telegram', username: '@Alien69Bot', displayName: 'AlienFlowSpace DAO', apiConnected: true },
 ];
 
 const CONTENT_THEMES = {

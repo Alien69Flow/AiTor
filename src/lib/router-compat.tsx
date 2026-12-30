@@ -12,6 +12,11 @@ import {
   Link as TSLink,
   Navigate as TSNavigate,
   Outlet as TSOutlet,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterContextProvider,
 } from "@tanstack/react-router";
 import {
   useMemo,
@@ -89,7 +94,7 @@ export function useParams<T extends Record<string, string | undefined> = Record<
 
 // ---------- useSearchParams ----------
 
-export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams), opts?: { replace?: boolean }) => void] {
+export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams), opts?: ({ replace?: boolean }) | undefined) => void] {
   const loc = tsLocation();
   const nav = tsNavigate();
   const router = useRouter();
@@ -97,7 +102,7 @@ export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Re
   const setParams = useCallback(
     (
       init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams),
-      opts?: { replace?: boolean },
+      opts?: ({ replace?: boolean }) | undefined,
     ) => {
       // Functional updaters read the router's live location, not the render
       // snapshot — react-router passes call-time params, and chained updates
@@ -227,3 +232,36 @@ export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavL
     </Link>
   );
 });
+
+// ---------- MemoryRouter (tests) ----------
+// React Router's MemoryRouter equivalent for tests: renders children under a
+// TanStack router backed by memory history, so useLocation/useNavigate/Link
+// inside the tree resolve against initialEntries instead of the browser URL.
+export function MemoryRouter({
+  initialEntries = ["/"],
+  children,
+}: {
+  initialEntries?: string[];
+  children?: ReactNode;
+}) {
+  const router = useMemo(() => {
+    const rootRoute = createRootRoute({ component: () => <>{children}</> });
+    const catchAll = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "$",
+      component: () => null,
+    });
+    const indexRoute = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/",
+      component: () => null,
+    });
+    return createRouter({
+      routeTree: rootRoute.addChildren([indexRoute, catchAll]),
+      history: createMemoryHistory({ initialEntries }),
+    });
+    // Children are captured once: test trees are static.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <RouterContextProvider router={router}>{children}</RouterContextProvider>;
+}
