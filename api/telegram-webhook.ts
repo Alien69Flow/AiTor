@@ -15,6 +15,7 @@ import {
 import { claimUpdate } from "./_shared/update-dedupe.js";
 import { isSupabaseDedupeConfigured } from "./_shared/update-dedupe-supabase.js";
 import { isRedisConfigured } from "./_shared/redis.js";
+import { starsConfig, invoicePayload, validatePreCheckout, parseSuccessfulPayment, offerById } from "./_shared/telegram-stars.js";
 import {
   historyMessages,
   loadThread,
@@ -161,7 +162,7 @@ async function registerWebhook(): Promise<RegistrationState> {
 
   const payload: Record<string, unknown> = {
     url: WEBHOOK_URL,
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "pre_checkout_query"],
     drop_pending_updates: false,
     secret_token: secret,
   };
@@ -232,7 +233,7 @@ function telegramThread(chatId: number): ThreadRef | null {
 // La web abre la Mini App con `?startapp=web` y el terminal vuelve a la web con
 // `?source=telegram`; estos botones inline son la salida hacia la web desde el bot.
 type TelegramInlineButton = { text: string; url: string };
-type TelegramUpdate = { update_id?: (number) | undefined; message?: ({ chat?: { id: number }; text?: string }) | undefinedext?: (string) | undefined } };
+type TelegramUpdate = { update_id?: number; pre_checkout_query?: any; message?: { chat?: { id: number }; from?: { id: number }; text?: string; successful_payment?: any } };
 type TelegramReplyMarkup = { inline_keyboard: TelegramInlineButton[][] };
 
 const BRIDGE_KEYBOARD: TelegramReplyMarkup = {
@@ -731,6 +732,14 @@ function probeKnowledge(): KnowledgeProbe {
 // Default handler
 // ---------------------------------------------------------------------------
 
+
+async function grantStarsPayment(parsed: NonNullable<ReturnType<typeof parseSuccessfulPayment>>): Promise<boolean> {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!key) return false;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/grant_telegram_star_payment`, {method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:`Bearer ${key}`},body:JSON.stringify({p_charge_id:parsed.chargeId,p_provider_charge_id:parsed.providerChargeId,p_telegram_user_id:parsed.telegramUserId,p_offer_id:parsed.offer.id,p_total_xtr:parsed.totalXtr,p_credits:parsed.offer.credits,p_premium_days:parsed.offer.premiumDays})});
+  return r.ok;
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // --- Diagnóstico (GET) ---
   //
@@ -865,7 +874,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).send("OK");
   }
 
-  const message = (body as TelegramUpdate | undefined)?.message;
+  const update = body as TelegramUpdate | undefined;
+  const stars = starsConfig(process.env);
+  if (update?.pre_checkout_query) {
+    const v = validatePreCheckout(stars, update.pre_checkout_query);
+    const canGrant = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    await telegramApi("answerPreCheckoutQuery", {pre_checkout_query_id:update.pre_checkout_query.id, ok:v.ok && canGrant, ...(v.ok && canGrant ? {} : {error_message: v.ok ? "Pagos no disponibles todavía" : v.error})});
+    return res.status(200).send("OK");
+  }
+  const message = update?.message;
+  if (message?.successful_payment && message.chat?.id) {
+    const parsed = parseSuccessfulPayment(stars, message);
+    const granted = parsed ? await grantStarsPayment(parsed) : false;
+    await sendTelegramMessage(message.chat.id, granted ? "✅ Pago Stars confirmado. Tu acceso/créditos quedaron registrados." : "⚠️ Pago recibido pero no pude registrar la entrega. Contacta /paysupport con la hora del pago.");
+    return res.status(200).send("OK");
+  }
   if (!message?.chat?.id || typeof message.text !== "string") {
     // Edits, joins, stickers…: acknowledge so Telegram stops retrying.
     return res.status(200).send("OK");
@@ -909,6 +932,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         undefined,
         { html: true },
       );
+    }
+    else if (command === "/comprar") {
+      if (!stars.enabled || !message.from?.id || !process.env.SUPABASE_SERVICE_ROLE_KEY) await sendTelegramMessage(chatId, "⭐ Compras con Telegram Stars aún no activadas. Revisa /terms y /paysupport.");
+      else {
+        const wanted = text.split(/\s+/)[1]?.toLowerCase();
+        const offer = wanted ? offerById(stars,wanted) : null;
+        if (!offer) await sendTelegramMessage(chatId, "⭐ Elige: /comprar credits o /comprar premium. Antes revisa /terms.");
+        else await telegramApi("sendInvoice", {chat_id:chatId, ...invoicePayload(offer,message.from.id)});
+      }
+    } else if (command === "/terms") {
+      await sendTelegramMessage(chatId, "Términos: acceso/créditos digitales de AiTor en @Alien69Bot se cobran con Telegram Stars (XTR). La entrega se registra tras pago confirmado. Sin promesas de rentabilidad. Soporte: /paysupport.");
+    } else if (command === "/paysupport") {
+      await sendTelegramMessage(chatId, "Soporte de pagos: escribe a 69@AlienFlow.Space con fecha, oferta y hora del pago. No compartas claves ni seed.");
     }
     // === ALERTAS DE PRECIO ===
     else if (command === "/alerta") {

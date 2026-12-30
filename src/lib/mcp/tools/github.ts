@@ -154,7 +154,7 @@ export const githubTools: McpTool[] = [
       const github = port(context);
       try {
         const baseRef = (await github.call({ action: "get_ref", owner, repo: name, branch: base })) as {
-          object?: { sha?: string };
+          object?: ({ sha?: string }) | undefined;
         };
         const baseSha = baseRef?.object?.sha;
         if (!baseSha) throw new Error(`No pude leer la rama ${base}`);

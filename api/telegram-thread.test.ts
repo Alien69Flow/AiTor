@@ -156,7 +156,7 @@ function stubFetch(chat: () => unknown): Captured {
   const captured: Captured = { unexpected: [] };
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: ({ body?: string; headers?: Record<string, string> }) | undefinedring, string>) | undefined }) => {
+    vi.fn(async (url: string, init?: ({ body?: string; headers?: Record<string, string> }) | undefined) => {
       const target = String(url);
 
       if (target.includes("/functions/v1/chat")) {

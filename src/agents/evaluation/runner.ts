@@ -89,7 +89,7 @@ const runCase = async (
     const verdicts = replies.map((reply) => evaluate(evaluationCase.id, assertion, reply, judge));
     const failed = verdicts.find((verdict) => !verdict.passed);
     assertions.push({
-      ...(requirePresent(failed) ?? verdicts[0]),
+      ...(failed ?? requirePresent(verdicts[0])),
       passed: failed === undefined,
     });
   }

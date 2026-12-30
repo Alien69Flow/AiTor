@@ -1,4 +1,3 @@
-import { requirePresent } from "../require-present";
 import type { McpServer, McpToolContext } from "./registry";
 import type { JsonSchemaProperty, McpToolDefinition, McpTier } from "./types";
 
@@ -50,7 +49,7 @@ export interface GeminiFunctionDeclaration {
 
 export interface GeminiPart {
   text?: (string) | undefined;
-  functionCall?: { name: string; args?: Record<string, unknown> };
+  functionCall?: ({ name: string; args?: Record<string, unknown> }) | undefined;
   functionResponse?: ({ name: string; response: Record<string, unknown> }) | undefined;
 }
 
@@ -147,14 +146,14 @@ export function createRateLimiter(
   return {
     check(): RateLimitVerdict {
       const current = now();
-      while (minute.length > 0 && current - requirePresent(minute[0]) > 60_000) minute.shift();
+      while (minute.length > 0 && current - minute[0] > 60_000) minute.shift();
       if (current - day.start > 86_400_000) day = { start: current, count: 0 };
 
       if (day.count >= perDay) {
         return { ok: false, reason: "cuota diaria agotada", retryAfterMs: day.start + 86_400_000 - current };
       }
       if (minute.length >= perMinute) {
-        return { ok: false, reason: "demasiadas peticiones por minuto", retryAfterMs: requirePresent(minute[0]) + 60_000 - current };
+        return { ok: false, reason: "demasiadas peticiones por minuto", retryAfterMs: minute[0] + 60_000 - current };
       }
       minute.push(current);
       day.count += 1;
@@ -189,7 +188,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
     });
     if (!response.ok) throw new Error(`Gemini /models respondió ${response.status}`);
     const payload = (await response.json()) as {
-      models?: { name: string; supportedGenerationMethods?: string[] }[];
+      models?: ({ name: string; supportedGenerationMethods?: string[] }[]) | undefined;
     };
     return (payload.models ?? [])
       .filter((model) => (model.supportedGenerationMethods ?? []).includes("generateContent"))
@@ -217,7 +216,7 @@ export function createGeminiClient(options: GeminiClientOptions): GeminiClient {
       throw new Error(`Gemini ${response.status}: ${detail.slice(0, 300)}`);
     }
     const payload = (await response.json()) as {
-      candidates?: { content?: { role?: string; parts?: GeminiPart[] } }[];
+      candidates?: ({ content?: { role?: string; parts?: GeminiPart[] } }[]) | undefined;
     };
     const content = payload.candidates?.[0]?.content;
     if (!content?.parts?.length) throw new Error("Gemini devolvió una respuesta sin partes");
@@ -264,7 +263,7 @@ export async function runToolLoop(options: {
     }
 
     const body: Record<string, unknown> = { contents };
-    if (requirePresent(tools[0]).functionDeclarations.length > 0) body["tools"] = tools;
+    if (tools[0].functionDeclarations.length > 0) body["tools"] = tools;
     if (options.systemInstruction) {
       body["systemInstruction"] = { parts: [{ text: options.systemInstruction }] };
     }

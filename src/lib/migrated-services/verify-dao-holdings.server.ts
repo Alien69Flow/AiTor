@@ -54,8 +54,7 @@ const handler = (async (req: Request) => {
     });
     if (!valid) return json({ error: "La firma no es válida" }, 401);
 
-    const configured = NFT_ENV.flatMap((k) => parseContracts(process.env[k]));
-    if (configured.length === 0) {
+    const configured = NFT_ENV.flatMap((k) => parseContracts(process.env[k]));    if (configured.length === 0) {
       return json({
         error:
           "Los contratos de los NFTs de la DAO todavía no están configurados. Añádelos para activar Oracle y Quantum.",
@@ -71,8 +70,7 @@ const handler = (async (req: Request) => {
     const tokens: Record<string, string> = {};
     let tokenThresholdMet = false;
     for (const t of TOKEN_ENV) {
-      const entries = parseContracts(process.env[t.key]);
-      for (const c of entries) {
+      const entries = parseContracts(process.env[t.key]);      for (const c of entries) {
         const raw = await balanceOf(c.chain, c.address, address);
         const dec = await decimalsOf(c.chain, c.address);
         const human = Number(raw) / 10 ** dec;

@@ -226,8 +226,8 @@ async function fetchAir(): Promise<{ flights: Flight[]; source: string | null; r
 
 interface DigitrafficLocation {
   mmsi?: (number) | undefined;
-  geometry?: ({ coordinates?: [number, number] }) | undefined | undefined };
-  properties?: ({ mmsi?: number; sog?: number; cog?: number; heading?: number; timestampExternal?: number }) | undefineding?: (number) | undefined; timestampExternal?: (number) | undefined };
+  geometry?: ({ coordinates?: [number, number] }) | undefined;
+  properties?: ({ mmsi?: number; sog?: number; cog?: number; heading?: number; timestampExternal?: number }) | undefined;
 }
 
 interface DigitrafficVessel {

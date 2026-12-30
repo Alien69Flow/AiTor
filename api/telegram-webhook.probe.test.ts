@@ -106,7 +106,7 @@ function stubFetch(chatStatus = 401, chatBody = '{"error":"Provider authenticati
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init?: ({ method?: string }) | undefined | undefined }) => {
+    vi.fn(async (url: string, init?: ({ method?: string }) | undefined) => {
       const method = init?.method ?? "GET";
       calls.push(`${method} ${String(url)}`);
       if (String(url).includes("api.telegram.org")) {

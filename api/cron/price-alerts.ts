@@ -35,7 +35,7 @@ import {
   readQuakes,
   type AlertSnapshot,
 } from "../_shared/alert-sources.js";
-import { gdeltUpstreamUrl, parseGdeltParams } from "../gdelt.js";
+import { gdeltUpstreamUrl, parseGdeltParams } from "../_shared/handlers/gdelt.js";
 import { isRedisConfigured } from "../_shared/redis.js";
 
 export const maxDuration = 30;

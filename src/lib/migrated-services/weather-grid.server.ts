@@ -61,7 +61,7 @@ const handler = (async (req: Request) => {
     }
     
     // Generate 7x7 grid coordinates around center
-    const grid = [];
+    const grid: { lat: number; lon: number }[] = [];
     const step = (GRID_SPREAD * 2) / (GRID_SIZE - 1);
     
     for (let i = 0; i < GRID_SIZE; i++) {

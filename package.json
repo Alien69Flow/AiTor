@@ -68,7 +68,8 @@
     "ajv@^8": "^8.20.0",
     "rolldown": "1.2.1",
     "shell-quote": ">=1.11.0",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "es-toolkit": "^1.53.1"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

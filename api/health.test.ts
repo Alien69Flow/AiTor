@@ -6,7 +6,7 @@
  * que `?compact=1` no filtre detalle, y que el token del bot no salga nunca.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./health";
+import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./_shared/handlers/health";
 
 function mockRes() {
   const headers: Record<string, string> = {};
@@ -220,7 +220,7 @@ describe("/api/health · upstreams", () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string, init?: ({ headers?: Record<string, string> }) | undefined | undefined }) => {
+      vi.fn(async (url: string, init?: ({ headers?: Record<string, string> }) | undefined) => {
         calls.push({ url: String(url), headers: { ...(init?.headers ?? {}) } });
         return String(url).includes("api.telegram.org") ? telegramOk() : chatReport();
       }),

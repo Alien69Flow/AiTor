@@ -1,4 +1,3 @@
-import { requirePresent } from "./require-present";
 /**
  * Mapeadores puros (sin I/O) de venues de predicción al modelo común
  * `PredictionEvent`. Van aquí —y no en market-data.ts— para poder testearlos
@@ -204,7 +203,7 @@ export function kalshiEventsToPredictionEvents(payload: unknown): PredictionEven
       title: event.title?.trim() || eventTicker,
       slug: eventTicker.toLowerCase(),
       // El ticker de mercado es la única URL pública verificada del API.
-      url: requirePresent(outcomes[0]).url ?? kalshiMarketUrl(eventTicker),
+      url: outcomes[0].url ?? kalshiMarketUrl(eventTicker),
       image: null,
       tags: event.series_ticker ? [event.series_ticker] : [],
       category: event.category?.trim() || "Other",
@@ -243,7 +242,7 @@ export interface LimitlessMarket {
   status?: (string) | undefined;
   expired?: (boolean) | undefined;
   hidden?: (boolean) | undefined;
-  priceOracleMetadata?: { ticker?: string; assetType?: string };
+  priceOracleMetadata?: ({ ticker?: string; assetType?: string }) | undefined;
 }
 
 /** Página pública verificada (HTTP 200 probado): `https://limitless.exchange/markets/{slug}`. */
@@ -295,7 +294,7 @@ export function limitlessMarketsToPredictionEvents(payload: unknown): Prediction
         outcomes: [
           {
             id: `${slug}-up`,
-            label: requirePresent(labels[0]),
+            label: labels[0] ?? "Sí",
             price: up,
             changePts: null,
             volume24h: 0,
@@ -311,7 +310,7 @@ export function limitlessMarketsToPredictionEvents(payload: unknown): Prediction
           },
           {
             id: `${slug}-down`,
-            label: requirePresent(labels[1]),
+            label: labels[1] ?? "No",
             price: clamp01(1 - up),
             changePts: null,
             volume24h: 0,

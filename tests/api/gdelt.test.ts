@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import handler, { gdeltUpstreamUrl, parseGdeltParams } from "../../api/gdelt";
+import handler, { gdeltUpstreamUrl, parseGdeltParams } from "../../api/_shared/handlers/gdelt";
 
 /**
  * `/api/gdelt` nace de un diagnóstico que parecía CORS y no lo era: `DOC 2.0`
@@ -142,7 +142,7 @@ describe("respuesta del proxy", () => {
         return fresh;
       },
     }));
-    const { default: cachedHandler } = await import("../../api/gdelt");
+    const { default: cachedHandler } = await import("../../api/_shared/handlers/gdelt");
 
     const fetchMock = vi.fn(async () => new Response(geoJson, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

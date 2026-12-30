@@ -108,7 +108,7 @@ describe("reactor de pares", () => {
       const round = reactorRound(seed, seed % REACTOR_ROUNDS);
       expect(round.options).toHaveLength(REACTOR_OPTIONS);
       expect(round.answer[0] + round.answer[1]).toBe(round.target);
-      const validas = [];
+      const validas: number[][] = [];
       for (let i = 0; i < round.options.length; i++) {
         for (let j = i + 1; j < round.options.length; j++) {
           if (requirePresent(round.options[i]) + requirePresent(round.options[j]) === round.target) validas.push([i, j]);
