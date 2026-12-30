@@ -1,4 +1,4 @@
-import { requirePresent } from "../src/lib/require-present";
+import { requirePresent } from "./_shared/require-present.js";
 /**
  * `POST /api/mcp` — servidor MCP de AI-TOR en Vercel.
  *

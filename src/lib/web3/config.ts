@@ -16,11 +16,12 @@ export const wagmiAdapter = new WagmiAdapter({
 export const wagmiConfig = wagmiAdapter.wagmiConfig;
 
 let initialized = false;
+let appKit: ReturnType<typeof createAppKit> | undefined;
 
 export function initAppKit() {
   if (typeof window === "undefined" || initialized) return;
   initialized = true;
-  createAppKit({
+  appKit = createAppKit({
     adapters: [Object.assign(wagmiAdapter, {namespace: "eip155" as const, adapterType: wagmiAdapter.adapterType ?? "wagmi"})],
     networks,
     projectId: REOWN_PROJECT_ID,
@@ -38,4 +39,9 @@ export function initAppKit() {
       "--w3m-border-radius-master": "2px",
     },
   });
+}
+
+export function openWalletModal(options?: Parameters<NonNullable<typeof appKit>["open"]>[0]) {
+  initAppKit();
+  return appKit?.open(options);
 }

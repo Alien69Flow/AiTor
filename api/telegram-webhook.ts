@@ -232,7 +232,7 @@ function telegramThread(chatId: number): ThreadRef | null {
 // La web abre la Mini App con `?startapp=web` y el terminal vuelve a la web con
 // `?source=telegram`; estos botones inline son la salida hacia la web desde el bot.
 type TelegramInlineButton = { text: string; url: string };
-type TelegramUpdate = { update_id?: (number) | undefined; message?: ({ chat?: { id: number }; text?: string }) | undefinedext?: (string) | undefined } };
+type TelegramUpdate = { update_id?: number; message?: { chat?: { id: number }; text?: string } };
 type TelegramReplyMarkup = { inline_keyboard: TelegramInlineButton[][] };
 
 const BRIDGE_KEYBOARD: TelegramReplyMarkup = {
@@ -500,19 +500,6 @@ async function createManusTask(chatId: number, prompt: string): Promise<{ ok: bo
 // `vacia`), y el texto del error pasa por un filtro que tapa credenciales.
 
 type KeyKind = "jwt" | "publishable" | "otra" | "vacia";
-
-interface ChatProbeAttempt {
-  via: string;
-  sent: string;
-  status: number | null;
-  ok: boolean;
-  ms: number | null;
-  contentType: string | null;
-  bytes: number | null;
-  /** Primeras letras del error, con cualquier credencial sustituida. */
-  errorHead: string | null;
-  hint: string;
-}
 
 interface ChatProbe {
   host: string;

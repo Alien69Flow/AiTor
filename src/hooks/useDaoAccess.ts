@@ -1,7 +1,7 @@
 import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { authClient } from "@/integrations/supabase/client";
 
 export interface HoldingsResult {

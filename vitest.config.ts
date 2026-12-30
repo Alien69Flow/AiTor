@@ -7,8 +7,11 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    setupFiles: ["./src/test/setup.ts", "./vitest.setup.ts"],
+    environmentOptions: {jsdom: {url: "http://localhost/"}},
+    restoreMocks: true,
+    testTimeout: 15000,
+    include: ["src/**/*.{test,spec}.{ts,tsx}", "tests/**/*.test.{ts,tsx}", "api/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "supabase/functions/_shared/**/*.test.ts"],
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },

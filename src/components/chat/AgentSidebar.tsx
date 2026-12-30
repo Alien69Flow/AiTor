@@ -11,7 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMoltbook } from "@/hooks/useMoltbook";
 import { useTier } from "@/hooks/useTier";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { useAccount } from "wagmi";
 import { MOLTBOOK_AGENT } from "@/lib/moltbook-config";
 import { Progress } from "@/components/ui/progress";
