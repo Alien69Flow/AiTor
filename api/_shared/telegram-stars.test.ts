@@ -39,4 +39,11 @@ describe("Telegram Stars",()=>{
   expect(parseSuccessfulPayment(c,{...m,successful_payment:{...m.successful_payment,total_amount:250}})).toBeNull();
   expect(parseSuccessfulPayment(c,{...m,successful_payment:{...m.successful_payment,currency:"EUR"}})).toBeNull();
  });
+ it("reintento tras cambio de precio entrega los términos aceptados",()=>{
+  const changed=starsConfig({...env,TELEGRAM_STARS_CREDITS_PRICE_XTR:"80",TELEGRAM_STARS_CREDITS_AMOUNT:"200"});
+  const m={from:{id:42},successful_payment:{currency:"XTR",total_amount:50,invoice_payload:"aitor-stars:v2:credits:42:50:100:0",telegram_payment_charge_id:"ch_2"}};
+  const parsed=parseSuccessfulPayment(changed,m);
+  expect(parsed?.offer.priceXtr).toBe(50);
+  expect(parsed?.offer.credits).toBe(100);
+ });
 });

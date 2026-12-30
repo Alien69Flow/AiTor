@@ -49,7 +49,7 @@ Cabecera `x-api-key` contra `MUSE_OPERATOR_KEY`:
 En Vercel (Production), proyecto de AiTor:
 
 - `MUSE_OPERATOR_KEY` — la clave de arriba.
-- `SUPABASE_URL` — proyecto de identidad/base de datos (el de `profiles`),
+- `AUTH_SUPABASE_URL` — proyecto de identidad/base de datos (el de `profiles`),
   no el de Edge Functions.
 - `SUPABASE_SERVICE_ROLE_KEY` — solo servidor; nunca en el bundle ni en
   variables con prefijo `VITE_`.

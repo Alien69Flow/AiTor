@@ -93,7 +93,7 @@ export interface SupabaseStoreConfig {
 export function supabaseStoreConfig(
   env: Record<string, string | undefined> = process.env,
 ): SupabaseStoreConfig | null {
-  const url = (env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const url = (env.AUTH_SUPABASE_URL || env.VITE_AUTH_SUPABASE_URL || "").trim().replace(/\/+$/, "");
   const serviceRoleKey = (env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!url || !serviceRoleKey) return null;
   // La URL debe ser HTTPS: la service role viaja en cabecera en cada llamada.

@@ -11,10 +11,15 @@ export function starsConfig(env: Record<string,string|undefined>): StarsConfig {
 }
 export const offerById = (c: StarsConfig, id: string) => c.offers.find(o=>o.id===id) ?? null;
 export function invoicePayload(offer: StarsOffer, telegramUserId: number) {
-  return { title: offer.title, description: offer.description, payload: `aitor-stars:v1:${offer.id}:${telegramUserId}`, currency: "XTR", prices: [{label: offer.title, amount: offer.priceXtr}] };
+  return { title: offer.title, description: offer.description, payload: `aitor-stars:v2:${offer.id}:${telegramUserId}:${offer.priceXtr}:${offer.credits}:${offer.premiumDays}`, currency: "XTR", prices: [{label: offer.title, amount: offer.priceXtr}] };
 }
-export function parsePayload(payload: unknown): {offerId:string; telegramUserId:number} | null {
+export function parsePayload(payload: unknown): {offerId:string; telegramUserId:number; terms?: {priceXtr:number; credits:number; premiumDays:number}} | null {
   if (typeof payload !== "string") return null;
+  // v2 fija los términos aceptados en la factura: un cambio de precio o de
+  // cantidad posterior no puede rechazar ni recortar una entrega ya pagada
+  // cuando Telegram reintenta el webhook.
+  const v2 = /^aitor-stars:v2:(credits|premium):([1-9]\d*):([1-9]\d*):(\d+):(\d+)$/.exec(payload);
+  if (v2) return {offerId:v2[1], telegramUserId:Number(v2[2]), terms:{priceXtr:Number(v2[3]), credits:Number(v2[4]), premiumDays:Number(v2[5])}};
   const m = /^aitor-stars:v1:(credits|premium):([1-9]\d*)$/.exec(payload);
   return m ? {offerId:m[1], telegramUserId:Number(m[2])} : null;
 }
@@ -29,7 +34,10 @@ export function validatePreCheckout(c: StarsConfig, q: any): {ok:true; offer:Sta
 export function parseSuccessfulPayment(c: StarsConfig, message: any) {
   const pay = message?.successful_payment; const p = parsePayload(pay?.invoice_payload);
   if (!p || pay?.currency !== "XTR" || !pay?.telegram_payment_charge_id) return null;
-  const offer = offerById(c,p.offerId);
+  const current = offerById(c,p.offerId);
+  const offer = p.terms
+    ? { id:p.offerId, title:current?.title ?? p.offerId, description:current?.description ?? "", credits:p.terms.credits, premiumDays:p.terms.premiumDays, priceXtr:p.terms.priceXtr }
+    : current;
   if (!offer || pay.total_amount !== offer.priceXtr || message?.from?.id !== p.telegramUserId) return null;
   return { offer, telegramUserId:p.telegramUserId, chargeId:String(pay.telegram_payment_charge_id), providerChargeId: pay.provider_payment_charge_id ? String(pay.provider_payment_charge_id) : null, totalXtr:pay.total_amount };
 }
