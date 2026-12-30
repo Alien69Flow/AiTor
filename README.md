@@ -8,6 +8,8 @@
 
 Ai Tor es el núcleo de **AlienFlowSpace DAO**: una terminal web con siete módulos —agentes, UAP, cosmos, globo táctico, mercados, juegos y sistema— más un bot de Telegram que responde con conocimiento curado y memoria de hilo.
 
+> **Nota:** La terminal tiene siete módulos; el chat de Contact muestra seis públicos sin System.
+
 > **El estado real de cada pieza está en [ROADMAP.md](ROADMAP.md).** Es la única fuente de verdad: si algo no está ✅ allí, no cuenta como hecho. Este README describe qué hay, dónde vive y qué no hay todavía.
 
 - **Web:** <https://aitor.alienflow.space>
