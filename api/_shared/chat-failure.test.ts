@@ -145,7 +145,7 @@ describe("ninguna lectura devuelve una credencial", () => {
     expect(message).not.toContain(JWT);
     expect(message).not.toContain(PUBLISHABLE);
     expect(message).not.toContain("VITE_");
-    expect(message).not.toContain("LOVABLE_API_KEY");
+    expect(message).not.toContain("GEMINI_API_KEY");
   });
 });
 
@@ -196,11 +196,11 @@ describe("las dos lecturas salen de la misma clasificación", () => {
     const provider = classifyChatFailure(401, "Provider authentication failed");
 
     expect(chatFailureDetail(gateway)).toContain("VITE_SUPABASE_ANON_KEY");
-    expect(chatFailureDetail(provider)).toContain("LOVABLE_API_KEY");
+    expect(chatFailureDetail(provider)).toContain("GEMINI_API_KEY");
 
     for (const text of [chatFailureMessage(gateway), chatFailureMessage(provider)]) {
       expect(text).not.toContain("VITE_");
-      expect(text).not.toContain("LOVABLE_API_KEY");
+      expect(text).not.toContain("GEMINI_API_KEY");
     }
   });
 

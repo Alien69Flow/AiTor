@@ -677,7 +677,7 @@ async function runChatProbe(paid: boolean): Promise<ChatProbe> {
   const conclusion = working
     ? `chat responde (${working.via}): el fallo está en el webhook, no en el chat`
     : paid && paidAttempts.length > 0 && paidAttempts.every((attempt) => attempt.status === 401)
-      ? "chat rechaza la credencial en las dos formas: mira la clave del proveedor de IA (LOVABLE_API_KEY)"
+      ? "chat rechaza la credencial en las dos formas: mira la clave del proveedor de IA (GEMINI_API_KEY)"
       : health.status === 401
         ? "el gateway rechaza incluso el informe de salud: la clave de Supabase no vale"
         : health.ok && paidAttempts.length > 0

@@ -1376,7 +1376,7 @@ export function CesiumGlobe({
     });
 
     ARC_PAIRS.forEach(([a, b], arcIdx) => {
-      if (!a || !b) return;
+      if (a === undefined || b === undefined) return;
       const start = HOTSPOT_DATA[a], end = HOTSPOT_DATA[b];
       if (!start || !end) return;
       const arcPoints: Cartesian3[] = [];

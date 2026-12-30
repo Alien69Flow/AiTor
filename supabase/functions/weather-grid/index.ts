@@ -29,6 +29,9 @@ const DEFAULT_CENTER = { lat: 41.6561, lon: -0.8773 };
 const GRID_SIZE = 7; // 7x7 grid
 const GRID_SPREAD = 2.0; // degrees spread in each direction
 
+// Una rejilla son 49 llamadas: caché 10 min por centro redondeado para no
+// agotar el límite gratuito de 60/min con recargas del globo.
+const gridCache = new Map<string, { at: number; body: string }>();
 const KEY = Deno.env.get("OPENWEATHER_API_KEY");
 
 Deno.serve(async (req) => {
@@ -60,6 +63,11 @@ Deno.serve(async (req) => {
       // Body parsing failed, use default
     }
     
+    const gridKey = `${center.lat.toFixed(1)},${center.lon.toFixed(1)}`;
+    const cachedGrid = gridCache.get(gridKey);
+    if (cachedGrid && Date.now() - cachedGrid.at < 600_000) {
+      return new Response(cachedGrid.body, { headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" } });
+    }
     // Generate 7x7 grid coordinates around center
     const grid = [];
     const step = (GRID_SPREAD * 2) / (GRID_SIZE - 1);
@@ -130,15 +138,17 @@ Deno.serve(async (req) => {
       centerCity: validData[24]?.cityName ?? null,
     };
     
-    return new Response(JSON.stringify({
+    const gridBody = JSON.stringify({
       gridSize: GRID_SIZE,
       center,
       spread: GRID_SPREAD,
       grid: validData,
       stats,
       timestamp: new Date().toISOString(),
-    }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
+    });
+    gridCache.set(gridKey, { at: Date.now(), body: gridBody });
+    return new Response(gridBody, {
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" },
     });
     
   } catch (err) {
