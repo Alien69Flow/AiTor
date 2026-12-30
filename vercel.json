@@ -17,6 +17,7 @@
     { "source": "/api/health", "destination": "/api/system?route=health" },
     { "source": "/api/csp-report", "destination": "/api/system?route=csp-report" },
     { "source": "/api/voice-session", "destination": "/api/system?route=voice-session" },
+    { "source": "/api/cron/price-alerts", "destination": "/api/system?route=price-alerts" },
     { "source": "/api/bitnodes", "destination": "/api/data?route=bitnodes" },
     { "source": "/api/gdelt", "destination": "/api/data?route=gdelt" },
     {
@@ -36,7 +37,7 @@
       "maxDuration": 25
     },
     "api/system.ts": {
-      "maxDuration": 15
+      "maxDuration": 30
     }
   },
   "headers": [

@@ -220,7 +220,7 @@ describe("/api/health · upstreams", () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string, init?: ({ headers?: Record<string, string> }) | undefined) => {
+      vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
         calls.push({ url: String(url), headers: { ...(init?.headers ?? {}) } });
         return String(url).includes("api.telegram.org") ? telegramOk() : chatReport();
       }),

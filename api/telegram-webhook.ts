@@ -733,11 +733,25 @@ function probeKnowledge(): KnowledgeProbe {
 // ---------------------------------------------------------------------------
 
 
+// La entrega Stars vive en el proyecto de identidad/base de datos (donde
+// están profiles y las migraciones), no en el proyecto de chat de
+// SUPABASE_URL: compartir esa URL mandaba los grants al proyecto equivocado.
+function starsDbUrl(): string {
+  return (process.env.AUTH_SUPABASE_URL || process.env.VITE_AUTH_SUPABASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+}
+
 async function grantStarsPayment(parsed: NonNullable<ReturnType<typeof parseSuccessfulPayment>>): Promise<boolean> {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!key) return false;
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/grant_telegram_star_payment`, {method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:`Bearer ${key}`},body:JSON.stringify({p_charge_id:parsed.chargeId,p_provider_charge_id:parsed.providerChargeId,p_telegram_user_id:parsed.telegramUserId,p_offer_id:parsed.offer.id,p_total_xtr:parsed.totalXtr,p_credits:parsed.offer.credits,p_premium_days:parsed.offer.premiumDays})});
-  return r.ok;
+  const dbUrl = starsDbUrl();
+  if (!key || !dbUrl) return false;
+  try {
+    const r = await fetch(`${dbUrl}/rest/v1/rpc/grant_telegram_star_payment`, {method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:`Bearer ${key}`},body:JSON.stringify({p_charge_id:parsed.chargeId,p_provider_charge_id:parsed.providerChargeId,p_telegram_user_id:parsed.telegramUserId,p_offer_id:parsed.offer.id,p_total_xtr:parsed.totalXtr,p_credits:parsed.offer.credits,p_premium_days:parsed.offer.premiumDays})});
+    return r.ok;
+  } catch {
+    return false;
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -864,21 +878,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  // Telegram reintenta la entrega si el webhook tarda o si la respuesta le
-  // parece un fallo. Sin reserva por `update_id` el mismo mensaje se contesta
-  // dos veces, se cobra dos veces al modelo y, con la memoria del hilo, deja
-  // el turno duplicado. Se reserva antes de procesar; `claimUpdate` no lanza.
-  const updateId = (body as TelegramUpdate | undefined)?.update_id;
-  if (typeof updateId === "number" && !(await claimUpdate(updateId))) {
-    console.warn(`[telegram] update ${updateId} ya procesado: se ignora el reintento`);
-    return res.status(200).send("OK");
-  }
-
   const update = body as TelegramUpdate | undefined;
   const stars = starsConfig(process.env);
+  // Los pagos van ANTES de la reserva por update_id: si la entrega falla y
+  // respondemos 500, Telegram reintenta y el charge_id hace el grant
+  // idempotente. Reservar primero convertiría el reintento en «duplicado» y
+  // el comprador se quedaría sin entrega.
   if (update?.pre_checkout_query) {
     const v = validatePreCheckout(stars, update.pre_checkout_query);
-    const canGrant = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const canGrant = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY && starsDbUrl());
     await telegramApi("answerPreCheckoutQuery", {pre_checkout_query_id:update.pre_checkout_query.id, ok:v.ok && canGrant, ...(v.ok && canGrant ? {} : {error_message: v.ok ? "Pagos no disponibles todavía" : v.error})});
     return res.status(200).send("OK");
   }
@@ -886,7 +894,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (message?.successful_payment && message.chat?.id) {
     const parsed = parseSuccessfulPayment(stars, message);
     const granted = parsed ? await grantStarsPayment(parsed) : false;
-    await sendTelegramMessage(message.chat.id, granted ? "✅ Pago Stars confirmado. Tu acceso/créditos quedaron registrados." : "⚠️ Pago recibido pero no pude registrar la entrega. Contacta /paysupport con la hora del pago.");
+    if (!granted) {
+      console.error("[telegram] grant Stars no registrado; 500 para que Telegram reintente");
+      return res.status(500).send("grant failed");
+    }
+    await sendTelegramMessage(message.chat.id, "✅ Pago Stars confirmado. Tu acceso/créditos quedaron registrados.");
+    return res.status(200).send("OK");
+  }
+
+  // Telegram reintenta la entrega si el webhook tarda o si la respuesta le
+  // parece un fallo. Sin reserva por `update_id` el mismo mensaje se contesta
+  // dos veces, se cobra dos veces al modelo y, con la memoria del hilo, deja
+  // el turno duplicado. Se reserva antes de procesar; `claimUpdate` no lanza.
+  const updateId = update?.update_id;
+  if (typeof updateId === "number" && !(await claimUpdate(updateId))) {
+    console.warn(`[telegram] update ${updateId} ya procesado: se ignora el reintento`);
     return res.status(200).send("OK");
   }
   if (!message?.chat?.id || typeof message.text !== "string") {

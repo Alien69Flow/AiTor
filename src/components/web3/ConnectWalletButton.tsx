@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { useAccount } from "wagmi";
 
 export function ConnectWalletButton() {

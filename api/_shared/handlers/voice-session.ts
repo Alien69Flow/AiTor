@@ -5,7 +5,8 @@
  */
 import { applyCors } from "../cors.js";
 import { sendJson } from "../http.js";
-import type { ApiRequest, ApiResponse } from "../types.js";
+import { checkRateLimit } from "../rate-limit.js";
+import { header, type ApiRequest, type ApiResponse } from "../types.js";
 
 export type FetchLike = typeof fetch;
 
@@ -29,6 +30,40 @@ export async function voiceSession(
     }, { cache: "no-store" });
     return;
   }
+  // La URL firmada gasta la cuota de voz del despliegue: solo con sesión
+  // verificada del proyecto de identidad y con límite por usuario. CORS no
+  // detiene a un cliente que omite Origin, así que no es la defensa.
+  const authUrl = (env.AUTH_SUPABASE_URL || env.VITE_AUTH_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const authKey = (env.AUTH_SUPABASE_PUBLISHABLE_KEY || env.VITE_AUTH_SUPABASE_PUBLISHABLE_KEY || "").trim();
+  const token = header(req, "authorization").replace(/^Bearer\s+/i, "").trim();
+  if (!authUrl || !authKey || !token) {
+    sendJson(req, res, 401, { configured: true, error: "Sesión requerida" }, { cache: "no-store" });
+    return;
+  }
+  let userId = "";
+  try {
+    const who = await fetchImpl(`${authUrl}/auth/v1/user`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: authKey },
+    });
+    if (who.ok) {
+      const user = (await who.json()) as { id?: unknown };
+      if (typeof user.id === "string") userId = user.id;
+    }
+  } catch {
+    userId = "";
+  }
+  if (!userId) {
+    sendJson(req, res, 401, { configured: true, error: "Sesión no válida" }, { cache: "no-store" });
+    return;
+  }
+  const allowed = await checkRateLimit(req, res, {
+    name: "voice-session",
+    limit: 5,
+    windowSec: 3600,
+    failClosed: true,
+    identifier: userId,
+  });
+  if (!allowed) return;
   try {
     const upstream = await fetchImpl(
       `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agentId)}`,

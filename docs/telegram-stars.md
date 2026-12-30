@@ -24,7 +24,7 @@ TELEGRAM_STARS_PREMIUM_DAYS=30
 ## Activación tras revisión
 
 1. Aplicar la migración en el Supabase propio.
-2. Configurar `SUPABASE_SERVICE_ROLE_KEY` solo en el servidor de Vercel, nunca con prefijo `VITE_` ni en chats.
+2. Configurar `SUPABASE_SERVICE_ROLE_KEY` y `AUTH_SUPABASE_URL` (proyecto de identidad/base de datos, distinto del proyecto de chat de `SUPABASE_URL`) solo en el servidor de Vercel, nunca con prefijo `VITE_` ni en chats. Si la entrega no se registra, el webhook responde 500 para que Telegram reintente; el `charge_id` hace el grant idempotente.
 3. Configurar en Vercel las cinco variables Stars anteriores.
 4. Revisar el diff y obtener el OK exacto de Aitor para push, PR, merge y despliegue.
 5. Solo al final, poner `TELEGRAM_STARS_ENABLED=true` y re-registrar el webhook para recibir `pre_checkout_query`.

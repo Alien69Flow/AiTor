@@ -104,18 +104,18 @@ function noToolsBlock(failure: AgentTurnFailure): string {
 }
 
 export function useChat() {
-  const [messages, setMessages] = useState<Message[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved) as Array<Omit<Message, "timestamp"> & { timestamp: string | number }>;
-        return parsed.map((message) => ({ ...message, timestamp: new Date(message.timestamp) }));
-      } catch {
-        return [];
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [historyReady, setHistoryReady] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Array<Omit<Message, "timestamp"> & {timestamp: string | number}>;
+        setMessages(parsed.map(message => ({...message, timestamp: new Date(message.timestamp)})));
       }
-    }
-    return [];
-  });
+    } catch { /* Storage can be unavailable; the current chat remains usable. */ }
+    setHistoryReady(true);
+  }, []);
 
   const [isLoading, setIsLoading] = useState(false);
   /**
@@ -129,13 +129,14 @@ export function useChat() {
     // Las imágenes van como data URLs de uno o dos megas: guardarlas llena el
     // almacenamiento del navegador y la siguiente carga revienta al parsear un
     // JSON a medias. Se conservan en la sesión viva y no en disco.
+    if (!historyReady) return;
     const persistable = messages.map(({ images: _images, ...rest }) => rest);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
     } catch {
       // Cuota llena: se conserva el historial en memoria antes que romper el chat.
     }
-  }, [messages]);
+  }, [messages, historyReady]);
 
   const sendMessage = useCallback(
     async (content: string, model: string, imageData?: (string) | undefined) => {

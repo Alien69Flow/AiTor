@@ -1,7 +1,7 @@
 import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Sign-in with Ethereum: wallet signature -> real backend session. */

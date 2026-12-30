@@ -379,7 +379,7 @@ interface CesiumGlobeProps {
   /** NOAA Ovation aurora mesh cells. */
   auroraCells?: ({ lat: number; lon: number; probability: number }[]) | undefined;
   /** NASA FIRMS active fire detections. */
-  fires?: ({ id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string }[]) | undefined;  /** TeleGeography submarine cables. */
+  fires?: ({ id: string; lat: number; lon: number; brightness: number; confidence: string; source?: string | undefined }[]) | undefined;  /** TeleGeography submarine cables. */
   cables?: ({ id: string; name: string; color: string; paths: [number, number][][] }[]) | undefined;
   /** Nodos Bitcoin alcanzables, un punto por país con su recuento. */
   bitcoinNodes?: ({ id: string; lat: number; lon: number; country: string; count: number }[]) | undefined;
@@ -1106,7 +1106,7 @@ export function CesiumGlobe({
         const ringLat = lat + (lat > 0 ? -ring * 3 : ring-3 * 3);
         const entityId = `aurora-${suffix}-${ring}`;
         const baseRadius = 400000 + ring-3 * 200000;
-        const color = colors[ring];
+        const color = colors[ring] ?? "#00FFCC";
         const pulse = makePulsePair(startTime, 6000, 0.15, ring);
 
         viewer.entities.add({
@@ -1211,7 +1211,7 @@ export function CesiumGlobe({
           scaleByDistance: new NearFarScalar(1e6, 1.1, 1e8, 0.35),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
         },
-        label: q.magnitude >= 4.5 ? {
+        ...(q.magnitude >= 4.5 ? { label: {
           text: `${q.magnitude.toFixed(1)}`,
           font: "9px monospace",
           fillColor: Color.fromCssColorString("#FF4444"),
@@ -1222,7 +1222,7 @@ export function CesiumGlobe({
           pixelOffset: new Cartesian2(0, -8),
           scaleByDistance: new NearFarScalar(1e6, 0.8, 1e8, 0.2),
           disableDepthTestDistance: Number.POSITIVE_INFINITY,
-        } : undefined,
+        } } : {}),
         properties: eventPayload({
           lat: q.lat, lon: q.lon, location: q.place || "Earthquake",
           description: `Magnitude ${q.magnitude.toFixed(1)} · depth ${q.depth} km`,
@@ -1376,8 +1376,9 @@ export function CesiumGlobe({
     });
 
     ARC_PAIRS.forEach(([a, b], arcIdx) => {
-      if (!HOTSPOT_DATA[a] || !HOTSPOT_DATA[b]) return;
+      if (!a || !b) return;
       const start = HOTSPOT_DATA[a], end = HOTSPOT_DATA[b];
+      if (!start || !end) return;
       const arcPoints: Cartesian3[] = [];
       for (let i = 0; i <= 50; i++) {
         const t = i / 50;
@@ -1533,7 +1534,7 @@ export function CesiumGlobe({
             category: "aircraft",
             description:
               `${group.items.length} aeronaves en esta zona · altitud media ${Math.round(averageAltitude)} m` +
-              ` · ${group.items[0].flight.callsign || group.items[0].flight.icao24} y otros`,
+              ` · ${group.items[0]?.flight.callsign || group.items[0]?.flight.icao24} y otros`,
           },
         }));
         flightEntityIdsRef.current.push(entityId);
@@ -1684,7 +1685,7 @@ export function CesiumGlobe({
             type: "ship",
             source: "VesselFinder / AIS",
             category: "logistics",
-            description: `${group.items.length} buques en esta zona · ${group.items[0].ship.name || group.items[0].ship.type} y otros`,
+            description: `${group.items.length} buques en esta zona · ${group.items[0]?.ship.name || group.items[0]?.ship.type} y otros`,
           },
         }));
         shipEntityIdsRef.current.push(entityId);
@@ -1952,7 +1953,8 @@ export function CesiumGlobe({
               disableDepthTestDistance: Number.POSITIVE_INFINITY,
             },
             label: drawLabel(color, `${icon} ${name}`),
-            properties: payload ? ({ sightingData: JSON.stringify(payload) } as PlainEntityProperties) : undefined,          });
+            ...(payload ? { properties: { sightingData: JSON.stringify(payload) } as PlainEntityProperties } : {}),
+          });
           pointIds.push(id);
           continue;
         }
@@ -1966,7 +1968,7 @@ export function CesiumGlobe({
           if (entry) entry.count += 1;
           else weight.set(member.icon, { color: member.color, icon: member.icon, count: 1 });
         }
-        const dominant = [...weight.values()].sort((a, b) => b.count - a.count)[0];
+        const dominant = [...weight.values()].sort((a, b) => b.count - a.count)[0] ?? { color: "#FFD700", icon: "◈", count: 0 };
         const icon = weight.size === 1 ? dominant.icon : "◈";
         const base = members.find((member) => member.payload)?.payload ?? {};
         const names = members.slice(0, 5).map((member) => member.name).join(" · ");
@@ -2317,7 +2319,7 @@ export function CesiumGlobe({
             type: "fire",
             payload: {
               type: "fire",
-              source: group.items[0].source ?? "NASA FIRMS (VIIRS)",
+              source: group.items[0]?.source ?? "NASA FIRMS (VIIRS)",
               category: "conflict",
               severity: "high",
               description: `${group.items.length} focos térmicos en esta zona · brillo medio ${average} K`,
@@ -2414,7 +2416,7 @@ export function CesiumGlobe({
               source: "GDELT",
               category: "intel",
               severity: "medium",
-              description: `${group.items.length} noticias geolocalizadas en esta zona · ${group.items[0].domain} y otros medios`,
+              description: `${group.items.length} noticias geolocalizadas en esta zona · ${group.items[0]?.domain ?? "GDELT"} y otros medios`,
             },
           }));
           track(id);

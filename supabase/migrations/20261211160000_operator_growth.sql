@@ -67,7 +67,7 @@ create table if not exists public.content_proposals (
                   check (char_length(idempotency_key) between 1 and 128),
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now(),
-  check (approved_at is null or status in ('approved', 'scheduled', 'published'))
+  check (approved_at is null or status in ('approved', 'scheduled', 'published', 'expired'))
 );
 
 comment on table public.content_proposals is

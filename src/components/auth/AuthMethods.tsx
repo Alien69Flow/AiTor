@@ -369,7 +369,7 @@ export function AuthMethods({
     if (directMode === "password") {
       const validation = authSchema.safeParse({ email, password });
       if (!validation.success) {
-        toast.error(validation.error.errors[0].message);
+        toast.error(validation.error.errors[0]?.message ?? "Datos no válidos");
         return;
       }
       setPending("email");
@@ -405,7 +405,7 @@ export function AuthMethods({
       if (directMode === "magic") {
         const check = authSchema.shape.email.safeParse(email);
         if (!check.success) {
-          toast.error(check.error.errors[0].message);
+          toast.error(check.error.errors[0]?.message ?? "Email no válido");
           return;
         }
         if (await sendMagicLink(email)) track("signup_started", { method: "magic_link" });

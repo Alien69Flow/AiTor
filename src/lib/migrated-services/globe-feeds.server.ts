@@ -46,7 +46,7 @@ async function firms(country: string) {
   if (!res.ok) throw new Error(`FIRMS ${res.status}`);
   const csv = await res.text();
   const [head, ...rows] = csv.trim().split("\n");
-  const cols = head.split(",").map((c) => c.trim());
+  const cols = (head ?? "").split(",").map((c) => c.trim());
   const idx = (n: string) => cols.indexOf(n);
 
   const fires = rows.slice(0, 800).map((line, i) => {

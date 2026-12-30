@@ -252,7 +252,7 @@ async function runCode(): Promise<string | null> {
 
   const byTop = new Map<string, number>();
   for (const entry of blobs) {
-    const top = entry.path.includes("/") ? entry.path.split("/")[0] : "(raíz)";
+    const top = entry.path.includes("/") ? (entry.path.split("/")[0] ?? "(raíz)") : "(raíz)";
     byTop.set(top, (byTop.get(top) ?? 0) + 1);
   }
   const folders = [...byTop.entries()]

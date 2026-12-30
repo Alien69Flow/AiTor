@@ -203,7 +203,7 @@ export function kalshiEventsToPredictionEvents(payload: unknown): PredictionEven
       title: event.title?.trim() || eventTicker,
       slug: eventTicker.toLowerCase(),
       // El ticker de mercado es la única URL pública verificada del API.
-      url: outcomes[0].url ?? kalshiMarketUrl(eventTicker),
+      url: outcomes[0]?.url ?? kalshiMarketUrl(eventTicker),
       image: null,
       tags: event.series_ticker ? [event.series_ticker] : [],
       category: event.category?.trim() || "Other",

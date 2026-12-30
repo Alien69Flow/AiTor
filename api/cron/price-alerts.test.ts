@@ -35,7 +35,7 @@ vi.mock("../_shared/redis.js", () => ({
   },
 }));
 
-import handler from "./price-alerts";
+import handler from "../_shared/handlers/price-alerts";
 
 const THREAD = "tg_abc123";
 const CHAT = 4242;

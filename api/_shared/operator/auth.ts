@@ -11,7 +11,7 @@
  * secreto de verdad. La respuesta al cliente es siempre el mismo 401
  * genérico: distinguir «no configurada» de «incorrecta» regala información.
  */
-import { createHash, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 /** Mínimo para que la clave sea un secreto y no una contraseña de juguete. */
 export const MIN_OPERATOR_KEY_LENGTH = 32;
@@ -50,14 +50,18 @@ export function isOperatorConfigured(
 }
 
 /**
- * Comparación en tiempo constante sobre hashes: `timingSafeEqual` exige la
+ * Comparación en tiempo constante con HMAC: `timingSafeEqual` exige la
  * misma longitud, y comparar longitudes primero filtraría el tamaño de la
- * clave por el tiempo de respuesta.
+ * clave por el tiempo de respuesta. La clave esperada actúa como clave
+ * HMAC y la aportada como mensaje; no se almacena ningún hash y la clave
+ * del operador es un secreto aleatorio de alta entropía (mínimo 32
+ * caracteres, ver `configuredOperatorKey`), no una contraseña de usuario,
+ * así que no aplica un KDF lento de contraseñas.
  */
 export function safeKeyEqual(provided: string, expected: string): boolean {
   if (!provided || !expected) return false;
-  const a = createHash("sha256").update(provided).digest();
-  const b = createHash("sha256").update(expected).digest();
+  const a = createHmac("sha256", expected).update(provided).digest();
+  const b = createHmac("sha256", expected).update(expected).digest();
   return timingSafeEqual(a, b);
 }
 

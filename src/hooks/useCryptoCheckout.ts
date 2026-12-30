@@ -2,7 +2,7 @@ import { invokeService } from "@/lib/service-client";
 import { useCallback, useState } from "react";
 import { parseUnits } from "viem";
 import { useAccount, useSwitchChain, useWriteContract } from "wagmi";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { authClient } from "@/integrations/supabase/client";
 import { classifyError, track } from "@/lib/analytics";
 import {

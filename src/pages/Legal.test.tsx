@@ -22,9 +22,10 @@ function renderLegal(page: React.ReactElement, path: string) {
   );
 }
 
-describe("páginas legales", () => {
-  it("la política de privacidad explica qué datos trata y cómo ejercer derechos", () => {
+describe("páginas legales", async () => {
+  it("la política de privacidad explica qué datos trata y cómo ejercer derechos", async () => {
     renderLegal(<Privacy />, "/privacy");
+    await screen.findByRole("heading", {level: 1});
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/política de privacidad/i);
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(10);
@@ -43,8 +44,9 @@ describe("páginas legales", () => {
     expect(body).toMatch(/30 días/);
   });
 
-  it("los términos cubren cuenta, uso aceptable, IA, créditos y responsabilidad", () => {
+  it("los términos cubren cuenta, uso aceptable, IA, créditos y responsabilidad", async () => {
     renderLegal(<Terms />, "/terms");
+    await screen.findByRole("heading", {level: 1});
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/términos de servicio/i);
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThanOrEqual(10);
@@ -60,8 +62,9 @@ describe("páginas legales", () => {
     expect(body).toMatch(/España/);
   });
 
-  it("cada página enlaza a la otra y vuelve al terminal", () => {
+  it("cada página enlaza a la otra y vuelve al terminal", async () => {
     const { unmount } = renderLegal(<Privacy />, "/privacy");
+    await screen.findByRole("article");
     const privacyArticle = screen.getByRole("article");
     expect(
       within(privacyArticle).getByRole("link", { name: /términos de servicio/i }).getAttribute("href"),
@@ -70,6 +73,7 @@ describe("páginas legales", () => {
     unmount();
 
     renderLegal(<Terms />, "/terms");
+    await screen.findByRole("heading", {level: 1});
     expect(
       within(screen.getByRole("article"))
         .getByRole("link", { name: /política de privacidad/i })

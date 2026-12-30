@@ -146,14 +146,14 @@ export function createRateLimiter(
   return {
     check(): RateLimitVerdict {
       const current = now();
-      while (minute.length > 0 && current - minute[0] > 60_000) minute.shift();
+      while (minute.length > 0 && current - (minute[0] ?? current) > 60_000) minute.shift();
       if (current - day.start > 86_400_000) day = { start: current, count: 0 };
 
       if (day.count >= perDay) {
         return { ok: false, reason: "cuota diaria agotada", retryAfterMs: day.start + 86_400_000 - current };
       }
       if (minute.length >= perMinute) {
-        return { ok: false, reason: "demasiadas peticiones por minuto", retryAfterMs: minute[0] + 60_000 - current };
+        return { ok: false, reason: "demasiadas peticiones por minuto", retryAfterMs: (minute[0] ?? current) + 60_000 - current };
       }
       minute.push(current);
       day.count += 1;
@@ -263,7 +263,7 @@ export async function runToolLoop(options: {
     }
 
     const body: Record<string, unknown> = { contents };
-    if (tools[0].functionDeclarations.length > 0) body["tools"] = tools;
+    if ((tools[0]?.functionDeclarations.length ?? 0) > 0) body["tools"] = tools;
     if (options.systemInstruction) {
       body["systemInstruction"] = { parts: [{ text: options.systemInstruction }] };
     }

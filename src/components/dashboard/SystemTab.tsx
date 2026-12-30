@@ -26,7 +26,7 @@ import {
   arsenalRepos,
 } from "@/lib/arsenal";
 import { toast } from "sonner";
-import { useAppKit } from "@reown/appkit/react";
+import { useWalletModal as useAppKit } from "@/lib/web3/use-wallet-modal";
 import { useAccount, useDisconnect } from "wagmi";
 import { AuthMethods } from "@/components/auth/AuthMethods";
 import { TelegramBridge } from "@/components/TelegramBridge";

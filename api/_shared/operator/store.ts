@@ -146,7 +146,7 @@ export function createSupabaseOperatorStore(
     record: Record<string, unknown>,
     idempotencyKey: string | null,
   ): Promise<InsertResult<T>> {
-    const rows = await request<T[]>(table, {
+    const rows = await request<T[]>(`${table}?on_conflict=idempotency_key`, {
       method: "POST",
       body: record,
       prefer: "resolution=ignore-duplicates,return=representation",
