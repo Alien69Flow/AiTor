@@ -20,10 +20,10 @@ const health: ChatHealth = {
   checkedAt: "2026-10-20T00:00:00.000Z",
   providers: [
     {
-      id: "lovable",
+      id: "google",
       label: "Lovable AI",
-      envVar: "LOVABLE_API_KEY",
-      where: "secrets → LOVABLE_API_KEY",
+      envVar: "GEMINI_API_KEY",
+      where: "secrets → GEMINI_API_KEY",
       keyState: "missing",
       configured: false,
       models: ["google/gemini-2.5-flash"],
@@ -39,7 +39,7 @@ const health: ChatHealth = {
     },
   ],
   models: [
-    { id: "google/gemini-2.5-flash", provider: "lovable", available: false, reason: "missing-key" },
+    { id: "google/gemini-2.5-flash", provider: "google", available: false, reason: "missing-key" },
     { id: "xai/grok-2", provider: "xai", available: true, reason: "ready" },
   ],
   defaultModel: "google/gemini-2.5-flash",
@@ -81,8 +81,8 @@ describe("resolveOracles", () => {
     const gemini = byId(resolveOracles(AI_MODELS, health), "google/gemini-2.5-flash");
     expect(gemini.available).toBe(false);
     expect(gemini.availability).toBe("missing-key");
-    expect(gemini.envVar).toBe("LOVABLE_API_KEY");
-    expect(gemini.where).toContain("LOVABLE_API_KEY");
+    expect(gemini.envVar).toBe("GEMINI_API_KEY");
+    expect(gemini.where).toContain("GEMINI_API_KEY");
   });
 
   it("deja seleccionable el modelo cuyo proveedor sí tiene clave", () => {

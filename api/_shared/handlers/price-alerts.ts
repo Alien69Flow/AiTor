@@ -24,9 +24,9 @@
  *  - El aviso es el mismo `sendMessage` del bot, así que el usuario lo recibe
  *    donde ya habla con él.
  */
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { ApiRequest, ApiResponse } from "../types.js";
 import { timingSafeEqual } from "crypto";
-import { allAlerts, dueAlerts, formatAlert, saveAlerts, SYMBOL_IDS, type Alert } from "../_shared/alerts.js";
+import { allAlerts, dueAlerts, formatAlert, saveAlerts, SYMBOL_IDS, type Alert } from "../alerts.js";
 import {
   emptySnapshot,
   neededSources,
@@ -34,9 +34,9 @@ import {
   readPrices,
   readQuakes,
   type AlertSnapshot,
-} from "../_shared/alert-sources.js";
-import { gdeltUpstreamUrl, parseGdeltParams } from "../gdelt.js";
-import { isRedisConfigured } from "../_shared/redis.js";
+} from "../alert-sources.js";
+import { gdeltUpstreamUrl, parseGdeltParams } from "./gdelt.js";
+import { isRedisConfigured } from "../redis.js";
 
 export const maxDuration = 30;
 
@@ -52,7 +52,7 @@ function sameSecret(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-function authorized(req: VercelRequest): boolean {
+function authorized(req: ApiRequest): boolean {
   const expected = process.env.CRON_SECRET || process.env.OPERATOR_KEY || "";
   if (!expected) return false;
   const header = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -148,22 +148,26 @@ async function collectSnapshot(alerts: Alert[]): Promise<{ snapshot: AlertSnapsh
   return { snapshot, failures };
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
-    return res.status(405).json({ error: "Method Not Allowed" });
+    res.status(405).json({ error: "Method Not Allowed" });
+    return;
   }
   if (!authorized(req)) {
-    return res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json({ error: "Unauthorized" });
+    return;
   }
   if (!isRedisConfigured()) {
-    return res.status(200).json({ ok: true, checked: 0, reason: "sin-redis" });
+    res.status(200).json({ ok: true, checked: 0, reason: "sin-redis" });
+    return;
   }
 
   const chats = await allAlerts();
   const pending = chats.reduce((total, entry) => total + entry.alerts.length, 0);
   if (pending === 0) {
-    return res.status(200).json({ ok: true, checked: 0, fired: 0 });
+    res.status(200).json({ ok: true, checked: 0, fired: 0 });
+    return;
   }
 
   const { snapshot, failures } = await collectSnapshot(chats.flatMap((entry) => entry.alerts));
@@ -194,5 +198,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (failures.length > 0) body.failures = failures;
   if (fired === 0 && failures.length > 0) body.reason = failures[0];
 
-  return res.status(200).json(body);
+  res.status(200).json(body);
 }

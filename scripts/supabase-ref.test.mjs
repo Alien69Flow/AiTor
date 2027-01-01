@@ -95,6 +95,11 @@ describe("ref de Supabase por trabajo", () => {
     expect(script).not.toContain(configRef);
   });
 
+  it("el despliegue paralelo al proyecto propio lleva su ref explícito", () => {
+    expect(pkg.scripts["edge:deploy:own"]).toContain(`--project-ref ${DB_REF}`);
+    expect(pkg.scripts["edge:check:own"]).toContain(`https://${DB_REF}.supabase.co`);
+  });
+
   it("los scripts de despliegue usan el de funciones por defecto", () => {
     // El default, no una mención: la cabecera de `deploy-all.mjs` ya nombra
     // `wkdt…` en un comentario, así que un `toContain` pasaría sin el default.

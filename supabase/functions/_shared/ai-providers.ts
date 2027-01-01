@@ -15,7 +15,7 @@
  * probarse con un objeto cualquiera.
  */
 
-export type ProviderId = "lovable" | "xai" | "anthropic" | "deepseek";
+export type ProviderId = "google" | "openai" | "xai" | "anthropic" | "deepseek";
 
 /** `missing` = no hay variable; `placeholder` = hay algo que no es una clave. */
 export type KeyState = "ok" | "missing" | "placeholder";
@@ -36,24 +36,28 @@ export interface ProviderSpec {
 
 export const DEFAULT_MODEL = "google/gemini-2.5-flash";
 
-/** Gateway de Lovable/Gemini: el único que también sirve de red de seguridad. */
+/** Gemini directo: proveedor por defecto y red de seguridad, sin gateway de Lovable. */
 export const FALLBACK_MODEL = DEFAULT_MODEL;
 
 export const PROVIDERS: readonly ProviderSpec[] = [
   {
-    id: "lovable",
-    label: "Lovable AI",
-    envVar: "LOVABLE_API_KEY",
-    where: "Supabase → Edge Functions → Secrets → LOVABLE_API_KEY",
+    id: "google",
+    label: "Google Gemini",
+    envVar: "GEMINI_API_KEY",
+    where: "Supabase → Edge Functions → Secrets → GEMINI_API_KEY",
     models: [
       "google/gemini-2.5-flash",
       "google/gemini-2.5-pro",
       "google/gemini-3-flash-preview",
       "google/gemini-2.5-flash-lite",
-      "openai/gpt-5",
-      "openai/gpt-5-mini",
-      "openai/gpt-5-nano",
     ],
+  },
+  {
+    id: "openai",
+    label: "OpenAI",
+    envVar: "OPENAI_API_KEY",
+    where: "Supabase → Edge Functions → Secrets → OPENAI_API_KEY",
+    models: ["openai/gpt-5", "openai/gpt-5-mini", "openai/gpt-5-nano"],
   },
   {
     id: "xai",
@@ -161,7 +165,7 @@ export interface ChatHealth {
  */
 function overallStatus(providers: ProviderHealth[]): ChatHealth["status"] {
   const ready = new Set(providers.filter((provider) => provider.configured).map((provider) => provider.id));
-  if (ready.has("lovable")) return "ok";
+  if (ready.has("google")) return "ok";
   return ready.size > 0 ? "degraded" : "down";
 }
 

@@ -18,7 +18,25 @@ const TILE_LAYERS = new Set([
   "temp_new",
 ]);
 
-async function fetchOne(lat: string, lon: string) {
+// Caché en memoria 10 min + deduplicación en vuelo: OpenWeather free admite
+// 60 llamadas/min y el globo pide muchos puntos parecidos a la vez.
+type WeatherPoint = { lat: number; lon: number; clouds: number; rain: number; temp: number | null; wind: number | null; desc: string | null };
+const weatherCache = new Map<string, { at: number; value: WeatherPoint }>();
+const weatherInFlight = new Map<string, Promise<WeatherPoint | null>>();
+async function fetchOne(lat: string, lon: string): Promise<WeatherPoint | null> {
+  const cacheKey = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
+  const hit = weatherCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 600_000) return hit.value;
+  const pending = weatherInFlight.get(cacheKey);
+  if (pending) return pending;
+  const request = fetchOneUpstream(lat, lon).then((value) => {
+    if (value) weatherCache.set(cacheKey, { at: Date.now(), value });
+    return value;
+  }).finally(() => weatherInFlight.delete(cacheKey));
+  weatherInFlight.set(cacheKey, request);
+  return request;
+}
+async function fetchOneUpstream(lat: string, lon: string) {
   const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${KEY}&units=metric`;
   const r = await fetch(url);
   if (!r.ok) return null;
@@ -76,7 +94,7 @@ Deno.serve(async (req) => {
         headers: {
           ...corsHeaders,
           "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=900",
+          "Cache-Control": "public, max-age=900, s-maxage=900, stale-while-revalidate=1800",
         },
       });
     }
@@ -88,7 +106,7 @@ Deno.serve(async (req) => {
       const capped = parsed.slice(0, 60);
       const out = await Promise.all(capped.map(([la, lo]) => fetchOne(la, lo).catch(() => null)));
       return new Response(JSON.stringify(out.filter(Boolean)), {
-        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" },
       });
     }
     const lat = url.searchParams.get("lat");
@@ -101,7 +119,7 @@ Deno.serve(async (req) => {
     }
     const data = await fetchOne(lat, lon);
     return new Response(JSON.stringify(data), {
-      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" },
     });
   } catch (err) {
     return new Response(JSON.stringify({ error: String(err).slice(0, 200) }), {

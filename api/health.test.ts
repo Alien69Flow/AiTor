@@ -6,7 +6,7 @@
  * que `?compact=1` no filtre detalle, y que el token del bot no salga nunca.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./health";
+import handler, { __resetUpstreamCacheForTest, explainChatFailure } from "./_shared/handlers/health";
 
 function mockRes() {
   const headers: Record<string, string> = {};
@@ -108,13 +108,13 @@ describe("explainChatFailure", () => {
     );
     expect(detail).toContain("Supabase rechaza la clave");
     expect(detail).toContain("VITE_SUPABASE_");
-    expect(detail).not.toContain("LOVABLE_API_KEY");
+    expect(detail).not.toContain("GEMINI_API_KEY");
   });
 
-  it("el cuerpo del proveedor se atribuye a LOVABLE_API_KEY", () => {
+  it("el cuerpo del proveedor se atribuye a GEMINI_API_KEY", () => {
     const detail = explainChatFailure(401, '{"error":"Provider authentication failed."}');
     expect(detail).toContain("proveedor de IA");
-    expect(detail).toContain("LOVABLE_API_KEY");
+    expect(detail).toContain("GEMINI_API_KEY");
     expect(detail).not.toContain("VITE_SUPABASE_");
   });
 
@@ -276,11 +276,11 @@ describe("/api/health · upstreams", () => {
     expect(chat?.status).toBe("DOWN");
     expect(chat?.detail).toContain("Invalid API key");
     expect(chat?.detail).toContain("VITE_SUPABASE_");
-    expect(chat?.detail).not.toContain("LOVABLE_API_KEY");
+    expect(chat?.detail).not.toContain("GEMINI_API_KEY");
     expect(JSON.stringify(snap().body)).not.toContain("sb_publishable_de_prueba");
   });
 
-  it("un 401 del proveedor se explica como LOVABLE_API_KEY", async () => {
+  it("un 401 del proveedor se explica como GEMINI_API_KEY", async () => {
     process.env.SUPABASE_URL = "https://proyecto.supabase.co";
     process.env.SUPABASE_ANON_KEY = "anon-de-prueba";
 
@@ -292,7 +292,7 @@ describe("/api/health · upstreams", () => {
 
     expect(chat?.status).toBe("DOWN");
     expect(chat?.detail).toContain("proveedor de IA");
-    expect(chat?.detail).toContain("LOVABLE_API_KEY");
+    expect(chat?.detail).toContain("GEMINI_API_KEY");
   });
 
   it("una función chat antigua sin ?health=1 no se reporta como caída", async () => {

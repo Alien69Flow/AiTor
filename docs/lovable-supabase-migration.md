@@ -50,7 +50,7 @@ las copias diarias ni la exportación de base de datos los incluyen.
 | Vercel/Lovable → variables `VITE_*` | URL y clave **publicable** de Supabase. Son valores visibles en el navegador; la seguridad depende de RLS. Nunca usar `VITE_` para una clave privada. |
 
 Las variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` deben ser las
-del proyecto destino. La de servicio sólo vive en servidor. `LOVABLE_API_KEY` no es una clave
+del proyecto destino. La de servicio sólo vive en servidor. `GEMINI_API_KEY` no es una clave
 trasladable a infraestructura propia: para eliminar esa dependencia hay que configurar
 proveedores de IA directos y cambiar el modelo predeterminado y el respaldo antes de retirarla.
 Las claves administradas por conectores, como Firecrawl, tampoco se exportan: se crea una
@@ -137,7 +137,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://pnyigikagdxqaogbiift.supabase.c
 | `lovable-tagger` en `vite.config.ts` (solo `dev`) | Tags de componentes en desarrollo | ✅ **Hecho (2026-10-20)** |
 | `.lovable/` | Config del editor y planes | ✅ **Hecho (2026-10-20)**: borrado; los planes pasan a `docs/plans/` |
 | `src/integrations/supabase/previewAuthStorage.ts` | Broker de sesión para previews de Lovable; en `aitor.alienflow.space` ya cae a `localStorage` | ✅ **Hecho (2026-10-20)**: `client.ts` usa el almacenamiento por defecto |
-| `src/lib/ai-models.ts` (`provider: "Lovable AI"`) | Etiqueta del proveedor de modelos | **Se queda**: nombra el gateway real (`ai.gateway.lovable.dev`) que sirve los modelos de Google/OpenAI con `LOVABLE_API_KEY` |
+| `src/lib/ai-models.ts` (`provider: "Lovable AI"`) | Etiqueta del proveedor de modelos | **Se queda**: nombra el gateway real (`ai.gateway.lovable.dev`) que sirve los modelos de Google/OpenAI con `GEMINI_API_KEY` |
 | `supabase/functions/_shared/guard.ts` | Allowlist de `Origin` con `aitor.lovable.app`, `.lovable.app`, `.lovableproject.com` | ✅ **Hecho (2026-10-20)**: solo dominios propios y local |
 
 La ruta `/.lovable/oauth/consent` se mantiene a propósito: es la pantalla de

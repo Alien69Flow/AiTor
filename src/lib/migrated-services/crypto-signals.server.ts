@@ -6,30 +6,30 @@ const corsHeaders = {
 
 /** Market block of a Gamma API event; every field is optional upstream. */
 interface PolymarketMarket {
-  liquidity?: number | string;
-  volume24hr?: number | string;
-  volume?: number | string;
-  bestBid?: number | null;
-  bestAsk?: number | null;
-  outcomes?: string | null;
-  outcomePrices?: string | null;
+  liquidity?: (number | string) | undefined;
+  volume24hr?: (number | string) | undefined;
+  volume?: (number | string) | undefined;
+  bestBid?: (number | null) | undefined;
+  bestAsk?: (number | null) | undefined;
+  outcomes?: (string | null) | undefined;
+  outcomePrices?: (string | null) | undefined;
 }
 
 /** Event of the Gamma API as returned by polymarket.com. */
 interface PolymarketEvent {
-  id?: number | string;
-  title?: string;
-  description?: string;
-  tag?: string;
-  endDate?: string | null;
-  image?: string | null;
-  slug?: string | null;
-  markets?: PolymarketMarket[];
+  id?: (number | string) | undefined;
+  title?: (string) | undefined;
+  description?: (string) | undefined;
+  tag?: (string) | undefined;
+  endDate?: (string | null) | undefined;
+  image?: (string | null) | undefined;
+  slug?: (string | null) | undefined;
+  markets?: (PolymarketMarket[]) | undefined;
 }
 
 /** Coin entry of the CoinGecko `/search/trending` response. */
 interface TrendingCoin {
-  item?: {
+  item?: ({
     id?: string;
     name?: string;
     symbol?: string;
@@ -43,7 +43,8 @@ interface TrendingCoin {
       market_cap?: number;
       total_volume?: number;
     };
-  };
+  }) | undefined;
+      market_cap?: number;
 }
 
 async function fetchPolymarketEvents() {
@@ -90,7 +91,7 @@ async function fetchCoinGeckoTrending() {
   try {
     const res = await fetch("https://api.coingecko.com/api/v3/search/trending");
     if (!res.ok) throw new Error(`CoinGecko API error: ${res.status}`);
-    const data: { coins?: TrendingCoin[] } = await res.json();
+    const data: { coins?: (TrendingCoin[]) | undefined } = await res.json();
     return (data.coins ?? []).map((c) => ({
       id: c.item?.id || crypto.randomUUID(),
       title: `${c.item?.name} (${c.item?.symbol?.toUpperCase()})`,
@@ -129,7 +130,7 @@ const handler = (async (req: Request) => {
       );
     }
 
-    const result: { polymarket?: unknown[]; trending?: unknown[] } = {};
+    const result: { polymarket?: (unknown[]) | undefined; trending?: (unknown[]) | undefined } = {};
 
     if (action === "polymarket" || action === "all") {
       result.polymarket = await fetchPolymarketEvents();

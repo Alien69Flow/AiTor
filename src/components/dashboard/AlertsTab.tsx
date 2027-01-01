@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { AlertTriangle, Bell, Pencil, Plus, Trash2, TrendingUp, X } from "lucide-react";
 import { toast } from "sonner";
 import { useCryptoPrices } from "@/hooks/useCryptoPrices";
-import { fetchAllUapSightingsRows } from "@/lib/uap-sightings";
+import { fetchAllUapSightingsRows, type UapSightingRow } from "@/lib/uap-sightings";
 import {
   ALERTS_STORAGE_KEY,
   ALERT_COINS,
@@ -98,7 +98,7 @@ export function AlertsTab() {
       const keywords = alertsRef.current.filter((alert): alert is UapAlert => alert.kind === "uap" && alert.active);
       if (keywords.length === 0) return;
 
-      const rows = await fetchAllUapSightingsRows().catch(() => []);
+      const rows: UapSightingRow[] = await fetchAllUapSightingsRows().catch(() => []);
       if (cancelled || rows.length === 0) return;
 
       setAlerts((previous) => {

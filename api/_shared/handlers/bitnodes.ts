@@ -24,10 +24,10 @@
  * recuento no cambia de un minuto a otro.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors } from "./_shared/cors.js";
-import { sendError, sendJson } from "./_shared/http.js";
-import { checkRateLimit } from "./_shared/rate-limit.js";
-import { cachedFetchJson } from "./_shared/redis.js";
+import { applyCors } from "../cors.js";
+import { sendError, sendJson } from "../http.js";
+import { checkRateLimit } from "../rate-limit.js";
+import { cachedFetchJson } from "../redis.js";
 
 export const maxDuration = 25;
 

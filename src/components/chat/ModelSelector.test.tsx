@@ -15,10 +15,10 @@ const health: ChatHealth = {
   checkedAt: "2026-10-20T10:00:00.000Z",
   providers: [
     {
-      id: "lovable",
+      id: "google",
       label: "Lovable AI",
-      envVar: "LOVABLE_API_KEY",
-      where: "Supabase → Edge Functions → Secrets → LOVABLE_API_KEY",
+      envVar: "GEMINI_API_KEY",
+      where: "Supabase → Edge Functions → Secrets → GEMINI_API_KEY",
       keyState: "missing",
       configured: false,
       models: ["google/gemini-2.5-flash", "openai/gpt-5"],
@@ -43,8 +43,8 @@ const health: ChatHealth = {
     },
   ],
   models: [
-    { id: "google/gemini-2.5-flash", provider: "lovable", available: false, reason: "missing-key" },
-    { id: "openai/gpt-5", provider: "lovable", available: false, reason: "missing-key" },
+    { id: "google/gemini-2.5-flash", provider: "google", available: false, reason: "missing-key" },
+    { id: "openai/gpt-5", provider: "openai", available: false, reason: "missing-key" },
     { id: "xai/grok-2", provider: "xai", available: true, reason: "ready" },
     { id: "deepseek/deepseek-v3", provider: "deepseek", available: true, reason: "ready" },
   ],

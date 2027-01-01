@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import handler from "./csp-report";
+import handler from "./_shared/handlers/csp-report";
 
 /**
  * Peticion como la entrega Vercel con `application/csp-report` o

@@ -11,8 +11,8 @@
  * grupo con su cuenta en los logs de la función. No guarda nada: el histórico es
  * la retención de Vercel.
  */
-import { checkRateLimit } from "./_shared/rate-limit.js";
-import type { ApiRequest, ApiResponse } from "./_shared/types.js";
+import { checkRateLimit } from "../rate-limit.js";
+import type { ApiRequest, ApiResponse } from "../types.js";
 
 /** Un cuerpo mayor que esto no es un informe; es alguien probando el endpoint. */
 const MAX_BODY_BYTES = 8 * 1024;

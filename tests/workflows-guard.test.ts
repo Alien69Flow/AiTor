@@ -54,15 +54,15 @@ describe("los workflows no silencian un rojo", () => {
 
   it("algún workflow ejecuta la suite: sin comandos no hay rojo que silenciar", () => {
     const yamls = [...workflows.values()];
-    expect(yamls.some((yaml) => /npm test|npx vitest run/.test(yaml))).toBe(true);
+    expect(yamls.some((yaml) => /npm test|npx vitest run|bun run test/.test(yaml))).toBe(true);
   });
 
   it("ci.yml ejecuta los tests y el lint", () => {
     // Por nombre y no «algún workflow»: el gate de la app no puede mudarse de
     // `ci.yml` a otro workflow sin que se vea aquí.
     const ci = workflows.get("ci.yml") ?? "";
-    expect(ci).toMatch(/npm test|npx vitest run/);
-    expect(ci).toMatch(/npm run lint/);
+    expect(ci).toMatch(/npm test|npx vitest run|bun run test/);
+    expect(ci).toMatch(/npm run lint|bun run lint/);
   });
 
   it("el que corre pgTAP arranca la base y apunta a supabase/tests", () => {

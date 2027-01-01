@@ -118,7 +118,7 @@ export function GlobeDiagnostics() {
     setLoading(false);
   };
 
-  if (loading) {
+  if (loading || !diagnostics) {
     return (
       <div className="p-4 bg-slate-900 rounded-lg text-slate-400">
         Running diagnostics...

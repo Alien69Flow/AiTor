@@ -30,10 +30,10 @@
  * pestañas no repiten la descarga. Ver `docs/fase1-cache-frescura.md`.
  */
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyCors } from "./_shared/cors.js";
-import { sendJson } from "./_shared/http.js";
-import { checkRateLimit } from "./_shared/rate-limit.js";
-import { cachedFetchJson } from "./_shared/redis.js";
+import { applyCors } from "../cors.js";
+import { sendJson } from "../http.js";
+import { checkRateLimit } from "../rate-limit.js";
+import { cachedFetchJson } from "../redis.js";
 
 export const maxDuration = 25;
 

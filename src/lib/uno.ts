@@ -85,7 +85,7 @@ export function unoStart(seed = 1): UnoState {
 	const deck = shuffle(buildDeck("uno"), seed);
 	const opening = deck.findIndex((card) => isColored(card) && /^\d/.test(card.rank));
 	const start = opening < 0 ? 0 : opening;
-	const first = deck[start];
+	const first = requirePresent(deck[start]);
 	const rest = [...deck.slice(0, start), ...deck.slice(start + 1)];
 
 	const hand = rest.slice(0, UNO_HAND_SIZE);
@@ -96,9 +96,8 @@ export function unoStart(seed = 1): UnoState {
 		hand,
 		rival,
 		draw,
-		discard: requirePresent(first),
-		color: isColored(requirePresent(first)) ? requirePresent(first).suit as UnoColor : "rojo",
-		turn: 0,
+		discard: first,
+		color: isColored(first) ? first.suit : "rojo",		turn: 0,
 		played: 0,
 		finished: false,
 		winner: null,

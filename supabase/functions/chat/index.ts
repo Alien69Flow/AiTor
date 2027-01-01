@@ -32,8 +32,9 @@ const corsHeaders = {
 // `?health=1` publishes. Deriving them here keeps the two from drifting: a
 // model added to the registry becomes both routable and visible in the report.
 
-// Lovable AI Gateway models (Gemini + OpenAI)
-const LOVABLE_MODELS = modelsForProvider("lovable");
+// Gemini directo (Google) y OpenAI directo: sin gateway de Lovable.
+const GOOGLE_MODELS = modelsForProvider("google");
+const OPENAI_MODELS = modelsForProvider("openai");
 
 // Grok models (direct xAI API)
 const GROK_MODELS = modelsForProvider("xai");
@@ -232,32 +233,26 @@ function buildProcessedMessages(messages: Array<{ role: string; content: string;
   });
 }
 
-// Route to Lovable AI Gateway
-async function routeToLovable(
+// Ruta OpenAI-compatible directa al proveedor dueño del modelo.
+async function routeDirect(
   model: string,
   processedMessages: unknown[],
   system: string = SYSTEM_PROMPT,
   stream = true,
 ) {
-  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-  if (!LOVABLE_API_KEY) {
-    throw new Error("LOVABLE_API_KEY is not configured");
-  }
-
-  return await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const isGoogle = GOOGLE_MODELS.includes(model);
+  const key = Deno.env.get(isGoogle ? "GEMINI_API_KEY" : "OPENAI_API_KEY");
+  if (!key) throw new Error(isGoogle ? "GEMINI_API_KEY is not configured" : "OPENAI_API_KEY is not configured");
+  const url = isGoogle
+    ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    : "https://api.openai.com/v1/chat/completions";
+  return await fetch(url, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      "Content-Type": "application/json",
-    },
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: system },
-        ...processedMessages,
-      ],
+      model: model.replace(/^(google|openai)\//, ""),
+      messages: [{ role: "system", content: system }, ...processedMessages],
       stream,
-      // Ask the gateway for the final usage chunk so tokens are measured, not guessed.
       ...(stream ? { stream_options: { include_usage: true } } : {}),
     }),
   });
@@ -496,7 +491,7 @@ function dispatchModel(
   if (GROK_MODELS.includes(model)) return routeToGrok(model, messages, system, stream);
   if (ANTHROPIC_MODELS.includes(model)) return routeToAnthropic(model, messages, system, stream);
   if (DEEPSEEK_MODELS.includes(model)) return routeToDeepSeek(model, messages, system, stream);
-  return routeToLovable(model, messages, system, stream);
+  return routeDirect(model, messages, system, stream);
 }
 
 /** Texto de una respuesta sin streaming, con la forma de cualquier proveedor. */

@@ -21,12 +21,12 @@
  *  - Nunca se cachea la respuesta; las sondas sí se cachean unos segundos.
  */
 
-import { sendError, sendJson } from "./_shared/http.js";
-import { isRedisConfigured, readSeedMetas } from "./_shared/redis.js";
-import { applyCors } from "./_shared/cors.js";
-import { chatFailureDetail, classifyChatFailure } from "./_shared/chat-failure.js";
-import { AITOR_ANON_JWT, pickSupabaseKey, supabaseAuthHeaders } from "./_shared/supabase-key.js";
-import type { ApiRequest, ApiResponse } from "./_shared/types.js";
+import { sendError, sendJson } from "../http.js";
+import { isRedisConfigured, readSeedMetas } from "../redis.js";
+import { applyCors } from "../cors.js";
+import { chatFailureDetail, classifyChatFailure } from "../chat-failure.js";
+import { AITOR_ANON_JWT, pickSupabaseKey, supabaseAuthHeaders } from "../supabase-key.js";
+import type { ApiRequest, ApiResponse } from "../types.js";
 
 export const maxDuration = 15;
 

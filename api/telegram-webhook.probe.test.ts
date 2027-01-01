@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Handler = (req: unknown, res: unknown) => Promise<unknown>;
 
-type ProbeAttemptView = { via: string; status?: number | null };
+type ProbeAttemptView = { via: string; status?: (number | null) | undefined };
 type ProbeView = {
   keyKind: string;
   conclusion: string;
@@ -20,9 +20,9 @@ type KnowledgeSample = { question: string; expected: string | null; matched: str
 type KnowledgeView = { blocks: number; samples: KnowledgeSample[] };
 type ProbeBody = {
   chatProbe: ProbeView | null;
-  knowledgeProbe?: KnowledgeView | null;
-  redis?: { configured: boolean };
-  dedupe?: { active: boolean };
+  knowledgeProbe?: (KnowledgeView | null) | undefined;
+  redis?: ({ configured: boolean }) | undefined;
+  dedupe?: ({ active: boolean }) | undefined;
 };
 
 function mockRes() {

@@ -60,8 +60,10 @@ describe("rutas de api/", () => {
   it("la prueba está mirando rutas de verdad", () => {
     const names = ROUTES.map((route) => route.path);
     expect(names).toEqual(
-      expect.arrayContaining(["health.ts", "telegram-webhook.ts", "gdelt.ts", "mcp.ts"]),
+      expect.arrayContaining(["system.ts", "telegram-webhook.ts", "data.ts", "mcp.ts"]),
     );
+    // Plan Hobby de Vercel: máximo 12 funciones; objetivo ≤11 con margen.
+    expect(names.length).toBeLessThanOrEqual(11);
     expect(names).not.toEqual(expect.arrayContaining(["telegram-webhook.probe.test.ts"]));
   });
 

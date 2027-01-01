@@ -55,11 +55,11 @@ curl -s "$SUPABASE_URL/functions/v1/chat?health=1" -H "apikey: $SUPABASE_PUBLISH
   "status": "degraded",            // ok | degraded | down
   "checkedAt": "2026-10-20T10:00:00.000Z",
   "providers": [
-    { "id": "lovable", "envVar": "LOVABLE_API_KEY", "keyState": "missing",
-      "configured": false, "where": "Supabase → Edge Functions → Secrets → LOVABLE_API_KEY" }
+    { "id": "google", "envVar": "GEMINI_API_KEY", "keyState": "missing",
+      "configured": false, "where": "Supabase → Edge Functions → Secrets → GEMINI_API_KEY" }
   ],
   "models": [
-    { "id": "google/gemini-2.5-flash", "provider": "lovable", "available": false, "reason": "missing-key" }
+    { "id": "google/gemini-2.5-flash", "provider": "google", "available": false, "reason": "missing-key" }
   ],
   "defaultModel": "google/gemini-2.5-flash"
 }
@@ -80,7 +80,7 @@ Tres decisiones que conviene conocer:
 
 La UI consume ese informe (`src/lib/ai-health.ts`) y **desactiva** los oráculos
 sin credencial en el selector en vez de esconderlos: cada fila bloqueada explica
-`falta LOVABLE_API_KEY` o `clave inválida`, y el pie del selector muestra qué
+`falta GEMINI_API_KEY` o `clave inválida`, y el pie del selector muestra qué
 proveedores tienen clave. Si el informe no se puede leer, no se desactiva nada
 (se marca "claves sin verificar") y el envío sigue funcionando como antes.
 
@@ -246,7 +246,7 @@ npx supabase secrets set --project-ref wkdtvrxavkhbifjtvvdw \
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `ufo-feed`, `verify-crypto-payment`, `verify-dao-holdings`, `wallet-auth` | 500 al crear el cliente admin |
 | `SUPABASE_ANON_KEY` | `github-proxy` | 500 al validar la sesión |
 | `FIRECRAWL_API_KEY` | `firecrawl-search`, `firecrawl-osint`, `crypto-feed` (action `news`), `osint-aggregator`, `ufo-feed` | 500 "Firecrawl not configured" |
-| `LOVABLE_API_KEY` | `chat` (proveedor por defecto) | 500 de configuración; `?health=1` lo marca como `missing` |
+| `GEMINI_API_KEY` | `chat` (Gemini directo, proveedor por defecto) | 500 de configuración; `?health=1` lo marca como `missing` |
 | `GROK_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY` | `chat` (modelos de cada proveedor) | 500 solo al elegir esos modelos; aparecen desactivados en el selector |
 | `OPENWEATHER_API_KEY` | `openweather`, `weather-grid` | 500 / sin datos |
 | `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` | `air-traffic` | Con ellos sube la cuota de OpenSky; sin ellos se sigue sirviendo por ADSB.lol, que no necesita clave |

@@ -30,8 +30,7 @@ describe("agrupación de marcadores vivos por zoom", () => {
     const group = requirePresent(groups[0]);
     if (group.kind !== "cluster") throw new Error("Expected cluster");
     expect(group.lat).toBeCloseTo(11.5, 6);
-    expect(group.lon).toBeCloseTo(21, 6);
-  });
+    expect(group.lon).toBeCloseTo(21, 6);  });
 
   it("al ampliar el tamaño de celda se juntan más marcadores", () => {
     const points = [at("a", 10, 20), at("b", 12, 24), at("c", 30, 40)];
@@ -49,8 +48,7 @@ describe("agrupación de marcadores vivos por zoom", () => {
     expect(groups).toHaveLength(1);
     const group = requirePresent(groups[0]);
     if (group.kind !== "single") throw new Error("Expected single marker");
-    expect(group.item.id).toBe("c");
-  });
+    expect(group.item.id).toBe("c");  });
 
   it("el orden es estable entre repintados con el mismo zoom", () => {
     const points = [at("a", 10, 20), at("b", 40, -3), at("c", -20, 130)];
