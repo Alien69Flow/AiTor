@@ -24,7 +24,7 @@ import {
  * de respaldo nunca vuelve a llamar a la clave caída.
  */
 
-const LOVABLE_OK = "AIzaSyB7f3a2b7c1d4e6f8a0b2c3d4e5f6a7b8c";
+const GEMINI_OK = "AIzaSyB7f3a2b7c1d4e6f8a0b2c3d4e5f6a7b8c";
 const XAI_OK = "xai-9f3a2b7c1d4e6f8a0b2c3d4e5f6a7b8c";
 const DEEPSEEK_OK = "sk-9f3a2b7c1d4e6f8a0b2c3d4e5f6a7b8c";
 const ANTHROPIC_OK = "sk-ant-9f3a2b7c1d4e6f8a0b2c3d4e5f6a7b8c";
@@ -178,7 +178,7 @@ describe("cadena de claves de respaldo", () => {
   it("no repite el proveedor del modelo caído y prefiere su mismo nivel", () => {
     const chain = answerChain(
       "google/gemini-2.5-pro",
-      envCon({ LOVABLE_API_KEY: LOVABLE_OK, XAI_OK: "", ANTHROPIC_API_KEY: ANTHROPIC_OK, DEEPSEEK_API_KEY: DEEPSEEK_OK }),
+      envCon({ GEMINI_API_KEY: GEMINI_OK, XAI_OK: "", ANTHROPIC_API_KEY: ANTHROPIC_OK, DEEPSEEK_API_KEY: DEEPSEEK_OK }),
     );
     expect(chain).not.toContain("google/gemini-2.5-pro");
     expect(chain).not.toContain("google/gemini-2.5-flash");
@@ -189,20 +189,20 @@ describe("cadena de claves de respaldo", () => {
   it("sólo ofrece proveedores con clave que parece real", () => {
     const chain = answerChain(
       "google/gemini-2.5-pro",
-      envCon({ LOVABLE_API_KEY: LOVABLE_OK, ANTHROPIC_API_KEY: "cambia-esto", DEEPSEEK_API_KEY: DEEPSEEK_OK }),
+      envCon({ GEMINI_API_KEY: GEMINI_OK, ANTHROPIC_API_KEY: "cambia-esto", DEEPSEEK_API_KEY: DEEPSEEK_OK }),
     );
     // Mismo nivel primero (reasoner es el "bueno" de DeepSeek), luego los baratos.
     expect(chain).toEqual(["deepseek/deepseek-reasoner", "deepseek/deepseek-v3", "deepseek/deepseek-chat"]);
   });
 
   it("si no hay otra clave, la cadena queda vacía", () => {
-    expect(answerChain("google/gemini-2.5-pro", envCon({ LOVABLE_API_KEY: LOVABLE_OK }))).toEqual([]);
+    expect(answerChain("google/gemini-2.5-pro", envCon({ GEMINI_API_KEY: GEMINI_OK }))).toEqual([]);
   });
 
   it("no repite modelos", () => {
     const chain = answerChain(
       "anthropic/claude-sonnet-4",
-      envCon({ LOVABLE_API_KEY: LOVABLE_OK, XAI_OK: XAI_OK, DEEPSEEK_API_KEY: DEEPSEEK_OK }),
+      envCon({ GEMINI_API_KEY: GEMINI_OK, XAI_OK: XAI_OK, DEEPSEEK_API_KEY: DEEPSEEK_OK }),
     );
     expect(new Set(chain).size).toBe(chain.length);
   });
@@ -258,7 +258,7 @@ describe("recorrido de claves hasta que una responda", () => {
 
 describe("modelo barato disponible", () => {
   it("prefiere Flash Lite cuando su clave está puesta", () => {
-    expect(prepModel(envCon({ LOVABLE_API_KEY: LOVABLE_OK }))).toBe(CHEAP_MODEL);
+    expect(prepModel(envCon({ GEMINI_API_KEY: GEMINI_OK }))).toBe(CHEAP_MODEL);
   });
 
   it("baja al siguiente barato de otro proveedor si falta la clave del gateway", () => {

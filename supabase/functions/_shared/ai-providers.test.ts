@@ -33,19 +33,19 @@ describe("sonda de oráculos del informe de salud", () => {
     };
 
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }),
+      envCon({ GEMINI_API_KEY: CLAVE_VALIDA }),
       call,
     );
 
-    expect(llamados).toEqual([...PROVIDERS.find((p) => p.id === "lovable")!.models]);
-    expect(probes.every((probe) => probe.provider === "lovable")).toBe(true);
+    expect(llamados).toEqual([...PROVIDERS.find((p) => p.id === "google")!.models]);
+    expect(probes.every((probe) => probe.provider === "google")).toBe(true);
     expect(probes.every((probe) => probe.ok && probe.status === 200)).toBe(true);
   });
 
   it("no llama a nada si la clave es un marcador de posición", async () => {
     let llamadas = 0;
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: "cambia-esto" }),
+      envCon({ GEMINI_API_KEY: "cambia-esto" }),
       async () => {
         llamadas += 1;
         return { ok: true, status: 200 };
@@ -60,7 +60,7 @@ describe("sonda de oráculos del informe de salud", () => {
   it("marca el fallo con su código HTTP y mide la latencia", async () => {
     let t = 0;
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }),
+      envCon({ GEMINI_API_KEY: CLAVE_VALIDA, OPENAI_API_KEY: CLAVE_VALIDA }),
       async (model) =>
         model === "openai/gpt-5"
           ? { ok: false, status: 401 }
@@ -78,7 +78,7 @@ describe("sonda de oráculos del informe de salud", () => {
 
   it("corta al proveedor que se cuelga en vez de colgar el informe", async () => {
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }),
+      envCon({ GEMINI_API_KEY: CLAVE_VALIDA }),
       () => new Promise<never>(() => undefined),
       { timeoutMs: 20, models: ["google/gemini-2.5-flash"] },
     );
@@ -90,7 +90,7 @@ describe("sonda de oráculos del informe de salud", () => {
 
   it("no deja escapar una credencial en el mensaje de error", async () => {
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }),
+      envCon({ GEMINI_API_KEY: CLAVE_VALIDA }),
       async () => {
         throw new Error(
           "falló https://api.example.com/v1?key=AIzaSySECRETO123&x=1 con Authorization: Bearer sk-abc.def",
@@ -105,9 +105,9 @@ describe("sonda de oráculos del informe de salud", () => {
   });
 
   it("adjunta cada sonda a su modelo y resume cuántos respondieron", async () => {
-    const health = buildChatHealth(envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }));
+    const health = buildChatHealth(envCon({ GEMINI_API_KEY: CLAVE_VALIDA }));
     const probes = await probeOracles(
-      envCon({ LOVABLE_API_KEY: CLAVE_VALIDA }),
+      envCon({ GEMINI_API_KEY: CLAVE_VALIDA }),
       async (model) =>
         model === "google/gemini-2.5-pro"
           ? { ok: false, status: 503 }

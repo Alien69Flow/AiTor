@@ -25,7 +25,7 @@ describe("keyState", () => {
     expect(keyState("your-api-key-here")).toBe("placeholder");
     expect(keyState("sk-your-key-0000000000")).toBe("placeholder");
     expect(keyState("aaaaaaaaaaaaaaaaaaaa")).toBe("placeholder");
-    expect(keyState("<LOVABLE_API_KEY>")).toBe("placeholder");
+    expect(keyState("<GEMINI_API_KEY>")).toBe("placeholder");
     expect(keyState("corta")).toBe("placeholder");
   });
 
@@ -75,7 +75,7 @@ describe("buildChatHealth", () => {
   });
 
   it("con la clave del gateway el chat está operativo", () => {
-    const report = buildChatHealth(envWith({ LOVABLE_API_KEY: "lvk_9f3a2b7c4d5e6f708192a3b4c5d6" }));
+    const report = buildChatHealth(envWith({ GEMINI_API_KEY: "lvk_9f3a2b7c4d5e6f708192a3b4c5d6" }));
     expect(report.status).toBe("ok");
     expect(report.models.find((model) => model.id === report.defaultModel)?.available).toBe(true);
   });
@@ -88,8 +88,8 @@ describe("buildChatHealth", () => {
 
   it("nunca devuelve el valor de la clave", () => {
     const secret = "lvk_9f3a2b7c4d5e6f708192a3b4c5d6";
-    const serialized = JSON.stringify(buildChatHealth(envWith({ LOVABLE_API_KEY: secret })));
+    const serialized = JSON.stringify(buildChatHealth(envWith({ GEMINI_API_KEY: secret })));
     expect(serialized).not.toContain(secret);
-    expect(serialized).toContain("LOVABLE_API_KEY");
+    expect(serialized).toContain("GEMINI_API_KEY");
   });
 });

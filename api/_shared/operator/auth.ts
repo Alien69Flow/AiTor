@@ -11,7 +11,7 @@
  * secreto de verdad. La respuesta al cliente es siempre el mismo 401
  * genérico: distinguir «no configurada» de «incorrecta» regala información.
  */
-import { createHmac, timingSafeEqual } from "crypto";
+import { scryptSync, timingSafeEqual } from "crypto";
 
 /** Mínimo para que la clave sea un secreto y no una contraseña de juguete. */
 export const MIN_OPERATOR_KEY_LENGTH = 32;
@@ -50,18 +50,18 @@ export function isOperatorConfigured(
 }
 
 /**
- * Comparación en tiempo constante con HMAC: `timingSafeEqual` exige la
- * misma longitud, y comparar longitudes primero filtraría el tamaño de la
- * clave por el tiempo de respuesta. La clave esperada actúa como clave
- * HMAC y la aportada como mensaje; no se almacena ningún hash y la clave
- * del operador es un secreto aleatorio de alta entropía (mínimo 32
- * caracteres, ver `configuredOperatorKey`), no una contraseña de usuario,
- * así que no aplica un KDF lento de contraseñas.
+ * Comparación en tiempo constante con scrypt (KDF lento reconocido):
+ * `timingSafeEqual` exige la misma longitud, y comparar longitudes primero
+ * filtraría el tamaño de la clave por el tiempo de respuesta. No se almacena
+ * ningún hash; la sal es un dominio fijo de la aplicación y la ruta del
+ * operador ya limita a 60 peticiones/minuto antes de autenticar, así que el
+ * coste deliberado no se convierte en una vía de denegación de servicio.
  */
 export function safeKeyEqual(provided: string, expected: string): boolean {
   if (!provided || !expected) return false;
-  const a = createHmac("sha256", expected).update(provided).digest();
-  const b = createHmac("sha256", expected).update(expected).digest();
+  const salt = "aitor-operator-key-v1";
+  const a = scryptSync(provided, salt, 32, { N: 16384, r: 8, p: 1 });
+  const b = scryptSync(expected, salt, 32, { N: 16384, r: 8, p: 1 });
   return timingSafeEqual(a, b);
 }
 

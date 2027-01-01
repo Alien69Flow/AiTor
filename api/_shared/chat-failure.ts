@@ -97,7 +97,7 @@ export function chatFailureDetail(failure: ChatFailure): string {
     case "gateway-key":
       return `HTTP ${failure.status}: Supabase rechaza la clave con la que se llama a chat (Invalid API key) — revisa VITE_SUPABASE_ANON_KEY / VITE_SUPABASE_PUBLISHABLE_KEY en Vercel`;
     case "provider-key":
-      return `HTTP ${failure.status}: la clave del proveedor de IA fue rechazada (Provider authentication failed) — revisa LOVABLE_API_KEY en Supabase`;
+      return `HTTP ${failure.status}: la clave del proveedor de IA fue rechazada (Provider authentication failed) — revisa GEMINI_API_KEY en Supabase`;
     case "auth":
       return `HTTP ${failure.status}: chat rechaza la credencial y el cuerpo no dice cuál (${snippet})`;
     case "credits":

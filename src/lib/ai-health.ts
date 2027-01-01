@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/integrations/supabase/client";
 import type { AIModel } from "./ai-models";
 
-export type ChatProviderId = "lovable" | "xai" | "anthropic" | "deepseek";
+export type ChatProviderId = "google" | "openai" | "xai" | "anthropic" | "deepseek";
 export type ChatKeyState = "ok" | "missing" | "placeholder";
 export type ModelSignal =
   | "ready"

@@ -34,7 +34,9 @@
     "deploy:all": "node scripts/deploy-all.mjs",
     "deploy:verify": "node scripts/deploy-all.mjs --verify",
     "verify:prod": "node scripts/verify-production.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "edge:deploy:own": "supabase functions deploy --project-ref pnyigikagdxqaogbiift",
+    "edge:check:own": "VITE_SUPABASE_URL=https://pnyigikagdxqaogbiift.supabase.co node scripts/check-edge-functions.mjs"
   },
   "overrides": {
     "three": "0.170.0",
