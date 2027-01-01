@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { deriveWebhookSecret } from "../../api/_shared/webhook-secret";
 import { splitForTelegram, toTelegramHtml } from "../../api/telegram-webhook";
 
@@ -126,7 +126,13 @@ function stubNetwork(
   return fetchMock;
 }
 
+beforeEach(() => {
+  // A workstation may have a real service key: tests must not inherit it.
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   delete process.env.TELEGRAM_WEBHOOK_SECRET;

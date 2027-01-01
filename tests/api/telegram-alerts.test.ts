@@ -15,7 +15,7 @@
  * `chat_id`: se comprueba aquí para que un cambio de esa clave no pase callado.
  */
 import { createHmac } from "node:crypto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { deriveWebhookSecret } from "../../api/_shared/webhook-secret";
 
 const CHAT = 4242;
@@ -159,7 +159,13 @@ const alerta = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+beforeEach(() => {
+  // A workstation may have a real service key: tests must not inherit it.
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.doUnmock("../../api/_shared/redis.js");
   vi.unstubAllGlobals();
   delete process.env.TELEGRAM_BOT_TOKEN;

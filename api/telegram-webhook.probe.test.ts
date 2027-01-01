@@ -82,6 +82,7 @@ function clearEnv(): void {
 
 beforeEach(() => {
   clearEnv();
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
   process.env.TELEGRAM_BOT_TOKEN = "123:token-de-prueba";
   process.env.SUPABASE_URL = "https://proyecto.supabase.co";
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY = PUBLISHABLE;
@@ -90,6 +91,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.resetModules();
   clearEnv();
