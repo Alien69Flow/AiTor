@@ -34,38 +34,35 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveProjectConfig } from "./edge-check-config.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const strict = process.argv.includes("--strict");
 
-function envValue(name) {
-  if (process.env[name]) return process.env[name];
+function fileEnv() {
+  const values = {};
   for (const file of [".env.local", ".env"]) {
     const path = resolve(root, file);
     if (!existsSync(path)) continue;
-    const line = readFileSync(path, "utf8")
-      .split("\n")
-      .find((l) => l.trim().startsWith(`${name}=`));
-    if (line) return line.split("=").slice(1).join("=").trim().replace(/^["']|["']$/g, "");
+    for (const line of readFileSync(path, "utf8").split("\n")) {
+      const match = line.trim().match(/^([A-Z0-9_]+)=(.*)$/);
+      if (match && !(match[1] in values)) values[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
+    }
   }
-  return undefined;
+  return values;
 }
 
 function projectConfig() {
-  const client = readFileSync(resolve(root, "src/integrations/supabase/client.ts"), "utf8");
-  const url =
-    envValue("VITE_SUPABASE_URL") ||
-    client.match(/SUPABASE_URL\s*=\s*[\s\S]*?'(https:\/\/[^']+)'/)?.[1];
-  const key =
-    envValue("VITE_SUPABASE_PUBLISHABLE_KEY") ||
-    envValue("VITE_SUPABASE_ANON_KEY") ||
-    client.match(/SUPABASE_PUBLISHABLE_KEY\s*=\s*[\s\S]*?'(eyJ[^']+)'/)?.[1];
-
-  if (!url || !key) {
-    console.error("No encuentro la URL y la clave publishable del proyecto.");
+  try {
+    return resolveProjectConfig({
+      processEnv: process.env,
+      fileEnv: fileEnv(),
+      clientText: readFileSync(resolve(root, "src/integrations/supabase/client.ts"), "utf8"),
+    });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     process.exit(2);
   }
-  return { url: url.replace(/\/$/, ""), key };
 }
 
 const { url, key } = projectConfig();

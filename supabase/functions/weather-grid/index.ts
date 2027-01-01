@@ -146,9 +146,12 @@ Deno.serve(async (req) => {
       stats,
       timestamp: new Date().toISOString(),
     });
-    gridCache.set(gridKey, { at: Date.now(), body: gridBody });
+    // Solo se cachea una rejilla utilizable: guardar la vacía tras un fallo o
+    // cuota de OpenWeather impediría recuperarla durante diez minutos.
+    const usable = validData.length > 0;
+    if (usable) gridCache.set(gridKey, { at: Date.now(), body: gridBody });
     return new Response(gridBody, {
-      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" },
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": usable ? "public, max-age=600, s-maxage=600, stale-while-revalidate=1800" : "no-store" },
     });
     
   } catch (err) {
